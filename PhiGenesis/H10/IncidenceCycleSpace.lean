@@ -65,7 +65,7 @@ theorem incidenceCycleSpace_nontrivial_iff_eulerianEdgeSet
     intro v
     have hpoint := congrFun c.2 v
     rw [hcoeff, incidenceCombination_edgeIndicator] at hpoint
-    exact hpoint
+    simpa using hpoint
   · rintro ⟨F, hF, hEven⟩
     refine ⟨⟨edgeIndicator F, ?_⟩, ?_⟩
     · rw [incidenceCombination_edgeIndicator]
@@ -141,7 +141,6 @@ theorem incidenceAcyclic_iff_no_eulerianEdgeSet
     have hd : d.1 = 0 := by
       by_contra hne
       exact h ⟨d, hne⟩
-    apply Subtype.ext
-    exact hc.trans hd.symm
+    exact Subtype.ext (hc.trans hd.symm)
 
 end PhiGenesis.H10
