@@ -24,25 +24,25 @@ variable [DecidableEq V]
 variable [Fintype E] [DecidableEq E]
 
 /-- The contribution of one indexed edge to the degree parity at a vertex. -/
-def incidenceEntry (source target : E → V) (e : E) (v : V) : ZMod 2 :=
+public def incidenceEntry (source target : E → V) (e : E) (v : V) : ZMod 2 :=
   (if source e = v then 1 else 0) + (if target e = v then 1 else 0)
 
 /-- The GF(2) incidence column of an indexed edge. -/
-def incidenceColumn (source target : E → V) (e : E) : V → ZMod 2 :=
+public def incidenceColumn (source target : E → V) (e : E) : V → ZMod 2 :=
   fun v => incidenceEntry source target e v
 
 /-- The indicator of a finite set of indexed edges, viewed over GF(2). -/
-def edgeIndicator (F : Finset E) (e : E) : ZMod 2 :=
+public def edgeIndicator (F : Finset E) (e : E) : ZMod 2 :=
   if e ∈ F then 1 else 0
 
 /-- The parity of the degree of v in the edge subset F.
 Both endpoints are counted, so a loop contributes two incidences.
 -/
-def incidenceDegreeParity (source target : E → V) (F : Finset E) (v : V) : ZMod 2 :=
+public def incidenceDegreeParity (source target : E → V) (F : Finset E) (v : V) : ZMod 2 :=
   ∑ e : E, edgeIndicator F e * incidenceEntry source target e v
 
 /-- Finite even-subgraph characterization of a forest for an indexed multigraph. -/
-def IsIncidenceForest (source target : E → V) : Prop :=
+public def IsIncidenceForest (source target : E → V) : Prop :=
   ∀ F : Finset E, F.Nonempty → ∃ v : V, incidenceDegreeParity source target F v ≠ 0
 
 /-- Every element of ZMod 2 is either zero or one. -/
@@ -52,7 +52,7 @@ theorem zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
   · exact Or.inr rfl
 
 /-- A ZMod 2 coefficient function is the indicator of its nonzero support. -/
-theorem coefficient_eq_edgeIndicator (c : E → ZMod 2) :
+public theorem coefficient_eq_edgeIndicator (c : E → ZMod 2) :
     c = edgeIndicator (Finset.univ.filter fun e => c e ≠ 0) := by
   classical
   funext e
@@ -67,7 +67,7 @@ theorem coefficient_eq_edgeIndicator (c : E → ZMod 2) :
     simp [edgeIndicator, hmem, hc]
 
 /-- The linear combination with coefficients 1_F is the degree-parity function. -/
-theorem incidenceCombination_edgeIndicator
+public theorem incidenceCombination_edgeIndicator
     (source target : E → V) (F : Finset E) :
     (∑ e : E, edgeIndicator F e • incidenceColumn source target e) =
       fun v => incidenceDegreeParity source target F v := by
@@ -81,7 +81,7 @@ iff every nonempty edge subset has a vertex of odd degree.
 This is the incidence-matrix/forest theorem for finite undirected multigraphs.
 Parallel edges are retained by the edge index type; loops have zero columns.
 -/
-theorem incidenceColumns_linearIndependent_iff_forest
+public theorem incidenceColumns_linearIndependent_iff_forest
     (source target : E → V) :
     LinearIndependent (ZMod 2) (incidenceColumn source target) ↔
       IsIncidenceForest source target := by
