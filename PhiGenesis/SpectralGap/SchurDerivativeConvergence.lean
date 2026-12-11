@@ -1,4 +1,5 @@
 import Mathlib.Tactic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import Mathlib.Topology.MetricSpace.Cauchy
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -3690,5 +3691,272 @@ theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_eventually_lt_
     linarith [hdiff, hlim]
 
   simpa [q] using hfinal
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The off-diagonal Schur coefficient at a fixed level is asymptotically
+unchanged when the parameter moves between consecutive selected roots. -/
+theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
+    Tendsto
+      (fun n : ℕ =>
+        (schurBoundaryTrajectory
+          (schurBootstrapA1AtLevel_rootSequence (n + 1)).1
+          (2 - (schurBootstrapA1AtLevel_rootSequence (n + 1)).1, 1)
+          (7 + n)).2 /
+        (schurBoundaryTrajectory
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+          (7 + n)).2)
+      atTop (𝓝 1) := by
+  let S : Set ℝ :=
+    Set.Icc schurBootstrapLambdaLower schurBootstrapLambdaUpper
+  let r : ℕ → ℝ :=
+    fun n => (schurBootstrapA1AtLevel_rootSequence n).1
+  let coeff : ℕ → ℝ → ℝ :=
+    fun n x =>
+      (schurBoundaryTrajectory x (2 - x, 1) (7 + n)).2
+  let logCoeff : ℕ → ℝ → ℝ :=
+    fun n x => Real.log (-(coeff n x))
+  let logDeriv : ℕ → ℝ → ℝ :=
+    fun n x => schurDerivativeOffDiagonal x (7 + n) / coeff n x
+  let step : ℕ → ℝ := fun n => r (n + 1) - r n
+  let logDelta : ℕ → ℝ :=
+    fun n => logCoeff n (r (n + 1)) - logCoeff n (r n)
+  let rootCoeff : ℕ → ℝ :=
+    fun n => (schurBoundaryTrajectory
+      (r n) (2 - r n, 1) (6 + n)).2
+  let K : ℕ → ℝ :=
+    fun n => 40014 * (4 : ℝ) ^ (n + 4) - 14
+  let C : ℝ :=
+    40014 * (4 : ℝ) ^ 4 * (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ 3
+  let error : ℕ → ℝ := fun n => C * (1 / 4 : ℝ) ^ n
+
+  have hmem : ∀ n, r n ∈ S := by
+    intro n
+    simpa [r, S] using
+      (schurBootstrapA1AtLevel_rootSequence n).property.1
+
+  have hstrict : ∀ n, r n < r (n + 1) := by
+    intro n
+    simpa [r] using
+      schurBootstrapA1AtLevel_rootSequence_strictMono
+        (Nat.lt_succ_self n)
+
+  have hstepPos : ∀ n, 0 < step n := by
+    intro n
+    exact sub_pos.mpr (hstrict n)
+
+  have hcoeffNeg (n : ℕ) (x : ℝ) (hx : x ∈ S) :
+      coeff n x < 0 := by
+    exact schurBootstrap_offDiagonal_negative
+      x hx (7 + n) (by omega)
+
+  have hlogDeriv (n : ℕ) (x : ℝ) (hx : x ∈ S) :
+      HasDerivAt (logCoeff n) (logDeriv n x) x := by
+    have htrajectory :=
+      schurBoundaryTrajectory_hasDerivAt_bootstrap x hx (7 + n)
+    have hnegative := hcoeffNeg n x hx
+    have hnonzero : -(coeff n x) ≠ 0 :=
+      ne_of_gt (neg_pos.mpr hnegative)
+    have hderivNeg :
+        HasDerivAt (fun y => -(coeff n y))
+          (-(schurDerivativeOffDiagonal x (7 + n))) x := by
+      simpa [coeff, schurDerivativeOffDiagonal] using
+        htrajectory.2.neg
+    have h := hderivNeg.log hnonzero
+    simpa [logCoeff, logDeriv, coeff, schurDerivativeOffDiagonal] using h
+
+  have hlogBound : ∀ n, |logDelta n| ≤ K n * step n := by
+    intro n
+    have hab : r n < r (n + 1) := hstrict n
+    have hcont :
+        ContinuousOn (logCoeff n)
+          (Set.Icc (r n) (r (n + 1))) := by
+      intro x hx
+      have hxS : x ∈ S := by
+        constructor
+        · exact le_trans (hmem n).1 hx.1
+        · exact le_trans hx.2 (hmem (n + 1)).2
+      exact (hlogDeriv n x hxS).continuousAt.continuousWithinAt
+    have hderiv :
+        ∀ x ∈ Set.Ioo (r n) (r (n + 1)),
+          HasDerivAt (logCoeff n) (logDeriv n x) x := by
+      intro x hx
+      have hxS : x ∈ S := by
+        constructor
+        · exact le_trans (hmem n).1 hx.1.le
+        · exact le_trans hx.2.le (hmem (n + 1)).2
+      exact hlogDeriv n x hxS
+    obtain ⟨ξ, hξ, hξslope⟩ :=
+      exists_hasDerivAt_eq_slope
+        (logCoeff n) (logDeriv n) hab hcont hderiv
+    have hξmem : ξ ∈ S := by
+      constructor
+      · exact le_trans (hmem n).1 hξ.1.le
+      · exact le_trans hξ.2.le (hmem (n + 1)).2
+    have hrelative :=
+      schurDerivTrajectory_offDiagonal_relative_ratio_geometric_bound
+        ξ hξmem (n + 4)
+    have hindex : 3 + (n + 4) = 7 + n := by omega
+    rw [hindex] at hrelative
+    have hK : |logDeriv n ξ| ≤ K n := by
+      simpa [logDeriv, coeff] using hrelative
+    have hslope :
+        logDeriv n ξ = logDelta n / step n := by
+      simpa [logDeriv, logDelta, step, logCoeff, coeff, r] using
+        hξslope
+    have hlogEq :
+        logDelta n = logDeriv n ξ * step n := by
+      calc
+        logDelta n =
+            (logDelta n / step n) * step n := by
+              field_simp [ne_of_gt (hstepPos n)]
+        _ = logDeriv n ξ * step n := by rw [← hslope]
+    calc
+      |logDelta n| = |logDeriv n ξ| * step n := by
+        rw [hlogEq, abs_mul, abs_of_pos (hstepPos n)]
+      _ ≤ K n * step n :=
+        mul_le_mul_of_nonneg_right hK (le_of_lt (hstepPos n))
+
+  have hrootCoeffNeg (n : ℕ) : rootCoeff n < 0 := by
+    exact schurBootstrap_offDiagonal_negative
+      (r n) (hmem n) (6 + n) (by omega)
+
+  have hrootCoeffBound (n : ℕ) :
+      |rootCoeff n| ≤
+        (1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3) := by
+    have h :=
+      schurDerivative_state_offDiagonal_quadratic_geometric_bound
+        (r n) (hmem n) (n + 3)
+    have hindex : 3 + (n + 3) = 6 + n := by omega
+    rw [hindex] at h
+    simpa [rootCoeff] using h
+
+  have hstepBound : ∀ᶠ n : ℕ in atTop,
+      step n ≤
+        (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3) := by
+    filter_upwards
+      [schurBootstrapA1AtLevel_rootSequence_increment_over_state_eventually_lt_five]
+      with n hn
+    have hratio : |step n| / |rootCoeff n| < 5 := by
+      simpa [step, rootCoeff, r, abs_div] using hn
+    have hmul :
+        |step n| < 5 * |rootCoeff n| :=
+      (div_lt_iff₀ (abs_pos.mpr (ne_of_lt (hrootCoeffNeg n)))).mp hratio
+    have hstepAbs : |step n| = step n :=
+      abs_of_pos (hstepPos n)
+    rw [hstepAbs] at hmul
+    have hbound :
+        5 * |rootCoeff n| ≤
+          (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3) :=
+      mul_le_mul_of_nonneg_left (hrootCoeffBound n) (by norm_num)
+    exact le_of_lt (lt_of_lt_of_le hmul hbound)
+
+  have hpowerProduct (n : ℕ) :
+      (4 : ℝ) ^ (n + 4) * (1 / 16 : ℝ) ^ (n + 3) =
+        (4 : ℝ) ^ 4 * (1 / 16 : ℝ) ^ 3 *
+          (1 / 4 : ℝ) ^ n := by
+    rw [show n + 4 = 4 + n by omega,
+      show n + 3 = 3 + n by omega,
+      pow_add, pow_add]
+    calc
+      (4 : ℝ) ^ 4 * (4 : ℝ) ^ n *
+          ((1 / 16 : ℝ) ^ 3 * (1 / 16 : ℝ) ^ n) =
+        ((4 : ℝ) ^ 4 * (1 / 16 : ℝ) ^ 3) *
+          ((4 : ℝ) ^ n * (1 / 16 : ℝ) ^ n) := by ring
+      _ = (4 : ℝ) ^ 4 * (1 / 16 : ℝ) ^ 3 *
+          (1 / 4 : ℝ) ^ n := by
+        rw [← mul_pow]
+        norm_num
+
+  have hKupper (n : ℕ) :
+      K n ≤ 40014 * (4 : ℝ) ^ (n + 4) := by
+    dsimp [K]
+    linarith
+
+  have hKstep (n : ℕ) (hn :
+      step n ≤ (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3)) :
+      K n * step n ≤ error n := by
+    calc
+      K n * step n ≤
+          (40014 * (4 : ℝ) ^ (n + 4)) * step n :=
+        mul_le_mul_of_nonneg_right (hKupper n)
+          (le_of_lt (hstepPos n))
+      _ ≤
+          (40014 * (4 : ℝ) ^ (n + 4)) *
+            ((5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3)) :=
+        mul_le_mul_of_nonneg_left hn (by positivity)
+      _ = error n := by
+        dsimp [error, C]
+        rw [hpowerProduct n]
+        ring
+
+  have hpower :
+      Tendsto (fun n : ℕ => (1 / 4 : ℝ) ^ n)
+        atTop (𝓝 (0 : ℝ)) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one
+      (by norm_num) (by norm_num)
+
+  have herror : Tendsto error atTop (𝓝 (0 : ℝ)) := by
+    simpa [error] using (tendsto_const_nhds.mul hpower)
+
+  have hlogDelta : Tendsto logDelta atTop (𝓝 (0 : ℝ)) := by
+    apply Metric.tendsto_nhds.2
+    intro ε hε
+    filter_upwards
+      [hstepBound, herror.eventually (gt_mem_nhds hε)]
+      with n hnstep hnerror
+    have hbound : |logDelta n| ≤ error n :=
+      le_trans (hlogBound n) (hKstep n hnstep)
+    calc
+      dist (logDelta n) (0 : ℝ) = |logDelta n| := by
+        rw [Real.dist_eq]
+        simp
+      _ ≤ error n := hbound
+      _ < ε := hnerror
+
+  have hexp :
+      Tendsto (fun n => Real.exp (logDelta n))
+        atTop (𝓝 (1 : ℝ)) := by
+    have h := Real.continuous_exp.continuousAt.tendsto (0 : ℝ)
+    have hcomp := h.comp hlogDelta
+    simpa using hcomp
+
+  let ratio : ℕ → ℝ :=
+    fun n => coeff n (r (n + 1)) / coeff n (r n)
+
+  have hexpEq (n : ℕ) :
+      Real.exp (logDelta n) = ratio n := by
+    have hnew := hcoeffNeg n (r (n + 1)) (hmem (n + 1))
+    have hold := hcoeffNeg n (r n) (hmem n)
+    calc
+      Real.exp (logDelta n) =
+          Real.exp
+            (Real.log (-(coeff n (r (n + 1))) ) -
+              Real.log (-(coeff n (r n)))) := by
+            rfl
+      _ = Real.exp (Real.log (-(coeff n (r (n + 1)))) ) /
+            Real.exp (Real.log (-(coeff n (r n)))) := by
+            rw [Real.exp_sub]
+      _ = (-coeff n (r (n + 1))) / (-coeff n (r n)) := by
+            rw [Real.exp_log (neg_pos.mpr hnew),
+              Real.exp_log (neg_pos.mpr hold)]
+      _ = ratio n := by
+            dsimp [ratio]
+            ring
+
+  have hratio : Tendsto ratio atTop (𝓝 (1 : ℝ)) := by
+    have hfun :
+        (fun n => ratio n) =
+          (fun n => Real.exp (logDelta n)) := by
+      funext n
+      exact (hexpEq n).symm
+    rw [hfun]
+    exact hexp
+
+  simpa [ratio, coeff, r] using hratio
 
 end PhiGenesis.SpectralGap
