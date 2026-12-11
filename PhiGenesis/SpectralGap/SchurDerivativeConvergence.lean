@@ -2074,7 +2074,12 @@ theorem schurDerivativeDiagonal_finite_level_upper_bound
   have hfinite :=
     schurDerivativeDiagonal_levelThree_finite_tail_bound
       lam hlam (3 + n)
-  have hupper := (abs_le.mp hfinite).2
+  have hfinite' :
+      |schurDerivativeDiagonal lam (6 + n) -
+          schurDerivativeDiagonal lam 3| ≤
+        (1 / 1000 : ℝ) := by
+    simpa only [show 3 + (3 + n) = 6 + n by omega] using hfinite
+  have hupper := (abs_le.mp hfinite').2
   linarith
 
 
@@ -3864,8 +3869,9 @@ theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_lt_five :
             (1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ (n + 3) := by
               simpa [Nat.add_assoc] using hoff0
         _ ≤ (1 / 8000 : ℝ) := by
-          exact mul_le_mul_of_nonneg_left hpow
-            (by norm_num : (0 : ℝ) ≤ (1 / 8000 : ℝ))
+          simpa only [mul_one] using
+            (mul_le_mul_of_nonneg_left hpow
+              (by norm_num : (0 : ℝ) ≤ (1 / 8000 : ℝ)))
     dsimp [d]
     have hoffUpper :=
       (abs_le.mp hoff).2
@@ -3929,7 +3935,7 @@ theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_lt_five :
   have hdenAbs :
       (49 / 100 : ℝ) < |d n| := by
     rw [abs_of_neg hdnegZero]
-    linarith
+    linarith [hdneg n]
   rw [hratioAbs]
   apply (div_lt_iff₀
     (lt_trans (by norm_num : (0 : ℝ) < 49 / 100) hdenAbs)).2
@@ -3961,7 +3967,7 @@ noncomputable def schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio
 
 /-- Explicit envelope for the change in a fixed-level off-diagonal
 Schur coefficient when the parameter moves between consecutive roots. -/
-def schurBootstrapA1AtLevel_offDiagonal_root_parameter_error (n : ℕ) : ℝ :=
+noncomputable def schurBootstrapA1AtLevel_offDiagonal_root_parameter_error (n : ℕ) : ℝ :=
   (40014 * (4 : ℝ) ^ 4 * (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ 3) *
     (1 / 4 : ℝ) ^ n
 
@@ -4228,7 +4234,7 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
               Real.exp_log (neg_pos.mpr hold)]
       _ = ratio n := by
             dsimp [ratio]
-            ring
+            ring_nf
 
   have hratio : Tendsto ratio atTop (𝓝 (1 : ℝ)) := by
     simpa only [hexpEq] using hexp
@@ -4237,7 +4243,9 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
       Real.exp (error n) - Real.exp (-error n) := by
     intro n
     have hlog := hlogBound n
-    have hlogIcc := abs_le.mp hlog
+    have hlogError : |logDelta n| ≤ error n :=
+      le_trans hlog (hKstep n (hstepBound n))
+    have hlogIcc := abs_le.mp hlogError
     have herr : 0 ≤ error n := by
       dsimp [error, C]
       positivity
@@ -4502,7 +4510,8 @@ theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
   have hparameterStable :
       Tendsto (fun n => newCoeff n / oldCoeff n)
         atTop (𝓝 (1 : ℝ)) := by
-    simpa [newCoeff, oldCoeff, r] using
+    simpa [newCoeff, oldCoeff, r,
+      schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio] using
       schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one.1
 
   have hNewOldEq (n : ℕ) :
