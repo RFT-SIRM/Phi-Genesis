@@ -3558,8 +3558,7 @@ theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_tendsto :
     dsimp [A, L] at h
     linarith
 
-  have hAne : A ≠ 0 :=
-    ne_of_lt (lt_trans hAneg (by norm_num : (-(1 / 2 : ℝ)) < 0))
+  have hAne : A ≠ 0 := ne_of_lt hAneg
 
   have hquot :
       Tendsto
@@ -4078,7 +4077,8 @@ theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
       schurDerivativeDiagonal_limit_lt_neg_half
         L schurBootstrapA1AtLevel_rootLimit_mem
 
-  have hAne : A ≠ 0 := ne_of_lt hAneg
+  have hAne : A ≠ 0 :=
+    ne_of_lt (lt_trans hAneg (by norm_num : (-(1 / 2 : ℝ)) < 0))
 
   have hroot : ∀ n, schurBootstrapA1AtLevel (r n) n = 0 := by
     intro n
@@ -4190,8 +4190,7 @@ theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
       funext n
       exact hOldFormula n
     rw [heq]
-    rw [hOldLimit]
-    exact hquotientNeg
+    simpa only [hOldLimit] using hquotientNeg
 
   have hparameterStable :
       Tendsto (fun n => newCoeff n / oldCoeff n)
