@@ -3558,7 +3558,8 @@ theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_tendsto :
     dsimp [A, L] at h
     linarith
 
-  have hAne : A ≠ 0 := ne_of_lt hAneg
+  have hAne : A ≠ 0 :=
+    ne_of_lt (lt_trans hAneg (by norm_num : (-(1 / 2 : ℝ)) < 0))
 
   have hquot :
       Tendsto
@@ -4119,10 +4120,16 @@ theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
           schurNextOffDiagonal (b n) (c n) / (b n) ^ 2 := by
             dsimp [oldCoeff]
             rw [hstep7 n]
-            rfl
       _ = -((r n - 6 * b n) /
             ((r n - 5 * b n) * (r n - 2 * b n))) := by
-            simpa [a, b, c, neg_div] using hratio
+            calc
+              schurNextOffDiagonal (b n) (c n) / (b n) ^ 2 =
+                  -(r n - 6 * b n) /
+                    ((r n - 5 * b n) * (r n - 2 * b n)) := by
+                      simpa [a, b, c] using hratio
+              _ = -((r n - 6 * b n) /
+                    ((r n - 5 * b n) * (r n - 2 * b n))) := by
+                      ring
 
   have h6b : Tendsto (fun n => (6 : ℝ) * b n)
       atTop (𝓝 (0 : ℝ)) := by
@@ -4183,7 +4190,8 @@ theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
       funext n
       exact hOldFormula n
     rw [heq]
-    simpa [hOldLimit] using hquotientNeg
+    rw [hOldLimit]
+    exact hquotientNeg
 
   have hparameterStable :
       Tendsto (fun n => newCoeff n / oldCoeff n)
@@ -4227,7 +4235,10 @@ theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
       Tendsto (fun n => delta (n + 1) / b (n + 1))
         atTop (𝓝 (2 / A)) := by
     have h := hinc.comp (tendsto_add_atTop_nat 1)
-    simpa using h
+    change Tendsto
+      ((fun n : ℕ => delta n / b n) ∘ (fun n => n + 1))
+      atTop (𝓝 (2 / A))
+    exact h
 
   have hincSq :
       Tendsto (fun n => (delta n / b n) ^ 2)
@@ -4250,7 +4261,17 @@ theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
     have hlim : (2 / A) / ((2 / A) ^ 2) = A / 2 := by
       field_simp [hAne]
       <;> ring
-    simpa [hlim] using h
+    have hfun :
+        (fun n : ℕ =>
+          (delta (n + 1) / b (n + 1)) /
+            ((delta n / b n) ^ 2)) =
+        (fun n => delta (n + 1) / b (n + 1)) /
+          (fun n => (delta n / b n) ^ 2) := by
+      funext n
+      rfl
+    rw [hfun]
+    rw [hlim] at h
+    exact h
 
   have hdeltaPos : ∀ n, 0 < delta n := by
     intro n
@@ -4268,11 +4289,15 @@ theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
         ((delta (n + 1) / b (n + 1)) /
           ((delta n / b n) ^ 2)) *
           (newCoeff n / (b n) ^ 2) := by
+    have hnewNeg : newCoeff n < 0 := by
+      rw [hnewCoeffEq n]
+      exact hbNeg (n + 1)
     rw [← hnewCoeffEq n]
     field_simp [
       ne_of_gt (hdeltaPos n),
       ne_of_lt (hbNeg n),
-      ne_of_lt (hbNeg (n + 1))
+      ne_of_lt (hbNeg (n + 1)),
+      ne_of_lt hnewNeg
     ]
     <;> ring
 
