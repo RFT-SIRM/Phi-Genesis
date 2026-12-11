@@ -10,6 +10,7 @@ import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Topology.Sequences
 import PhiGenesis.SpectralGap.SchurDerivativeBounds
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 open Filter
 
@@ -1313,5 +1314,1012 @@ theorem schurBootstrapA1AtLevel_limit_hasDerivAt
       schurBootstrapA1AtLevel_tendsto_limit x
         (Set.mem_of_mem_of_subset hx Set.Ioo_subset_Icc_self))
     hlam
+
+end PhiGenesis.SpectralGap
+
+namespace PhiGenesis.SpectralGap
+
+private theorem schurQuotientParameterDerivative_continuousAt
+    (num num' den den' : ℝ → ℝ) (x : ℝ)
+    (hnum : ContinuousAt num x)
+    (hnum' : ContinuousAt num' x)
+    (hden : ContinuousAt den x)
+    (hden' : ContinuousAt den' x)
+    (hden0 : den x ≠ 0) :
+    ContinuousAt
+      (fun y => schurQuotientParameterDerivative
+        (num y) (num' y) (den y) (den' y)) x := by
+  have htop : ContinuousAt
+      (fun y => num' y * den y - num y * den' y) x :=
+    (hnum'.mul hden).sub (hnum.mul hden')
+  have hdenSq : ContinuousAt (fun y => (den y) ^ 2) x :=
+    hden.pow 2
+  change ContinuousAt
+    ((fun y : ℝ => num' y * den y - num y * den' y) /
+      (fun y : ℝ => (den y) ^ 2)) x
+  exact htop.div hdenSq (pow_ne_zero 2 hden0)
+
+private theorem schurNextDiagonalParameterDerivative_continuousAt
+    (b c dA dB dC : ℝ → ℝ) (x : ℝ)
+    (hb : ContinuousAt b x)
+    (hc : ContinuousAt c x)
+    (hdA : ContinuousAt dA x)
+    (hdB : ContinuousAt dB x)
+    (hdC : ContinuousAt dC x)
+    (hc0 : c x ≠ 0)
+    (hc3 : c x + 3 * b x ≠ 0) :
+    ContinuousAt
+      (fun y => schurNextDiagonalParameterDerivative
+        (b y) (c y) (dA y) (dB y) (dC y)) x := by
+  let num : ℝ → ℝ := fun y => 2 * (b y) ^ 2 * (c y + b y)
+  let num' : ℝ → ℝ := fun y =>
+    2 * (2 * b y * dB y) * (c y + b y) +
+      2 * (b y) ^ 2 * (dC y + dB y)
+  let den : ℝ → ℝ := fun y => c y * (c y + 3 * b y)
+  let den' : ℝ → ℝ := fun y =>
+    dC y * (c y + 3 * b y) +
+      c y * (dC y + 3 * dB y)
+
+  have hnum : ContinuousAt num x := by
+    dsimp [num]
+    exact (continuousAt_const.mul (hb.pow 2)).mul (hc.add hb)
+  have htwoBB :
+      ContinuousAt (fun y => 2 * b y * dB y) x :=
+    (continuousAt_const.mul hb).mul hdB
+  have hnum' : ContinuousAt num' x := by
+    dsimp [num']
+    exact
+      ((continuousAt_const.mul htwoBB).mul (hc.add hb)).add
+        ((continuousAt_const.mul (hb.pow 2)).mul (hdC.add hdB))
+  have hden : ContinuousAt den x := by
+    dsimp [den]
+    exact hc.mul (hc.add (continuousAt_const.mul hb))
+  have hden' : ContinuousAt den' x := by
+    dsimp [den']
+    exact
+      (hdC.mul (hc.add (continuousAt_const.mul hb))).add
+        (hc.mul (hdC.add (continuousAt_const.mul hdB)))
+  have hden0 : den x ≠ 0 := by
+    dsimp [den]
+    exact mul_ne_zero hc0 hc3
+  have hquotient :=
+    schurQuotientParameterDerivative_continuousAt
+      num num' den den' x hnum hnum' hden hden' hden0
+  change ContinuousAt
+    (dA - (fun y =>
+      schurQuotientParameterDerivative
+        (num y) (num' y) (den y) (den' y))) x
+  exact hdA.sub hquotient
+
+private theorem schurNextOffDiagonalParameterDerivative_continuousAt
+    (b c dB dC : ℝ → ℝ) (x : ℝ)
+    (hb : ContinuousAt b x)
+    (hc : ContinuousAt c x)
+    (hdB : ContinuousAt dB x)
+    (hdC : ContinuousAt dC x)
+    (hc0 : c x ≠ 0)
+    (hc3 : c x + 3 * b x ≠ 0) :
+    ContinuousAt
+      (fun y => schurNextOffDiagonalParameterDerivative
+        (b y) (c y) (dB y) (dC y)) x := by
+  let num : ℝ → ℝ := fun y => -(b y) ^ 2 * (c y - b y)
+  let num' : ℝ → ℝ := fun y =>
+    -(2 * b y * dB y) * (c y - b y) -
+      (b y) ^ 2 * (dC y - dB y)
+  let den : ℝ → ℝ := fun y => c y * (c y + 3 * b y)
+  let den' : ℝ → ℝ := fun y =>
+    dC y * (c y + 3 * b y) +
+      c y * (dC y + 3 * dB y)
+
+  have hnum : ContinuousAt num x := by
+    dsimp [num]
+    exact (hb.pow 2).neg.mul (hc.sub hb)
+  have htwoBB :
+      ContinuousAt (fun y => 2 * b y * dB y) x :=
+    (continuousAt_const.mul hb).mul hdB
+  have hnum' : ContinuousAt num' x := by
+    dsimp [num']
+    exact
+      htwoBB.neg.mul (hc.sub hb) |>.sub
+        ((hb.pow 2).mul (hdC.sub hdB))
+  have hden : ContinuousAt den x := by
+    dsimp [den]
+    exact hc.mul (hc.add (continuousAt_const.mul hb))
+  have hden' : ContinuousAt den' x := by
+    dsimp [den']
+    exact
+      (hdC.mul (hc.add (continuousAt_const.mul hb))).add
+        (hc.mul (hdC.add (continuousAt_const.mul hdB)))
+  have hden0 : den x ≠ 0 := by
+    dsimp [den]
+    exact mul_ne_zero hc0 hc3
+  have hquotient :=
+    schurQuotientParameterDerivative_continuousAt
+      num num' den den' x hnum hnum' hden hden' hden0
+  simpa [schurNextOffDiagonalParameterDerivative, num, num', den, den']
+    using hquotient
+
+/-- The differentiated Schur trajectory is continuous at every
+parameter where all preceding pivot denominators are nonzero. -/
+theorem schurDerivTrajectory_pair_continuousAt_of_nonzero_pivots
+    (lambda₀ : ℝ) :
+    ∀ n : ℕ,
+      (∀ k, k < n →
+        schurMidpointPivot
+          (schurBoundaryTrajectory lambda₀ (2 - lambda₀, 1) k).1
+          (schurBoundaryTrajectory lambda₀ (2 - lambda₀, 1) k).2
+          lambda₀ ≠ 0 ∧
+        schurMidpointPivot
+          (schurBoundaryTrajectory lambda₀ (2 - lambda₀, 1) k).1
+          (schurBoundaryTrajectory lambda₀ (2 - lambda₀, 1) k).2
+          lambda₀ +
+          3 * (schurBoundaryTrajectory lambda₀
+            (2 - lambda₀, 1) k).2 ≠ 0) →
+      ContinuousAt
+        (fun y => (schurDerivTrajectory y n).1) lambda₀ ∧
+      ContinuousAt
+        (fun y => (schurDerivTrajectory y n).2) lambda₀ := by
+  intro n
+  induction n with
+  | zero =>
+      intro _
+      constructor
+      · change ContinuousAt (fun _ : ℝ => (-1 : ℝ)) lambda₀
+        exact continuousAt_const
+      · change ContinuousAt (fun _ : ℝ => (0 : ℝ)) lambda₀
+        exact continuousAt_const
+  | succ n ih =>
+      intro hprefix
+      have hstate :=
+        schurBoundaryTrajectory_pair_continuousAt_of_nonzero_pivots
+          lambda₀ n (by
+            intro k hk
+            exact hprefix k (by omega))
+      have hprev := ih (by
+        intro k hk
+        exact hprefix k (by omega))
+
+      let af : ℝ → ℝ := fun y =>
+        (schurBoundaryTrajectory y (2 - y, 1) n).1
+      let bf : ℝ → ℝ := fun y =>
+        (schurBoundaryTrajectory y (2 - y, 1) n).2
+      let cf : ℝ → ℝ := fun y =>
+        schurMidpointPivot (af y) (bf y) y
+      let dA : ℝ → ℝ := fun y => (schurDerivTrajectory y n).1
+      let dB : ℝ → ℝ := fun y => (schurDerivTrajectory y n).2
+      let dC : ℝ → ℝ := fun y => 2 * dA y + 1 - dB y
+
+      have haf : ContinuousAt af lambda₀ := by
+        simpa [af] using hstate.1
+      have hbf : ContinuousAt bf lambda₀ := by
+        simpa [bf] using hstate.2
+      have hdA : ContinuousAt dA lambda₀ := by
+        simpa [dA] using hprev.1
+      have hdB : ContinuousAt dB lambda₀ := by
+        simpa [dB] using hprev.2
+      have hcf : ContinuousAt cf lambda₀ := by
+        dsimp [cf, schurMidpointPivot]
+        exact ((continuousAt_const.mul haf).add continuousAt_id).sub hbf
+      have hdC : ContinuousAt dC lambda₀ := by
+        dsimp [dC]
+        exact
+          ((continuousAt_const.mul hdA).add continuousAt_const).sub hdB
+
+      have hc0 : cf lambda₀ ≠ 0 := by
+        simpa [cf, af, bf] using (hprefix n (by omega)).1
+      have hc3 : cf lambda₀ + 3 * bf lambda₀ ≠ 0 := by
+        simpa [cf, af, bf] using (hprefix n (by omega)).2
+
+      have hnextA :=
+        schurNextDiagonalParameterDerivative_continuousAt
+          bf cf dA dB dC lambda₀ hbf hcf hdA hdB hdC hc0 hc3
+      have hnextB :=
+        schurNextOffDiagonalParameterDerivative_continuousAt
+          bf cf dB dC lambda₀ hbf hcf hdB hdC hc0 hc3
+
+      constructor
+      · simpa [schurDerivTrajectory, af, bf, cf, dA, dB, dC]
+          using hnextA
+      · simpa [schurDerivTrajectory, af, bf, cf, dA, dB, dC]
+          using hnextB
+
+/-- Every finite derivative pair is continuous at every point of the
+bootstrap interval. -/
+theorem schurDerivTrajectory_pair_continuousAt_bootstrap
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    ContinuousAt
+        (fun y => (schurDerivTrajectory y n).1) lam ∧
+      ContinuousAt
+        (fun y => (schurDerivTrajectory y n).2) lam :=
+  schurDerivTrajectory_pair_continuousAt_of_nonzero_pivots lam n
+    (fun k _ => by
+      rcases schurBootstrap_all_pivots_pos lam hlam k with
+        ⟨hc, hc3⟩
+      exact ⟨hc.ne', hc3.ne'⟩)
+
+/-- The derivative of every finite-level A1 characteristic is continuous
+on the bootstrap interval. -/
+theorem schurBootstrapA1AtLevel_derivative_continuousAt
+    (n : ℕ) (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    ContinuousAt
+      (fun y =>
+        schurDerivativeDiagonal y (6 + n) +
+          2 * schurDerivativeOffDiagonal y (6 + n)) lam := by
+  have h :=
+    schurDerivTrajectory_pair_continuousAt_bootstrap lam hlam (6 + n)
+  change ContinuousAt
+    ((fun y : ℝ => (schurDerivTrajectory y (6 + n)).1) +
+      2 * (fun y : ℝ => (schurDerivTrajectory y (6 + n)).2)) lam
+  exact h.1.add (continuousAt_const.mul h.2)
+
+end PhiGenesis.SpectralGap
+
+namespace PhiGenesis.SpectralGap
+
+/-- The off-diagonal Schur coefficient is strictly negative at every
+positive level throughout the bootstrap parameter interval. -/
+theorem schurBootstrap_offDiagonal_negative
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    ∀ n, 1 ≤ n →
+      (schurBoundaryTrajectory lam (2 - lam, 1) n).2 < 0 := by
+  intro n
+  induction n with
+  | zero =>
+      intro hn
+      omega
+  | succ n ih =>
+      intro hn
+      by_cases hn0 : n = 0
+      · subst n
+        have hlevelOne := schurBootstrap_levelOne_state_box lam hlam
+        exact lt_of_le_of_lt hlevelOne.2.2 (by norm_num)
+      · have hprev := ih (by omega)
+        let b : ℝ :=
+          (schurBoundaryTrajectory lam (2 - lam, 1) n).2
+        let c : ℝ :=
+          schurMidpointPivot
+            (schurBoundaryTrajectory lam (2 - lam, 1) n).1 b lam
+        have hpiv := schurBootstrap_all_pivots_pos lam hlam n
+        have hcb : 0 < c - b := by
+          dsimp [b, c]
+          linarith [hpiv.1, hprev]
+        have hden : 0 < c * (c + 3 * b) := by
+          apply mul_pos
+          · exact hpiv.1
+          · simpa [b, c] using hpiv.2
+        have hbne : b ≠ 0 := ne_of_lt (by simpa [b] using hprev)
+        have hnum : 0 < b ^ 2 * (c - b) :=
+          mul_pos (sq_pos_of_ne_zero hbne) hcb
+        have hstep :
+            (schurBoundaryTrajectory lam (2 - lam, 1) (n + 1)).2 =
+              schurNextOffDiagonal b c := by
+          rfl
+        rw [hstep]
+        unfold schurNextOffDiagonal
+        calc
+          -b ^ 2 * (c - b) / (c * (c + 3 * b)) =
+              -((b ^ 2 * (c - b)) / (c * (c + 3 * b))) := by ring
+          _ < 0 := neg_neg_of_pos (div_pos hnum hden)
+
+/-- At a finite-level A1 root, the next Schur characteristic is
+strictly positive at the old parameter. -/
+theorem schurBootstrapA1AtLevel_next_value_pos_of_root
+    (n : ℕ) (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (hroot : schurBootstrapA1AtLevel lam n = 0) :
+    0 < schurBootstrapA1AtLevel lam (n + 1) := by
+  let a : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).1
+  let b : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).2
+  let c : ℝ := schurMidpointPivot a b lam
+  have hA1 : a + 2 * b = 0 := by
+    simpa [schurBootstrapA1AtLevel, a, b] using hroot
+  have hb : b < 0 := by
+    dsimp [b]
+    exact schurBootstrap_offDiagonal_negative lam hlam (6 + n) (by omega)
+  have hpiv := schurBootstrap_all_pivots_pos lam hlam (6 + n)
+  have hc : 0 < c := by
+    simpa [c, a, b] using hpiv.1
+  have hc3 : 0 < c + 3 * b := by
+    simpa [c, a, b] using hpiv.2
+  have hc5 : c + 5 * b = lam := by
+    dsimp [c, schurMidpointPivot]
+    linarith [hA1]
+  have hstep :
+      schurBoundaryTrajectory lam (2 - lam, 1) ((6 + n) + 1) =
+        (schurNextDiagonal a b c, schurNextOffDiagonal b c) := by
+    rw [schurBoundaryTrajectory_add lam (2 - lam, 1) (6 + n) 1]
+    simp [schurBoundaryTrajectory, schurBoundaryStateStep, a, b, c]
+  have hnext :
+      schurBootstrapA1AtLevel lam (n + 1) =
+        schurNextDiagonal a b c + 2 * schurNextOffDiagonal b c := by
+    unfold schurBootstrapA1AtLevel
+    rw [show 6 + (n + 1) = (6 + n) + 1 by omega, hstep]
+  have hformula :=
+    schurNextA1_at_old_root a b c hA1 (ne_of_gt hc) (ne_of_gt hc3)
+  rw [hnext, hformula]
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+  have hlamLower : (1309 / 1000 : ℝ) ≤ lam :=
+    le_trans hwindow.1 hlam.1
+  have hlampos : 0 < lam :=
+    lt_of_lt_of_le (by norm_num : (0 : ℝ) < 1309 / 1000)
+      hlamLower
+  have hleft : 0 < -2 * b := by nlinarith
+  have hnum : 0 < (-2 * b) * (c + 5 * b) :=
+    mul_pos hleft (by linarith [hc5, hlampos])
+  exact div_pos hnum hc3
+
+/-- Every selected root step moves strictly to the right. -/
+theorem schurBootstrapA1AtLevel_rootStep_strict
+    (n : ℕ) (root : schurBootstrapA1RootAtLevel n) :
+    root.1 < (schurBootstrapA1AtLevel_rootStep n root).1 := by
+  have hge := schurBootstrapA1AtLevel_rootStep_ge n root
+  have hpos :=
+    schurBootstrapA1AtLevel_next_value_pos_of_root
+      n root.1 root.property.1 root.property.2
+  have hzero :=
+    (schurBootstrapA1AtLevel_rootStep n root).property.2
+  have hne :
+      root.1 ≠ (schurBootstrapA1AtLevel_rootStep n root).1 := by
+    intro heq
+    rw [← heq] at hzero
+    exact (ne_of_gt hpos) hzero
+  exact lt_of_le_of_ne hge hne
+
+/-- The coherent finite-level root sequence is strictly increasing. -/
+theorem schurBootstrapA1AtLevel_rootSequence_strictMono :
+    StrictMono
+      (fun n : ℕ =>
+        (schurBootstrapA1AtLevel_rootSequence n).1) := by
+  apply strictMono_nat_of_lt_succ
+  intro n
+  change
+    (schurBootstrapA1AtLevel_rootSequence n).1 <
+      (schurBootstrapA1AtLevel_rootStep n
+        (schurBootstrapA1AtLevel_rootSequence n)).1
+  exact schurBootstrapA1AtLevel_rootStep_strict n
+    (schurBootstrapA1AtLevel_rootSequence n)
+
+end PhiGenesis.SpectralGap
+
+namespace PhiGenesis.SpectralGap
+
+/-- The limiting diagonal derivative is uniformly separated from zero:
+the finite prefix controls the first three levels, and the geometric
+Schur tail contributes less than 1/1000. -/
+theorem schurDerivativeDiagonal_limit_lt_neg_half
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    schurDerivativeDiagonal_limit lam < -(1 / 2 : ℝ) := by
+  let b1 : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) 1).2
+  let b2 : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) 2).2
+
+  have hprefix := schurDerivTrajectory_prefix_bounds lam hlam
+  have hlevelOne := schurDerivTrajectory_levelOne_bounds lam hlam
+  have hstate1 := schurBootstrap_levelOne_state_box lam hlam
+  have hstate2 := schurBootstrap_levelTwo_state_box lam hlam
+
+  have hA1upper :
+      schurDerivativeDiagonal lam 1 ≤ -(32 / 25 : ℝ) := by
+    simpa [schurDerivativeDiagonal] using hlevelOne.2.1
+
+  have hb1lower : -(9 / 100 : ℝ) ≤ b1 := by
+    have h : -(8710298126456400450881962728061450813934618792872 /
+        10 ^ 50 : ℝ) ≤ b1 := by
+      simpa [b1] using hstate1.2.1
+    linarith
+  have hb1upper : b1 ≤ (9 / 100 : ℝ) := by
+    have h : b1 ≤ -(8710298126456400450881962728061450802735668500291 /
+        10 ^ 50 : ℝ) := by
+      simpa [b1] using hstate1.2.2
+    linarith
+  have hb1abs : |b1| ≤ (9 / 100 : ℝ) :=
+    abs_le.mpr ⟨hb1lower, hb1upper⟩
+
+  have hb2lower : -(7 / 1000 : ℝ) ≤ b2 := by
+    simpa [b2] using hstate2.2.1
+  have hb2upper : b2 ≤ 0 := by
+    simpa [b2] using hstate2.2.2
+  have hb2abs : |b2| ≤ (7 / 1000 : ℝ) :=
+    abs_le.mpr ⟨hb2lower, le_trans hb2upper (by norm_num)⟩
+
+  have hb1sq : b1 ^ 2 ≤ (9 / 100 : ℝ) ^ 2 := by
+    have hleft : 0 ≤ (9 / 100 : ℝ) - b1 :=
+      sub_nonneg.mpr hb1upper
+    have hright : 0 ≤ (9 / 100 : ℝ) + b1 := by
+      linarith [hb1lower]
+    have hprod := mul_nonneg hleft hright
+    nlinarith [hprod]
+
+  have hb2sq : b2 ^ 2 ≤ (7 / 1000 : ℝ) ^ 2 := by
+    have hleft : 0 ≤ (7 / 1000 : ℝ) - b2 := by
+      linarith [hb2upper]
+    have hright : 0 ≤ (7 / 1000 : ℝ) + b2 := by
+      linarith [hb2lower]
+    have hprod := mul_nonneg hleft hright
+    nlinarith [hprod]
+
+  have hfac1 : schurDerivativeFactorsAt lam 1 := by
+    simpa [schurDerivativeFactorsAt] using
+      schurDerivativeFactors_levelOne lam hlam
+  have hfac2 : schurDerivativeFactorsAt lam 2 := by
+    simpa [schurDerivativeFactorsAt] using
+      schurDerivativeFactors_levelTwo lam hlam
+
+  have hstep1 :=
+    schurDerivTrajectory_step_increment_bounds lam hlam 1
+      (le_trans hprefix.1 (by norm_num : (4 / 3 : ℝ) ≤ 2))
+      (le_trans hprefix.2.1 (by norm_num : (1 / 10 : ℝ) ≤ 1))
+      hfac1
+  have hstep2 :=
+    schurDerivTrajectory_step_increment_bounds lam hlam 2
+      (le_trans hprefix.2.2.1
+        (by norm_num : (187 / 100 : ℝ) ≤ 2))
+      hprefix.2.2.2.1
+      hfac2
+
+  have hinc1 :
+      4 * |b1| + 21 * b1 ^ 2 ≤ (5301 / 10000 : ℝ) := by
+    nlinarith [hb1abs, hb1sq]
+  have hinc2 :
+      4 * |b2| + 21 * b2 ^ 2 ≤ (29029 / 1000000 : ℝ) := by
+    nlinarith [hb2abs, hb2sq]
+
+  have hA21 :
+      schurDerivativeDiagonal lam 2 -
+        schurDerivativeDiagonal lam 1 ≤ (5301 / 10000 : ℝ) := by
+    have h := hstep1.1
+    simpa [b1, schurDerivativeDiagonal] using
+      le_trans (le_abs_self _) (le_trans h hinc1)
+
+  have hA32 :
+      schurDerivativeDiagonal lam 3 -
+        schurDerivativeDiagonal lam 2 ≤
+          (29029 / 1000000 : ℝ) := by
+    have h := hstep2.1
+    simpa [b2, schurDerivativeDiagonal] using
+      le_trans (le_abs_self _) (le_trans h hinc2)
+
+  have hA3upper :
+      schurDerivativeDiagonal lam 3 ≤ -(7 / 10 : ℝ) := by
+    linarith
+
+  let s3 : ℝ × ℝ :=
+    schurBoundaryTrajectory lam (2 - lam, 1) 3
+  let u : ℕ → ℝ := fun n =>
+    |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2|
+  let a : ℕ → ℝ :=
+    fun n => schurDerivativeDiagonal lam (3 + n)
+
+  have hstart := schurBootstrap_levelThree_state_box lam hlam
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+  have hlamLower : (1309 / 1000 : ℝ) ≤ lam :=
+    le_trans hwindow.1 hlam.1
+  have hlamUpper : lam ≤ (131 / 100 : ℝ) :=
+    le_trans hlam.2 hwindow.2.2.2
+
+  have hcontract0 :=
+    schurBoundaryTrajectory_coarse_offDiagonal_half_contract
+      lam s3.1 s3.2 hstart.1 hstart.2.1 hstart.2.2
+      hlamLower hlamUpper
+
+  have hu_nonneg : ∀ n, 0 ≤ u n := by
+    intro n
+    exact abs_nonneg _
+  have hu_contract : ∀ n, u (n + 1) ≤ (1 / 2 : ℝ) * u n := by
+    intro n
+    have h := hcontract0 n
+    simpa [u, s3, schurBoundaryTrajectory_add, Nat.add_assoc] using h
+
+  have hu0 : u 0 ≤ (1 / 20000 : ℝ) := by
+    simpa [u] using
+      schurDerivative_state_offDiagonal_geometric_bound lam hlam 0
+
+  have hUniform := schurDerivTrajectory_uniform_bounds lam hlam
+  have hstep :
+      ∀ n,
+        |schurDerivativeDiagonal lam (3 + (n + 1)) -
+            schurDerivativeDiagonal lam (3 + n)| ≤
+          4 * u n + 21 * (u n) ^ 2 := by
+    intro n
+    have hfac : schurDerivativeFactorsAt lam (3 + n) := by
+      simpa [schurDerivativeFactorsAt] using
+        schurDerivativeFactors_bootstrap_tail lam hlam n
+    have hs :=
+      schurDerivTrajectory_step_increment_bounds
+        lam hlam (3 + n)
+        (hUniform.1 (3 + n))
+        (hUniform.2 (3 + n))
+        hfac
+    let b : ℝ :=
+      (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2
+    have hbu : |b| = u n := by simp [b, u]
+    have hbsq : b ^ 2 = (u n) ^ 2 := by
+      calc
+        b ^ 2 = |b ^ 2| := by rw [abs_of_nonneg (sq_nonneg b)]
+        _ = |b| ^ 2 := by rw [abs_pow]
+        _ = (u n) ^ 2 := by rw [hbu]
+    calc
+      |schurDerivativeDiagonal lam (3 + (n + 1)) -
+          schurDerivativeDiagonal lam (3 + n)| ≤
+          4 * |b| + 21 * b ^ 2 := by
+        simpa [b, Nat.add_assoc, schurDerivativeDiagonal] using hs.1
+      _ = 4 * u n + 21 * (u n) ^ 2 := by rw [hbu, hbsq]
+
+  have hAstep :
+      ∀ n, |a (n + 1) - a n| ≤
+        4 * u n + 21 * (u n) ^ 2 := by
+    intro n
+    simpa [a, Nat.add_assoc] using hstep n
+
+  have hfinite (m : ℕ) :
+      |a m - a 0| ≤ 8 * u 0 + 42 * (u 0) ^ 2 :=
+    schurDerivative_finite_tail_bound
+      u a 0 m hu_nonneg hu_contract hAstep (Nat.zero_le m)
+
+  have hu0sq : (u 0) ^ 2 ≤ (1 / 20000 : ℝ) ^ 2 := by
+    have hprod := mul_nonneg
+      (sub_nonneg.mpr hu0)
+      (add_nonneg (hu_nonneg 0) (by norm_num : (0 : ℝ) ≤ 1 / 20000))
+    nlinarith [hprod]
+
+  have htail_linear :
+      8 * u 0 ≤ 8 * (1 / 20000 : ℝ) :=
+    mul_le_mul_of_nonneg_left hu0 (by norm_num)
+  have htail_quadratic :
+      42 * (u 0) ^ 2 ≤ 42 * (1 / 20000 : ℝ) ^ 2 :=
+    mul_le_mul_of_nonneg_left hu0sq (by norm_num)
+  have htailbound :
+      8 * u 0 + 42 * (u 0) ^ 2 ≤ (1 / 1000 : ℝ) := by
+    calc
+      8 * u 0 + 42 * (u 0) ^ 2 ≤
+          8 * (1 / 20000 : ℝ) + 42 * (1 / 20000 : ℝ) ^ 2 :=
+        add_le_add htail_linear htail_quadratic
+      _ ≤ (1 / 1000 : ℝ) := by norm_num
+
+  have hseq := schurDerivativeDiagonal_tendsto_limit lam hlam
+  have hdiff :
+      Tendsto (fun n => a n - a 0) atTop
+        (𝓝 (schurDerivativeDiagonal_limit lam - a 0)) := by
+    simpa [a] using
+      hseq.sub_const (schurDerivativeDiagonal lam 3)
+  have habs :
+      Tendsto (fun n => |a n - a 0|) atTop
+        (𝓝 |schurDerivativeDiagonal_limit lam - a 0|) := by
+    exact (continuous_abs.tendsto _).comp hdiff
+
+  have hlimit_dist :
+      |schurDerivativeDiagonal_limit lam - a 0| ≤
+        (1 / 1000 : ℝ) := by
+    apply le_of_tendsto habs
+    filter_upwards with n
+    exact le_trans (hfinite n) htailbound
+
+  have hlimit_upper :
+      schurDerivativeDiagonal_limit lam ≤ -(699 / 1000 : ℝ) := by
+    have h := (abs_le.mp hlimit_dist).2
+    have ha0 : a 0 = schurDerivativeDiagonal lam 3 := by
+      simp [a]
+    rw [ha0] at h
+    linarith
+
+  exact lt_of_le_of_lt hlimit_upper (by norm_num)
+
+/-- The uniform limit of the finite diagonal derivatives is continuous
+on the full bootstrap interval. -/
+theorem schurDerivativeDiagonal_limit_continuousOn :
+    ContinuousOn schurDerivativeDiagonal_limit
+      (Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper) := by
+  have hcontinuous :
+      ∀ n, ContinuousOn
+        (fun lam => schurDerivativeDiagonal lam (3 + n))
+        (Set.Icc schurBootstrapLambdaLower
+          schurBootstrapLambdaUpper) := by
+    intro n lam hlam
+    have h :=
+      schurDerivTrajectory_pair_continuousAt_bootstrap lam hlam (3 + n)
+    simpa [schurDerivativeDiagonal] using h.1.continuousWithinAt
+  exact schurDerivativeDiagonal_tendstoUniformlyOn_limit.continuousOn
+    (Filter.Frequently.of_forall hcontinuous)
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The mean-value theorem on every interval between two consecutive
+selected finite-level A1 roots. -/
+theorem schurBootstrapA1AtLevel_rootStep_meanValue
+    (n : ℕ) (root : schurBootstrapA1RootAtLevel n) :
+    ∃ ξ ∈ Set.Ioo root.1
+        (schurBootstrapA1AtLevel_rootStep n root).1,
+      schurDerivativeDiagonal ξ (6 + (n + 1)) +
+          2 * schurDerivativeOffDiagonal ξ (6 + (n + 1)) =
+        (0 - schurBootstrapA1AtLevel root.1 (n + 1)) /
+          ((schurBootstrapA1AtLevel_rootStep n root).1 - root.1) := by
+  let nextRoot := schurBootstrapA1AtLevel_rootStep n root
+  let f : ℝ → ℝ := fun x => schurBootstrapA1AtLevel x (n + 1)
+  let f' : ℝ → ℝ := fun x =>
+    schurDerivativeDiagonal x (6 + (n + 1)) +
+      2 * schurDerivativeOffDiagonal x (6 + (n + 1))
+
+  have hab : root.1 < nextRoot.1 :=
+    schurBootstrapA1AtLevel_rootStep_strict n root
+
+  have hfc : ContinuousOn f (Set.Icc root.1 nextRoot.1) := by
+    intro z hz
+    have hzboot :
+        z ∈ Set.Icc schurBootstrapLambdaLower
+          schurBootstrapLambdaUpper := by
+      constructor
+      · exact le_trans root.property.1.1 hz.1
+      · exact le_trans hz.2 nextRoot.property.1.2
+    have hcont : ContinuousAt f z := by
+      simpa [f] using
+        (schurBootstrapA1AtLevel_hasDerivAt (n + 1) z hzboot).continuousAt
+    exact hcont.continuousWithinAt
+
+  have hff' :
+      ∀ z ∈ Set.Ioo root.1 nextRoot.1, HasDerivAt f (f' z) z := by
+    intro z hz
+    have hzboot :
+        z ∈ Set.Icc schurBootstrapLambdaLower
+          schurBootstrapLambdaUpper := by
+      constructor
+      · exact le_trans root.property.1.1 hz.1.le
+      · exact le_trans hz.2.le nextRoot.property.1.2
+    simpa [f, f'] using
+      schurBootstrapA1AtLevel_hasDerivAt (n + 1) z hzboot
+
+  obtain ⟨ξ, hξ, hξslope⟩ :=
+    exists_hasDerivAt_eq_slope f f' hab hfc hff'
+
+  have hnextRoot :
+      schurBootstrapA1AtLevel nextRoot.1 (n + 1) = 0 :=
+    nextRoot.property.2
+
+  refine ⟨ξ, hξ, ?_⟩
+  simpa [f, f', hnextRoot] using hξslope
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- A selected mean-value point between each consecutive pair
+of finite-level roots. -/
+noncomputable def schurBootstrapA1AtLevel_rootStep_meanValuePoint
+    (n : ℕ) : ℝ :=
+  Classical.choose
+    (schurBootstrapA1AtLevel_rootStep_meanValue n
+      (schurBootstrapA1AtLevel_rootSequence n))
+
+theorem schurBootstrapA1AtLevel_rootStep_meanValuePoint_mem
+    (n : ℕ) :
+    schurBootstrapA1AtLevel_rootStep_meanValuePoint n ∈
+      Set.Ioo
+        (schurBootstrapA1AtLevel_rootSequence n).1
+        (schurBootstrapA1AtLevel_rootSequence (n + 1)).1 := by
+  exact
+    (Classical.choose_spec
+      (schurBootstrapA1AtLevel_rootStep_meanValue n
+        (schurBootstrapA1AtLevel_rootSequence n))).1
+
+theorem schurBootstrapA1AtLevel_rootStep_meanValuePoint_mem_bootstrap
+    (n : ℕ) :
+    schurBootstrapA1AtLevel_rootStep_meanValuePoint n ∈
+      Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper := by
+  have hmem :=
+    schurBootstrapA1AtLevel_rootStep_meanValuePoint_mem n
+  constructor
+  · exact le_trans
+      (schurBootstrapA1AtLevel_rootSequence n).property.1.1
+      hmem.1.le
+  · exact le_trans hmem.2.le
+      (schurBootstrapA1AtLevel_rootSequence (n + 1)).property.1.2
+
+theorem schurBootstrapA1AtLevel_rootStep_meanValuePoint_tendsto :
+    Tendsto
+      schurBootstrapA1AtLevel_rootStep_meanValuePoint
+      atTop
+      (𝓝 schurBootstrapA1AtLevel_rootLimit) := by
+  have hroots :=
+    schurBootstrapA1AtLevel_rootSequence_tendsto_rootLimit
+  have hshift :
+      Tendsto
+        (fun n =>
+          (schurBootstrapA1AtLevel_rootSequence (n + 1)).1)
+        atTop
+        (𝓝 schurBootstrapA1AtLevel_rootLimit) := by
+    simpa [Function.comp_def] using
+      hroots.comp (tendsto_add_atTop_nat 1)
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le
+    hroots hshift
+  · intro n
+    exact
+      (schurBootstrapA1AtLevel_rootStep_meanValuePoint_mem n).1.le
+  · intro n
+    exact
+      (schurBootstrapA1AtLevel_rootStep_meanValuePoint_mem n).2.le
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The derivatives at the selected mean-value points converge to
+the limiting diagonal parameter derivative at the limiting root. -/
+theorem schurBootstrapA1AtLevel_rootStep_meanValuePoint_derivative_tendsto :
+    Tendsto
+      (fun n =>
+        schurDerivativeDiagonal
+            (schurBootstrapA1AtLevel_rootStep_meanValuePoint n)
+            (6 + (n + 1)) +
+          2 * schurDerivativeOffDiagonal
+            (schurBootstrapA1AtLevel_rootStep_meanValuePoint n)
+            (6 + (n + 1)))
+      atTop
+      (𝓝 (schurDerivativeDiagonal_limit
+        schurBootstrapA1AtLevel_rootLimit)) := by
+  let ξ := schurBootstrapA1AtLevel_rootStep_meanValuePoint
+  let S := Set.Icc schurBootstrapLambdaLower
+    schurBootstrapLambdaUpper
+  let F : ℕ → ℝ → ℝ := fun n x =>
+    schurDerivativeDiagonal x (6 + (n + 1)) +
+      2 * schurDerivativeOffDiagonal x (6 + (n + 1))
+  let G : ℝ → ℝ := schurDerivativeDiagonal_limit
+
+  have hUniform :
+      TendstoUniformlyOn F G atTop S := by
+    apply Metric.tendstoUniformlyOn_iff.mpr
+    intro ε hε
+    have hEvent :=
+      (Metric.tendstoUniformlyOn_iff.mp
+        schurBootstrapA1AtLevel_derivative_tendstoUniformlyOn)
+        ε hε
+    have hShift :=
+      (tendsto_add_atTop_nat 1).eventually hEvent
+    filter_upwards [hShift] with n hn x hx
+    exact hn x hx
+
+  have hξmem : ∀ n, ξ n ∈ S := by
+    intro n
+    exact
+      schurBootstrapA1AtLevel_rootStep_meanValuePoint_mem_bootstrap n
+
+  have hξtendsto :
+      Tendsto ξ atTop
+        (𝓝 schurBootstrapA1AtLevel_rootLimit) := by
+    exact schurBootstrapA1AtLevel_rootStep_meanValuePoint_tendsto
+
+  have hξwithin :
+      Tendsto ξ atTop
+        (nhdsWithin schurBootstrapA1AtLevel_rootLimit S) := by
+    apply tendsto_nhdsWithin_iff.mpr
+    exact ⟨hξtendsto, Filter.Eventually.of_forall hξmem⟩
+
+  have hGcontinuous :
+      ContinuousWithinAt G S
+        schurBootstrapA1AtLevel_rootLimit := by
+    exact
+      schurDerivativeDiagonal_limit_continuousOn
+        schurBootstrapA1AtLevel_rootLimit
+        schurBootstrapA1AtLevel_rootLimit_mem
+
+  have hGvalue :
+      Tendsto (fun n => G (ξ n)) atTop
+        (𝓝 (G schurBootstrapA1AtLevel_rootLimit)) :=
+    hGcontinuous.tendsto.comp hξwithin
+
+  have herror :
+      Tendsto
+        (fun n => F n (ξ n) - G (ξ n))
+        atTop (𝓝 0) := by
+    apply Metric.tendsto_nhds.2
+    intro ε hε
+    have hEvent :=
+      (Metric.tendstoUniformlyOn_iff.mp hUniform) ε hε
+    filter_upwards [hEvent] with n hn
+    have h := hn (ξ n) (hξmem n)
+    have hrev :
+        |G (ξ n) - F n (ξ n)| < ε := by
+      simpa [F, G, Real.dist_eq] using h
+    have hforward :
+        |F n (ξ n) - G (ξ n)| < ε := by
+      rw [show F n (ξ n) - G (ξ n) =
+        -(G (ξ n) - F n (ξ n)) by ring, abs_neg]
+      exact hrev
+    simpa [Real.dist_eq] using hforward
+
+  have hsum := herror.add hGvalue
+  simpa only [F, G, zero_add, sub_add_cancel] using hsum
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- Exact Schur residual at the next characteristic, evaluated
+at a parameter which is a root of the current characteristic. -/
+theorem schurBootstrapA1AtLevel_next_value_eq_residual_of_root
+    (n : ℕ) (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (hroot : schurBootstrapA1AtLevel lam n = 0) :
+    schurBootstrapA1AtLevel lam (n + 1) =
+      -2 *
+        (schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).2 *
+        lam /
+        (lam -
+          2 * (schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).2) := by
+  let a : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).1
+  let b : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).2
+  let c : ℝ := schurMidpointPivot a b lam
+
+  have hA1 : a + 2 * b = 0 := by
+    simpa [schurBootstrapA1AtLevel, a, b] using hroot
+
+  have hpiv := schurBootstrap_all_pivots_pos lam hlam (6 + n)
+  have hc : 0 < c := by
+    simpa [c, a, b] using hpiv.1
+  have hc3 : 0 < c + 3 * b := by
+    simpa [c, a, b] using hpiv.2
+  have hc5 : c + 5 * b = lam := by
+    dsimp [c, schurMidpointPivot]
+    linarith [hA1]
+
+  have hstep :
+      schurBoundaryTrajectory lam (2 - lam, 1) ((6 + n) + 1) =
+        (schurNextDiagonal a b c, schurNextOffDiagonal b c) := by
+    rw [schurBoundaryTrajectory_add lam (2 - lam, 1) (6 + n) 1]
+    simp [schurBoundaryTrajectory, schurBoundaryStateStep, a, b, c]
+
+  have hnext :
+      schurBootstrapA1AtLevel lam (n + 1) =
+        schurNextDiagonal a b c + 2 * schurNextOffDiagonal b c := by
+    unfold schurBootstrapA1AtLevel
+    rw [show 6 + (n + 1) = (6 + n) + 1 by omega, hstep]
+
+  have hformula :=
+    schurNextA1_at_old_root a b c hA1 (ne_of_gt hc) (ne_of_gt hc3)
+
+  have hden : c + 3 * b = lam - 2 * b := by
+    linarith [hc5]
+
+  calc
+    schurBootstrapA1AtLevel lam (n + 1) =
+        schurNextDiagonal a b c +
+          2 * schurNextOffDiagonal b c := hnext
+    _ = -2 * b * (c + 5 * b) / (c + 3 * b) := hformula
+    _ = -2 * b * lam / (lam - 2 * b) := by rw [hc5, hden]
+    _ = -2 *
+        (schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).2 *
+        lam /
+        (lam -
+          2 * (schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).2) := by
+          rfl
+
+/-- The derivative at the selected mean-value point is exactly
+the secant slope between two consecutive selected roots. -/
+theorem schurBootstrapA1AtLevel_rootStep_meanValuePoint_secant_slope
+    (n : ℕ) :
+    schurDerivativeDiagonal
+        (schurBootstrapA1AtLevel_rootStep_meanValuePoint n)
+        (6 + (n + 1)) +
+      2 * schurDerivativeOffDiagonal
+        (schurBootstrapA1AtLevel_rootStep_meanValuePoint n)
+        (6 + (n + 1)) =
+      (0 -
+        schurBootstrapA1AtLevel
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (n + 1)) /
+      ((schurBootstrapA1AtLevel_rootStep n
+          (schurBootstrapA1AtLevel_rootSequence n)).1 -
+        (schurBootstrapA1AtLevel_rootSequence n).1) := by
+  exact
+    (Classical.choose_spec
+      (schurBootstrapA1AtLevel_rootStep_meanValue n
+        (schurBootstrapA1AtLevel_rootSequence n))).2
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- Exact relation between a consecutive root increment and the
+Schur residual, evaluated through the mean-value derivative. -/
+theorem schurBootstrapA1AtLevel_rootStep_increment_identity
+    (n : ℕ) :
+    ((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+        (schurBootstrapA1AtLevel_rootSequence n).1) *
+      (schurDerivativeDiagonal
+          (schurBootstrapA1AtLevel_rootStep_meanValuePoint n)
+          (6 + (n + 1)) +
+        2 * schurDerivativeOffDiagonal
+          (schurBootstrapA1AtLevel_rootStep_meanValuePoint n)
+          (6 + (n + 1))) =
+      2 *
+        (schurBoundaryTrajectory
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+          (6 + n)).2 *
+        (schurBootstrapA1AtLevel_rootSequence n).1 /
+        ((schurBootstrapA1AtLevel_rootSequence n).1 -
+          2 * (schurBoundaryTrajectory
+            (schurBootstrapA1AtLevel_rootSequence n).1
+            (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+            (6 + n)).2) := by
+  have hstep :
+      (schurBootstrapA1AtLevel_rootStep n
+        (schurBootstrapA1AtLevel_rootSequence n)).1 =
+      (schurBootstrapA1AtLevel_rootSequence (n + 1)).1 := by
+    rfl
+
+  have hsec :=
+    schurBootstrapA1AtLevel_rootStep_meanValuePoint_secant_slope n
+  rw [hstep] at hsec
+
+  have hres :=
+    schurBootstrapA1AtLevel_next_value_eq_residual_of_root
+      n
+      (schurBootstrapA1AtLevel_rootSequence n).1
+      (schurBootstrapA1AtLevel_rootSequence n).property.1
+      (schurBootstrapA1AtLevel_rootSequence n).property.2
+
+  have hdelta_pos :
+      0 <
+        (schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+          (schurBootstrapA1AtLevel_rootSequence n).1 := by
+    exact sub_pos.mpr
+      (schurBootstrapA1AtLevel_rootSequence_strictMono
+        (Nat.lt_succ_self n))
+
+  have hdelta :
+      (schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+        (schurBootstrapA1AtLevel_rootSequence n).1 ≠ 0 :=
+    ne_of_gt hdelta_pos
+
+  calc
+    _ = ((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+          (schurBootstrapA1AtLevel_rootSequence n).1) *
+        ((0 - schurBootstrapA1AtLevel
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (n + 1)) /
+          ((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+            (schurBootstrapA1AtLevel_rootSequence n).1)) := by
+          rw [hsec]
+    _ = 0 - schurBootstrapA1AtLevel
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (n + 1) := by
+          field_simp
+    _ = 2 *
+        (schurBoundaryTrajectory
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+          (6 + n)).2 *
+        (schurBootstrapA1AtLevel_rootSequence n).1 /
+        ((schurBootstrapA1AtLevel_rootSequence n).1 -
+          2 * (schurBoundaryTrajectory
+            (schurBootstrapA1AtLevel_rootSequence n).1
+            (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+            (6 + n)).2) := by
+          rw [hres]
+          ring
 
 end PhiGenesis.SpectralGap
