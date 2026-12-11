@@ -21,14 +21,14 @@ This is already an exact existence-and-enclosure theorem. The approximately 145-
 ## 2. Quantitative remainder for the quadratic root-shift limit
 
 **Established theorem.** For the selected $A_1$ roots on levels $N=6+n$, Lean proves
-$
+\\[
 \lim_{n\to\infty}\frac{\delta_{n+1}}{\delta_n^2}
 =c,
 \qquad
 c=-\frac{A_\infty}{2\lambda_\infty},
 \qquad
 \delta_n=\lambda_{n+1}-\lambda_n.
-$
+\\]
 The formal theorem is schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto in [SchurDerivativeConvergence.lean](https://github.com/RFT-SIRM/Phi-Genesis/blob/main/PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean).
 
 **Question.** Can this convergence be made effective, with an explicit bound on $|\delta_{n+1}/\delta_n^2-c|$ for finite $n$, and can the exact coefficient be enclosed in a sharper certified rational interval?
