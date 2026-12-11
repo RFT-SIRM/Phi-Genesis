@@ -51,4 +51,4 @@ The script computational/spectral_gap_theta_2pi/schur_inertia_certificate.py use
 
 ## Scope
 
-All theorems in the table concern sgSignlessLaplacianMatrix N and sgSignedLaplacianMatrix N for the recursively defined level-$N$ Sierpiński graph. The uniform lower bound $\lambda_{\min}(N)\geq1$ is proved separately for every level. The convergence theorem concerns the least-eigenvalue sequence on levels $N=6+n$. The quadratic root-shift law is proved for the selected $A_1$ roots on levels $N=6+n$. No closed form for $\lambda_\infty$ or unconditional external-model identification is claimed.
+The graph-matrix, least-eigenvalue, and signed-transfer rows concern sgSignlessLaplacianMatrix N and sgSignedLaplacianMatrix N for the recursively defined level-$N$ Sierpiński graph. The derivative, parameter-stability, and root-shift rows concern the associated scalar Schur trajectory and its selected $A_1$ roots on levels $N=6+n$. The uniform lower bound $\lambda_{\min}(N)\geq1$ is proved separately for every level. No closed form for $\lambda_\infty$ or unconditional external-model identification is claimed.
