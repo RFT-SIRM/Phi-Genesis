@@ -3931,7 +3931,9 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
   have hexp :
       Tendsto (fun n => Real.exp (logDelta n))
         atTop (𝓝 (1 : ℝ)) := by
-    have h := Real.continuous_exp.continuousAt.tendsto
+    have h :
+        Tendsto Real.exp (𝓝 (0 : ℝ)) (𝓝 (Real.exp 0)) :=
+      (Real.continuous_exp.continuousAt (0 : ℝ)).tendsto
     have hcomp := h.comp hlogDelta
     simpa using hcomp
 
