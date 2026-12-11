@@ -2323,3 +2323,1372 @@ theorem schurBootstrapA1AtLevel_rootStep_increment_identity
           ring
 
 end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- A sharper one-step estimate for the off-diagonal parameter
+derivative. Unlike the coarse invariant estimate, this retains the
+factor given by the previous off-diagonal derivative. -/
+theorem schurDerivTrajectory_offDiagonal_scaled_step_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) (hn : 3 ≤ n) :
+    |schurDerivativeOffDiagonal lam (n + 1)| ≤
+      2 * |(schurBoundaryTrajectory lam (2 - lam, 1) n).2| *
+        |schurDerivativeOffDiagonal lam n| +
+      21 * ((schurBoundaryTrajectory lam (2 - lam, 1) n).2) ^ 2 := by
+  let b : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) n).2
+  let c : ℝ :=
+    schurMidpointPivot
+      (schurBoundaryTrajectory lam (2 - lam, 1) n).1 b lam
+  let A : ℝ := schurDerivativeDiagonal lam n
+  let B : ℝ := schurDerivativeOffDiagonal lam n
+  let C : ℝ := 2 * A + 1 - B
+
+  have hUniform := schurDerivTrajectory_uniform_bounds lam hlam
+  have hA : |A| ≤ 2 := by
+    simpa [A] using hUniform.1 n
+  have hB : |B| ≤ 1 := by
+    simpa [B] using hUniform.2 n
+  have hC : |C| ≤ 6 := by
+    have hAr := abs_le.mp hA
+    have hBr := abs_le.mp hB
+    dsimp [C, A, B]
+    rw [abs_le]
+    constructor <;> nlinarith
+
+  have hFactorsTail :=
+    schurDerivativeFactors_bootstrap_tail lam hlam (n - 3)
+  have hindex : 3 + (n - 3) = n := by omega
+  have hFactors : schurDerivativeFactorsAt lam n := by
+    simpa [schurDerivativeFactorsAt, hindex] using hFactorsTail
+  rcases hFactors with
+    ⟨_, hQ, _, _, hQb, hQc⟩
+
+  have hpiv := schurBootstrap_all_pivots_pos lam hlam n
+  have hbne : c ≠ 0 := by
+    dsimp [c, b]
+    exact hpiv.1.ne'
+  have hc3ne : c + 3 * b ≠ 0 := by
+    dsimp [c, b]
+    exact hpiv.2.ne'
+
+  have hstep :
+      schurDerivativeOffDiagonal lam (n + 1) =
+        schurNextOffDiagonalParameterDerivative b c B C := by
+    simp [schurDerivativeOffDiagonal, schurDerivativeDiagonal,
+      schurDerivTrajectory, b, c, A, B, C]
+
+  have hformula :
+      schurDerivativeOffDiagonal lam (n + 1) =
+        -2 * b * B * schurDerivativeQ b c -
+          b ^ 2 *
+            (schurDerivativeQ_b b c * B +
+              schurDerivativeQ_c b c * C) := by
+    rw [hstep,
+      schurNextOffDiagonalParameterDerivative_eq
+        b c B C hbne hc3ne]
+
+  have hterm1 :
+      |2 * b * B * schurDerivativeQ b c| ≤
+        2 * |b| * |B| := by
+    calc
+      |2 * b * B * schurDerivativeQ b c| =
+          2 * |b| * |B| * |schurDerivativeQ b c| := by
+            rw [abs_mul, abs_mul, abs_mul,
+              abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+      _ ≤ 2 * |b| * |B| * 1 :=
+        mul_le_mul_of_nonneg_left hQ (by positivity)
+      _ = 2 * |b| * |B| := by ring
+
+  have hsum :
+      |schurDerivativeQ_b b c * B +
+        schurDerivativeQ_c b c * C| ≤ 21 := by
+    calc
+      _ ≤ |schurDerivativeQ_b b c * B| +
+          |schurDerivativeQ_c b c * C| :=
+        abs_add_le _ _
+      _ = |schurDerivativeQ_b b c| * |B| +
+          |schurDerivativeQ_c b c| * |C| := by
+            rw [abs_mul, abs_mul]
+      _ ≤ 3 * 1 + 3 * 6 := by
+        exact add_le_add
+          (mul_le_mul hQb hB (abs_nonneg B) (by norm_num))
+          (mul_le_mul hQc hC (abs_nonneg C) (by norm_num))
+      _ = 21 := by norm_num
+
+  have hterm2 :
+      |b ^ 2 *
+        (schurDerivativeQ_b b c * B +
+          schurDerivativeQ_c b c * C)| ≤
+        21 * b ^ 2 := by
+    calc
+      _ = b ^ 2 *
+          |schurDerivativeQ_b b c * B +
+            schurDerivativeQ_c b c * C| := by
+        rw [abs_mul, abs_of_nonneg (sq_nonneg b)]
+      _ ≤ b ^ 2 * 21 :=
+        mul_le_mul_of_nonneg_left hsum (sq_nonneg b)
+      _ = 21 * b ^ 2 := by ring
+
+  rw [hformula]
+  calc
+    |-2 * b * B * schurDerivativeQ b c -
+        b ^ 2 *
+          (schurDerivativeQ_b b c * B +
+            schurDerivativeQ_c b c * C)| ≤
+        |2 * b * B * schurDerivativeQ b c| +
+          |b ^ 2 *
+            (schurDerivativeQ_b b c * B +
+              schurDerivativeQ_c b c * C)| := by
+        calc
+          _ = |-(2 * b * B * schurDerivativeQ b c) +
+              -(b ^ 2 *
+                (schurDerivativeQ_b b c * B +
+                  schurDerivativeQ_c b c * C))| := by
+                congr 1 <;> ring
+          _ ≤ _ := abs_add_le _ _
+          _ = _ := by rw [abs_neg, abs_neg]
+    _ ≤ 2 * |b| * |B| + 21 * b ^ 2 :=
+      add_le_add hterm1 hterm2
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- On the invariant Schur tail, the positive quotient in the
+off-diagonal update is uniformly bounded below by one half. -/
+theorem schurDerivativeQ_lower_bootstrap_tail
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    (1 / 2 : ℝ) ≤
+      schurDerivativeQ
+        (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2
+        (schurMidpointPivot
+          (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).1
+          (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2
+          lam) := by
+  let s3 : ℝ × ℝ :=
+    schurBoundaryTrajectory lam (2 - lam, 1) 3
+
+  have hstart := schurBootstrap_levelThree_state_box lam hlam
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+  have hlamLower : (1309 / 1000 : ℝ) ≤ lam :=
+    le_trans hwindow.1 hlam.1
+  have hlamUpper : lam ≤ (131 / 100 : ℝ) :=
+    le_trans hlam.2 hwindow.2.2.2
+
+  have htail :=
+    schurBoundaryTrajectory_coarse_state_box
+      lam s3.1 s3.2 hstart.1 hstart.2.1 hstart.2.2
+      hlamLower hlamUpper
+
+  have hstate :
+      |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).1| ≤
+          (1 / 400 : ℝ) ∧
+        -(1 / 20000 : ℝ) ≤
+          (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2 ∧
+        (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2 ≤ 0 := by
+    rw [schurBoundaryTrajectory_add lam (2 - lam, 1) 3 n]
+    simpa [s3] using htail n
+
+  let a : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).1
+  let b : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2
+  let c : ℝ := schurMidpointPivot a b lam
+
+  have ha := hstate.1
+  have hbLower : -(1 / 20000 : ℝ) ≤ b := by
+    simpa [b] using hstate.2.1
+  have hbUpper : b ≤ 0 := by
+    simpa [b] using hstate.2.2
+
+  have hcLower : (13 / 10 : ℝ) ≤ c := by
+    dsimp [c, schurMidpointPivot, a, b]
+    nlinarith [abs_le.mp ha, hlamLower, hbUpper]
+  have hcUpper : c ≤ (33 / 25 : ℝ) := by
+    dsimp [c, schurMidpointPivot, a, b]
+    nlinarith [abs_le.mp ha, hlamUpper, hbLower]
+
+  have hpiv := schurBootstrap_all_pivots_pos lam hlam (3 + n)
+  have hc3Pos : 0 < c + 3 * b := by
+    simpa [c, a, b] using hpiv.2
+  have hcPos : 0 < c := by linarith
+  have hdenPos : 0 < c * (c + 3 * b) :=
+    mul_pos hcPos hc3Pos
+
+  have hc3Upper : c + 3 * b ≤ c := by
+    linarith
+  have hdenUpper :
+      c * (c + 3 * b) ≤ (33 / 25 : ℝ) ^ 2 := by
+    calc
+      c * (c + 3 * b) ≤ c * c :=
+        mul_le_mul_of_nonneg_left hc3Upper (le_of_lt hcPos)
+      _ ≤ (33 / 25 : ℝ) ^ 2 := by
+        nlinarith [hcUpper]
+
+  have hnumLower : (13 / 10 : ℝ) ≤ c - b := by
+    linarith [hcLower, hbUpper]
+
+  change (1 / 2 : ℝ) ≤ (c - b) / (c * (c + 3 * b))
+  apply (le_div_iff₀ hdenPos).2
+  calc
+    (1 / 2 : ℝ) * (c * (c + 3 * b)) ≤
+        (1 / 2 : ℝ) * (33 / 25 : ℝ) ^ 2 :=
+      mul_le_mul_of_nonneg_left hdenUpper (by norm_num)
+    _ ≤ (13 / 10 : ℝ) := by norm_num
+    _ ≤ c - b := hnumLower
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The relative off-diagonal derivative grows at most linearly
+in its previous value, uniformly along the bootstrap Schur tail. -/
+theorem schurDerivTrajectory_offDiagonal_relative_ratio_step_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) (hn : 3 ≤ n) :
+    |schurDerivativeOffDiagonal lam (n + 1) /
+        (schurBoundaryTrajectory lam (2 - lam, 1) (n + 1)).2| ≤
+      4 *
+        |schurDerivativeOffDiagonal lam n /
+          (schurBoundaryTrajectory lam (2 - lam, 1) n).2| +
+      42 := by
+  let state :=
+    schurBoundaryTrajectory lam (2 - lam, 1) n
+  let b : ℝ := state.2
+  let c : ℝ := schurMidpointPivot state.1 b lam
+  let B : ℝ := schurDerivativeOffDiagonal lam n
+  let bnext : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) (n + 1)).2
+  let Bnext : ℝ := schurDerivativeOffDiagonal lam (n + 1)
+
+  have hb : b < 0 := by
+    dsimp [b, state]
+    exact schurBootstrap_offDiagonal_negative lam hlam n (by omega)
+
+  have hbnext : bnext < 0 := by
+    dsimp [bnext]
+    exact schurBootstrap_offDiagonal_negative lam hlam
+      (n + 1) (by omega)
+
+  have hQlower0 :=
+    schurDerivativeQ_lower_bootstrap_tail lam hlam (n - 3)
+  have hindex : 3 + (n - 3) = n := by omega
+  have hQlower :
+      (1 / 2 : ℝ) ≤ schurDerivativeQ b c := by
+    simpa [b, c, state, hindex] using hQlower0
+
+  have hstateStep :
+      bnext = schurNextOffDiagonal b c := by
+    dsimp [bnext, b, c, state]
+    rfl
+
+  have hQformula :
+      schurNextOffDiagonal b c =
+        -b ^ 2 * schurDerivativeQ b c := by
+    simp [schurNextOffDiagonal, schurDerivativeQ] <;> ring
+
+  have hAbsNext :
+      |bnext| = b ^ 2 * schurDerivativeQ b c := by
+    calc
+      |bnext| = -bnext :=
+        abs_of_nonpos (le_of_lt hbnext)
+      _ = -schurNextOffDiagonal b c := by rw [hstateStep]
+      _ = b ^ 2 * schurDerivativeQ b c := by
+        rw [hQformula]
+        ring
+
+  have hdenLower :
+      (1 / 2 : ℝ) * b ^ 2 ≤ |bnext| := by
+    rw [hAbsNext]
+    calc
+      (1 / 2 : ℝ) * b ^ 2 = b ^ 2 * (1 / 2 : ℝ) := by ring
+      _ ≤ b ^ 2 * schurDerivativeQ b c :=
+        mul_le_mul_of_nonneg_left hQlower (sq_nonneg b)
+
+  have hbne : b ≠ 0 := ne_of_lt hb
+  have hbnextPos : 0 < |bnext| :=
+    abs_pos.mpr (ne_of_lt hbnext)
+  have hbAbsPos : 0 < |b| :=
+    abs_pos.mpr hbne
+
+  have hscaled0 :=
+    schurDerivTrajectory_offDiagonal_scaled_step_bound
+      lam hlam n hn
+
+  have hscaled :
+      |Bnext| ≤ 2 * |b| * |B| + 21 * b ^ 2 := by
+    simpa [Bnext, B, b, state] using hscaled0
+
+  have hsq : b ^ 2 = |b| ^ 2 := by
+    calc
+      b ^ 2 = |b ^ 2| := by
+        rw [abs_of_nonneg (sq_nonneg b)]
+      _ = |b| ^ 2 := by rw [abs_pow]
+
+  have hratioMul :
+      |B / b| * b ^ 2 = |b| * |B| := by
+    calc
+      |B / b| * b ^ 2 =
+          (|B| / |b|) * |b| ^ 2 := by
+            rw [abs_div, hsq]
+      _ = |b| * |B| := by
+            field_simp [ne_of_gt hbAbsPos] <;> ring
+
+  have hfactorNonneg :
+      0 ≤ 4 * |B / b| + 42 := by positivity
+
+  have hmain :
+      |Bnext| ≤ (4 * |B / b| + 42) * |bnext| := by
+    calc
+      |Bnext| ≤ 2 * |b| * |B| + 21 * b ^ 2 :=
+        hscaled
+      _ = 2 * (|b| * |B|) + 21 * b ^ 2 := by ring
+      _ = 2 * (|B / b| * b ^ 2) + 21 * b ^ 2 := by
+        rw [← hratioMul]
+      _ = b ^ 2 * (2 * |B / b| + 21) := by ring
+      _ = (4 * |B / b| + 42) * ((1 / 2 : ℝ) * b ^ 2) := by ring
+      _ ≤ (4 * |B / b| + 42) * |bnext| :=
+        mul_le_mul_of_nonneg_left hdenLower hfactorNonneg
+
+  calc
+    |Bnext / bnext| = |Bnext| / |bnext| := by rw [abs_div]
+    _ ≤ 4 * |B / b| + 42 :=
+      (div_le_iff₀ hbnextPos).2 hmain
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The off-diagonal coefficient contracts by the small level-three
+state bound: |b_{n+1}| ≤ |b_n| / 20000 on the bootstrap tail. -/
+theorem schurBootstrap_offDiagonal_strong_contract
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    |(schurBoundaryTrajectory lam (2 - lam, 1)
+        (3 + (n + 1))).2| ≤
+      (1 / 20000 : ℝ) *
+        |(schurBoundaryTrajectory lam (2 - lam, 1)
+          (3 + n)).2| := by
+  let state :=
+    schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)
+  let b : ℝ := state.2
+  let c : ℝ := schurMidpointPivot state.1 b lam
+  let bnext : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1)
+      (3 + (n + 1))).2
+
+  have hb : b < 0 := by
+    dsimp [b, state]
+    exact schurBootstrap_offDiagonal_negative lam hlam
+      (3 + n) (by omega)
+
+  have hbnext : bnext < 0 := by
+    dsimp [bnext]
+    exact schurBootstrap_offDiagonal_negative lam hlam
+      (3 + (n + 1)) (by omega)
+
+  have hstateStep :
+      bnext = schurNextOffDiagonal b c := by
+    dsimp [bnext, b, c, state]
+    rfl
+
+  have hQformula :
+      schurNextOffDiagonal b c =
+        -b ^ 2 * schurDerivativeQ b c := by
+    unfold schurNextOffDiagonal schurDerivativeQ
+    ring
+
+  have hFactors :=
+    schurDerivativeFactors_bootstrap_tail lam hlam n
+
+  have hQabs :
+      |schurDerivativeQ b c| ≤ 1 := by
+    simpa [b, c, state] using hFactors.2.1
+
+  have hQupper : schurDerivativeQ b c ≤ 1 :=
+    (abs_le.mp hQabs).2
+
+  have hbSmall0 :=
+    schurDerivative_state_offDiagonal_geometric_bound lam hlam n
+
+  have hpow :
+      (1 / 2 : ℝ) ^ n ≤ 1 :=
+    pow_le_one₀ (by norm_num) (by norm_num)
+
+  have hbSmall : |b| ≤ (1 / 20000 : ℝ) := by
+    calc
+      |b| ≤ (1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ n := by
+        simpa [b, state] using hbSmall0
+      _ ≤ (1 / 20000 : ℝ) := by
+        nlinarith
+
+  have hAbsNext :
+      |bnext| = b ^ 2 * schurDerivativeQ b c := by
+    calc
+      |bnext| = -bnext :=
+        abs_of_nonpos (le_of_lt hbnext)
+      _ = -schurNextOffDiagonal b c := by
+        rw [hstateStep]
+      _ = b ^ 2 * schurDerivativeQ b c := by
+        rw [hQformula]
+        ring
+
+  have hsq : b ^ 2 = |b| ^ 2 := by
+    calc
+      b ^ 2 = |b ^ 2| := by
+        rw [abs_of_nonneg (sq_nonneg b)]
+      _ = |b| ^ 2 := by
+        rw [abs_pow]
+
+  have hQstep :
+      b ^ 2 * schurDerivativeQ b c ≤ b ^ 2 := by
+    calc
+      b ^ 2 * schurDerivativeQ b c ≤ b ^ 2 * (1 : ℝ) :=
+        mul_le_mul_of_nonneg_left hQupper (sq_nonneg b)
+      _ = b ^ 2 := by ring
+
+  have hsmallSq :
+      |b| ^ 2 ≤ (1 / 20000 : ℝ) * |b| := by
+    have hprod :
+        0 ≤ |b| * ((1 / 20000 : ℝ) - |b|) :=
+      mul_nonneg (abs_nonneg b) (sub_nonneg.mpr hbSmall)
+    nlinarith [hprod]
+
+  calc
+    |bnext| = b ^ 2 * schurDerivativeQ b c := hAbsNext
+    _ ≤ b ^ 2 := hQstep
+    _ = |b| ^ 2 := hsq
+    _ ≤ (1 / 20000 : ℝ) * |b| := hsmallSq
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- A uniform explicit bound for the parameter derivative of the
+off-diagonal coefficient, normalized by the preceding coefficient. -/
+theorem schurDerivTrajectory_offDiagonal_derivative_over_state_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    |schurDerivativeOffDiagonal lam (6 + n + 1) /
+      ((schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).2)| ≤
+      2 * ((1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ (n + 2)) +
+      21 * ((1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ (n + 3)) := by
+  let b : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).2
+  let B : ℝ := schurDerivativeOffDiagonal lam (6 + n)
+  let Bnext : ℝ := schurDerivativeOffDiagonal lam (6 + n + 1)
+
+  have hbneg : b < 0 := by
+    dsimp [b]
+    exact schurBootstrap_offDiagonal_negative lam hlam
+      (6 + n) (by omega)
+
+  have hden : 0 < |b| :=
+    abs_pos.mpr (ne_of_lt hbneg)
+
+  have hscaled0 :=
+    schurDerivTrajectory_offDiagonal_scaled_step_bound
+      lam hlam (6 + n) (by omega)
+
+  have hscaled :
+      |Bnext| ≤ 2 * |b| * |B| + 21 * b ^ 2 := by
+    simpa [Bnext, B, b] using hscaled0
+
+  have hB0 :=
+    schurDerivativeOffDiagonal_tail_bound lam hlam (n + 2)
+  have hBindex : 3 + ((n + 2) + 1) = 6 + n := by omega
+  rw [hBindex] at hB0
+
+  have hB :
+      |B| ≤ (1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ (n + 2) := by
+    simpa [B] using hB0
+
+  have hb0 :=
+    schurDerivative_state_offDiagonal_geometric_bound
+      lam hlam (n + 3)
+  have hbindex : 3 + (n + 3) = 6 + n := by omega
+  rw [hbindex] at hb0
+
+  have hb :
+      |b| ≤ (1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ (n + 3) := by
+    simpa [b] using hb0
+
+  have hsq : b ^ 2 = |b| ^ 2 := by
+    calc
+      b ^ 2 = |b ^ 2| := by
+        rw [abs_of_nonneg (sq_nonneg b)]
+      _ = |b| ^ 2 := by rw [abs_pow]
+
+  have hscaled' :
+      |Bnext| ≤ (2 * |B| + 21 * |b|) * |b| := by
+    calc
+      |Bnext| ≤ 2 * |b| * |B| + 21 * b ^ 2 := hscaled
+      _ = (2 * |B| + 21 * |b|) * |b| := by
+        rw [hsq]
+        ring
+
+  have hratio :
+      |Bnext / b| ≤ 2 * |B| + 21 * |b| := by
+    rw [abs_div]
+    exact (div_le_iff₀ hden).2 hscaled'
+
+  calc
+    |Bnext / b| ≤ 2 * |B| + 21 * |b| := hratio
+    _ ≤
+        2 * ((1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ (n + 2)) +
+        21 * ((1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ (n + 3)) :=
+      add_le_add
+        (mul_le_mul_of_nonneg_left hB (by norm_num))
+        (mul_le_mul_of_nonneg_left hb (by norm_num))
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The off-diagonal parameter derivative, divided by the preceding
+off-diagonal state, converges uniformly to zero on the bootstrap interval. -/
+theorem schurDerivTrajectory_offDiagonal_derivative_over_state_tendstoUniformlyOn :
+    TendstoUniformlyOn
+      (fun n lam =>
+        schurDerivativeOffDiagonal lam (6 + n + 1) /
+          (schurBoundaryTrajectory lam (2 - lam, 1) (6 + n)).2)
+      (fun _ => (0 : ℝ))
+      atTop
+      (Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper) := by
+  let bound : ℕ → ℝ := fun n =>
+    2 * ((1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ (n + 2)) +
+    21 * ((1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ (n + 3))
+
+  have hpow :
+      Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n)
+        atTop (𝓝 (0 : ℝ)) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one
+      (by norm_num) (by norm_num)
+
+  have hshift (k : ℕ) :
+      Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ (n + k))
+        atTop (𝓝 (0 : ℝ)) := by
+    have hconst :
+        Tendsto (fun _ : ℕ => (1 / 2 : ℝ) ^ k)
+          atTop (𝓝 ((1 / 2 : ℝ) ^ k)) :=
+      tendsto_const_nhds
+    have hmul := hpow.mul hconst
+    have hproduct :
+        Tendsto
+          (fun n : ℕ => (1 / 2 : ℝ) ^ n * (1 / 2 : ℝ) ^ k)
+          atTop (𝓝 (0 : ℝ)) := by
+      simpa using hmul
+    simpa only [pow_add] using hproduct
+
+  have hterm1 :
+      Tendsto
+        (fun n : ℕ =>
+          2 * ((1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ (n + 2)))
+        atTop (𝓝 (0 : ℝ)) := by
+    have hconst :
+        Tendsto (fun _ : ℕ => (2 : ℝ) * (1 / 8000))
+          atTop (𝓝 ((2 : ℝ) * (1 / 8000))) :=
+      tendsto_const_nhds
+    have hmul := hconst.mul (hshift 2)
+    simpa [mul_assoc] using hmul
+
+  have hterm2 :
+      Tendsto
+        (fun n : ℕ =>
+          21 * ((1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ (n + 3)))
+        atTop (𝓝 (0 : ℝ)) := by
+    have hconst :
+        Tendsto (fun _ : ℕ => (21 : ℝ) * (1 / 20000))
+          atTop (𝓝 ((21 : ℝ) * (1 / 20000))) :=
+      tendsto_const_nhds
+    have hmul := hconst.mul (hshift 3)
+    simpa [mul_assoc] using hmul
+
+  have hbound : Tendsto bound atTop (𝓝 (0 : ℝ)) := by
+    simpa [bound] using hterm1.add hterm2
+
+  apply Metric.tendstoUniformlyOn_iff.mpr
+  intro ε hε
+  filter_upwards [hbound.eventually (gt_mem_nhds hε)]
+    with n hn lam hlam
+  rw [dist_zero_left, Real.norm_eq_abs]
+  have hpoint :=
+    schurDerivTrajectory_offDiagonal_derivative_over_state_bound
+      lam hlam n
+  exact lt_of_le_of_lt hpoint hn
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- A uniform strictly positive lower bound for the magnitude of the
+level-three off-diagonal coefficient on the bootstrap interval. -/
+theorem schurBootstrap_levelThree_offDiagonal_lower
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    (3 / 100000 : ℝ) ≤
+      -(schurBoundaryTrajectory lam (2 - lam, 1) 3).2 := by
+  let a1 : ℝ := (schurBoundaryTrajectory lam (2 - lam, 1) 1).1
+  let b1 : ℝ := (schurBoundaryTrajectory lam (2 - lam, 1) 1).2
+  let c1 : ℝ := schurMidpointPivot a1 b1 lam
+  let c13 : ℝ := c1 + 3 * b1
+  let a2 : ℝ := (schurBoundaryTrajectory lam (2 - lam, 1) 2).1
+  let b2 : ℝ := (schurBoundaryTrajectory lam (2 - lam, 1) 2).2
+  let c2 : ℝ := schurMidpointPivot a2 b2 lam
+  let c23 : ℝ := c2 + 3 * b2
+  let b3 : ℝ := (schurBoundaryTrajectory lam (2 - lam, 1) 3).2
+  let rB1 : ℝ := (c1 - b1) / (c1 * c13)
+  let rB2 : ℝ := (c2 - b2) / (c2 * c23)
+
+  have hparamLower : (130912 / 100000 : ℝ) ≤ lam := by
+    calc
+      (130912 / 100000 : ℝ) ≤ schurBootstrapLambdaLower := by
+        norm_num [schurBootstrapLambdaLower]
+      _ ≤ lam := hlam.1
+
+  have hparamUpper : lam ≤ (130914 / 100000 : ℝ) := by
+    calc
+      lam ≤ schurBootstrapLambdaUpper := hlam.2
+      _ ≤ (130914 / 100000 : ℝ) := by
+        norm_num [schurBootstrapLambdaUpper]
+
+  have hlevelOne := schurBootstrap_levelOne_state_box lam hlam
+
+  have ha1Lower : (123569 / 10 ^ 7 : ℝ) ≤ a1 := by
+    have hExact :
+        (1235695422588800493636603471580679174544749349869 /
+          10 ^ 50 : ℝ) ≤ a1 := by
+      simpa [a1] using hlevelOne.1.1
+    exact le_trans (by norm_num) hExact
+
+  have ha1Upper : a1 ≤ (123570 / 10 ^ 7 : ℝ) := by
+    have hExact :
+        a1 ≤
+          (1235695422588800493636603471580679433299227360878 /
+            10 ^ 50 : ℝ) := by
+      simpa [a1] using hlevelOne.1.2
+    exact le_trans hExact (by norm_num)
+
+  have hb1Lower : -(871030 / 10 ^ 7 : ℝ) ≤ b1 := by
+    have hExact :
+        -(8710298126456400450881962728061450813934618792872 /
+          10 ^ 50 : ℝ) ≤ b1 := by
+      simpa [b1] using hlevelOne.2.1
+    exact le_trans (by norm_num) hExact
+
+  have hb1Upper : b1 ≤ -(871029 / 10 ^ 7 : ℝ) := by
+    have hExact :
+        b1 ≤
+          -(8710298126456400450881962728061450802735668500291 /
+            10 ^ 50 : ℝ) := by
+      simpa [b1] using hlevelOne.2.2
+    exact le_trans hExact (by norm_num)
+
+  have hc1Lower : (142093 / 100000 : ℝ) ≤ c1 := by
+    dsimp [c1, schurMidpointPivot]
+    nlinarith [ha1Lower, hb1Upper, hparamLower]
+
+  have hc1Upper : c1 ≤ (142096 / 100000 : ℝ) := by
+    dsimp [c1, schurMidpointPivot]
+    nlinarith [ha1Upper, hb1Lower, hparamUpper]
+
+  have hc13Lower : (115962 / 100000 : ℝ) ≤ c13 := by
+    dsimp [c13]
+    linarith
+
+  have hc13Upper : c13 ≤ (115966 / 100000 : ℝ) := by
+    dsimp [c13]
+    linarith
+
+  have hc1Pos : 0 < c1 := by linarith
+  have hc13Pos : 0 < c13 := by linarith
+  have hden1Pos : 0 < c1 * c13 := mul_pos hc1Pos hc13Pos
+
+  have hden1Upper : c1 * c13 ≤ (1649 / 1000 : ℝ) := by
+    calc
+      c1 * c13 ≤
+          (142096 / 100000 : ℝ) * (115966 / 100000 : ℝ) :=
+        mul_le_mul hc1Upper hc13Upper (le_of_lt hc13Pos) (by norm_num)
+      _ ≤ (1649 / 1000 : ℝ) := by norm_num
+
+  have hnum1Lower : (1508 / 1000 : ℝ) ≤ c1 - b1 := by
+    dsimp [c1, schurMidpointPivot]
+    nlinarith [ha1Lower, hb1Upper, hparamLower]
+
+  have hrB1Lower : (91 / 100 : ℝ) ≤ rB1 := by
+    dsimp [rB1]
+    apply (le_div_iff₀ hden1Pos).2
+    calc
+      (91 / 100 : ℝ) * (c1 * c13) ≤
+          (91 / 100 : ℝ) * (1649 / 1000 : ℝ) :=
+        mul_le_mul_of_nonneg_left hden1Upper (by norm_num)
+      _ ≤ (1508 / 1000 : ℝ) := by norm_num
+      _ ≤ c1 - b1 := hnum1Lower
+
+  have hb1MagLower : (871 / 10000 : ℝ) ≤ -b1 := by
+    linarith [hb1Upper]
+
+  have hb1SqLower : (3 / 400 : ℝ) ≤ b1 ^ 2 := by
+    have hplus : 0 ≤ -b1 + (871 / 10000 : ℝ) := by
+      linarith
+    have hprod :=
+      mul_nonneg
+        (sub_nonneg.mpr hb1MagLower)
+        hplus
+    nlinarith [hprod]
+
+  have hb2Step :
+      b2 = schurNextOffDiagonal b1 c1 := by
+    dsimp [b2, a1, b1, c1]
+    rfl
+
+  have hb2Formula : -b2 = b1 ^ 2 * rB1 := by
+    rw [hb2Step]
+    unfold schurNextOffDiagonal
+    dsimp [rB1, c13]
+    ring
+
+  have hb2Product :
+      (273 / 40000 : ℝ) ≤ b1 ^ 2 * rB1 := by
+    calc
+      (273 / 40000 : ℝ) =
+          (3 / 400 : ℝ) * (91 / 100 : ℝ) := by norm_num
+      _ ≤ b1 ^ 2 * (91 / 100 : ℝ) :=
+        mul_le_mul_of_nonneg_right hb1SqLower (by norm_num)
+      _ ≤ b1 ^ 2 * rB1 :=
+        mul_le_mul_of_nonneg_left hrB1Lower (sq_nonneg b1)
+
+  have hb2MagLower :
+      (273 / 40000 : ℝ) ≤ -b2 := by
+    rw [hb2Formula]
+    exact hb2Product
+
+  have hlevelTwo := schurBootstrap_levelTwo_state_box lam hlam
+
+  have ha2Lower : -(1 / 1000 : ℝ) ≤ a2 := by
+    have h := (abs_le.mp hlevelTwo.1).1
+    simpa [a2] using h
+
+  have ha2Upper : a2 ≤ (1 / 1000 : ℝ) := by
+    have h := (abs_le.mp hlevelTwo.1).2
+    simpa [a2] using h
+
+  have hb2Upper : b2 ≤ 0 := by
+    simpa [b2] using hlevelTwo.2.2
+
+  have hc2Lower : (1307 / 1000 : ℝ) ≤ c2 := by
+    dsimp [c2, schurMidpointPivot]
+    nlinarith [ha2Lower, hb2Upper, hparamLower]
+
+  have hc2Upper : c2 ≤ (33 / 25 : ℝ) := by
+    dsimp [c2, schurMidpointPivot]
+    nlinarith [ha2Upper, hb2MagLower, hparamUpper]
+
+  have hc23Upper : c23 ≤ (33 / 25 : ℝ) := by
+    dsimp [c23]
+    linarith
+
+  have hpiv := schurBootstrap_all_pivots_pos lam hlam 2
+
+  have hc2Pos : 0 < c2 := by
+    simpa [c2, a2, b2] using hpiv.1
+
+  have hc23Pos : 0 < c23 := by
+    simpa [c23, c2, a2, b2] using hpiv.2
+
+  have hden2Pos : 0 < c2 * c23 := mul_pos hc2Pos hc23Pos
+
+  have hden2Upper : c2 * c23 ≤ (33 / 25 : ℝ) ^ 2 := by
+    calc
+      c2 * c23 ≤ (33 / 25 : ℝ) * c23 :=
+        mul_le_mul_of_nonneg_right hc2Upper (le_of_lt hc23Pos)
+      _ ≤ (33 / 25 : ℝ) * (33 / 25 : ℝ) :=
+        mul_le_mul_of_nonneg_left hc23Upper (by norm_num)
+      _ = (33 / 25 : ℝ) ^ 2 := by ring
+
+  have hnum2Lower : (1307 / 1000 : ℝ) ≤ c2 - b2 := by
+    linarith [hc2Lower, hb2Upper]
+
+  have hrB2Lower : (3 / 4 : ℝ) ≤ rB2 := by
+    dsimp [rB2]
+    apply (le_div_iff₀ hden2Pos).2
+    calc
+      (3 / 4 : ℝ) * (c2 * c23) ≤
+          (3 / 4 : ℝ) * (33 / 25 : ℝ) ^ 2 :=
+        mul_le_mul_of_nonneg_left hden2Upper (by norm_num)
+      _ ≤ (1307 / 1000 : ℝ) := by norm_num
+      _ ≤ c2 - b2 := hnum2Lower
+
+  have hb3Step :
+      b3 = schurNextOffDiagonal b2 c2 := by
+    dsimp [b3, a2, b2, c2]
+    rfl
+
+  have hb3Formula : -b3 = b2 ^ 2 * rB2 := by
+    rw [hb3Step]
+    unfold schurNextOffDiagonal
+    dsimp [rB2, c23]
+    ring
+
+  have hb2SqLower :
+      (273 / 40000 : ℝ) ^ 2 ≤ b2 ^ 2 := by
+    have hplus : 0 ≤ -b2 + (273 / 40000 : ℝ) := by
+      linarith [hb2MagLower]
+    have hprod :=
+      mul_nonneg
+        (sub_nonneg.mpr hb2MagLower)
+        hplus
+    nlinarith [hprod]
+
+  have hb3Product :
+      (3 / 100000 : ℝ) ≤ b2 ^ 2 * rB2 := by
+    calc
+      (3 / 100000 : ℝ) ≤
+          (273 / 40000 : ℝ) ^ 2 * (3 / 4 : ℝ) := by norm_num
+      _ ≤ b2 ^ 2 * (3 / 4 : ℝ) :=
+        mul_le_mul_of_nonneg_right hb2SqLower (by norm_num)
+      _ ≤ b2 ^ 2 * rB2 :=
+        mul_le_mul_of_nonneg_left hrB2Lower (sq_nonneg b2)
+
+  calc
+    (3 / 100000 : ℝ) ≤ b2 ^ 2 * rB2 := hb3Product
+    _ = -b3 := hb3Formula.symm
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- Explicit geometric growth bound for the relative off-diagonal
+parameter derivative, starting at the level-three state. -/
+theorem schurDerivTrajectory_offDiagonal_relative_ratio_geometric_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    |schurDerivativeOffDiagonal lam (3 + n) /
+      (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2| ≤
+      40014 * (4 : ℝ) ^ n - 14 := by
+  have hb3neg :
+      (schurBoundaryTrajectory lam (2 - lam, 1) 3).2 < 0 :=
+    schurBootstrap_offDiagonal_negative lam hlam 3 (by omega)
+
+  have hbase :=
+    schurBootstrap_levelThree_offDiagonal_lower lam hlam
+
+  have hb3mag :
+      (3 / 100000 : ℝ) ≤
+        |(schurBoundaryTrajectory lam (2 - lam, 1) 3).2| := by
+    rw [abs_of_neg hb3neg]
+    exact hbase
+
+  have hUniform := schurDerivTrajectory_uniform_bounds lam hlam
+  have hB3 :
+      |schurDerivativeOffDiagonal lam 3| ≤ 1 :=
+    hUniform.2 3
+
+  have hden : 0 <
+      |(schurBoundaryTrajectory lam (2 - lam, 1) 3).2| :=
+    abs_pos.mpr (ne_of_lt hb3neg)
+
+  have hbaseRatio :
+      |schurDerivativeOffDiagonal lam 3 /
+        (schurBoundaryTrajectory lam (2 - lam, 1) 3).2| ≤
+        40000 := by
+    rw [abs_div]
+    apply (div_le_iff₀ hden).2
+    nlinarith [hB3, hb3mag]
+
+  induction n with
+  | zero =>
+      have hbaseBound :
+          (40000 : ℝ) ≤ 40014 * (4 : ℝ) ^ 0 - 14 := by
+        norm_num
+      exact le_trans hbaseRatio hbaseBound
+  | succ n ih =>
+      have hstep :=
+        schurDerivTrajectory_offDiagonal_relative_ratio_step_bound
+          lam hlam (3 + n) (by omega)
+      calc
+        |schurDerivativeOffDiagonal lam (3 + (n + 1)) /
+          (schurBoundaryTrajectory lam (2 - lam, 1)
+            (3 + (n + 1))).2| ≤
+            4 *
+              |schurDerivativeOffDiagonal lam (3 + n) /
+                (schurBoundaryTrajectory lam (2 - lam, 1)
+                  (3 + n)).2| + 42 := by
+          simpa [Nat.add_assoc] using hstep
+        _ ≤ 4 * (40014 * (4 : ℝ) ^ n - 14) + 42 :=
+          add_le_add
+            (mul_le_mul_of_nonneg_left ih (by norm_num))
+            (le_rfl)
+        _ = 40014 * (4 : ℝ) ^ (n + 1) - 14 := by
+          rw [pow_succ]
+          ring
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The off-diagonal Schur coefficient contracts quadratically
+along the bootstrap trajectory from level three onward. -/
+theorem schurBootstrap_offDiagonal_quadratic_contract
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) (hn : 3 ≤ n) :
+    |(schurBoundaryTrajectory lam (2 - lam, 1) (n + 1)).2| ≤
+      ((schurBoundaryTrajectory lam (2 - lam, 1) n).2) ^ 2 := by
+  let state :=
+    schurBoundaryTrajectory lam (2 - lam, 1) n
+  let b : ℝ := state.2
+  let c : ℝ := schurMidpointPivot state.1 b lam
+  let bnext : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) (n + 1)).2
+
+  have hb : b < 0 := by
+    dsimp [b, state]
+    exact schurBootstrap_offDiagonal_negative lam hlam n (by omega)
+
+  have hbnext : bnext < 0 := by
+    dsimp [bnext]
+    exact schurBootstrap_offDiagonal_negative lam hlam
+      (n + 1) (by omega)
+
+  have hFactors :=
+    schurDerivativeFactors_bootstrap_tail lam hlam (n - 3)
+
+  have hindex : 3 + (n - 3) = n := by omega
+
+  have hQabs :
+      |schurDerivativeQ b c| ≤ 1 := by
+    simpa [b, c, state, hindex] using hFactors.2.1
+
+  have hQupper : schurDerivativeQ b c ≤ 1 :=
+    (abs_le.mp hQabs).2
+
+  have hstateStep :
+      bnext = schurNextOffDiagonal b c := by
+    dsimp [bnext, b, c, state]
+    rfl
+
+  have hQformula :
+      schurNextOffDiagonal b c =
+        -b ^ 2 * schurDerivativeQ b c := by
+    unfold schurNextOffDiagonal schurDerivativeQ
+    ring
+
+  have hAbsNext : |bnext| =
+      b ^ 2 * schurDerivativeQ b c := by
+    calc
+      |bnext| = -bnext :=
+        abs_of_nonpos (le_of_lt hbnext)
+      _ = -schurNextOffDiagonal b c := by rw [hstateStep]
+      _ = b ^ 2 * schurDerivativeQ b c := by
+        rw [hQformula]
+        ring
+
+  change |bnext| ≤ b ^ 2
+  rw [hAbsNext]
+  calc
+    b ^ 2 * schurDerivativeQ b c ≤ b ^ 2 * (1 : ℝ) :=
+      mul_le_mul_of_nonneg_left hQupper (sq_nonneg b)
+    _ = b ^ 2 := by ring
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- Quadratic contraction improves the geometric decay of the
+off-diagonal state uniformly on the bootstrap interval. -/
+theorem schurDerivative_state_offDiagonal_quadratic_geometric_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2| ≤
+      (1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n := by
+  have hbase := schurDerivative_state_offDiagonal_geometric_bound
+    lam hlam 0
+  have hbase' :
+      |(schurBoundaryTrajectory lam (2 - lam, 1) 3).2| ≤
+        (1 / 20000 : ℝ) := by
+    simpa using hbase
+
+  induction n with
+  | zero =>
+      simpa using hbase'
+  | succ n ih =>
+      let b :=
+        (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2
+      let bnext :=
+        (schurBoundaryTrajectory lam (2 - lam, 1) (3 + (n + 1))).2
+
+      have hstep :=
+        schurBootstrap_offDiagonal_quadratic_contract
+          lam hlam (3 + n) (by omega)
+
+      have hstep' : |bnext| ≤ |b| ^ 2 := by
+        simpa [b, bnext, Nat.add_assoc, sq_abs] using hstep
+
+      have hrpow : (1 / 16 : ℝ) ^ n ≤ 1 := by
+        calc
+          (1 / 16 : ℝ) ^ n ≤ (1 : ℝ) ^ n := by
+            gcongr
+            norm_num
+          _ = 1 := by simp
+
+      have hxnonneg :
+          0 ≤ (1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n := by
+        positivity
+
+      have hxsmall :
+          (1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n ≤
+            (1 / 16 : ℝ) := by
+        calc
+          (1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n ≤
+              (1 / 20000 : ℝ) * 1 :=
+            mul_le_mul_of_nonneg_left hrpow (by norm_num)
+          _ ≤ (1 / 16 : ℝ) := by norm_num
+
+      have hquad :
+          ((1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n) ^ 2 ≤
+            (1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 1) := by
+        calc
+          ((1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n) ^ 2 =
+              ((1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n) *
+                ((1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n) := by ring
+          _ ≤ ((1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n) *
+                (1 / 16 : ℝ) :=
+            mul_le_mul_of_nonneg_left hxsmall hxnonneg
+          _ = (1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 1) := by
+            rw [pow_succ]
+            ring
+
+      have hpowmono :
+          |b| ^ 2 ≤
+            ((1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n) ^ 2 := by
+        have hmul :
+            0 ≤
+              ((1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n - |b|) *
+                ((1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n + |b|) :=
+          mul_nonneg
+            (sub_nonneg.mpr ih)
+            (add_nonneg hxnonneg (abs_nonneg b))
+        nlinarith
+
+      calc
+        |bnext| ≤ |b| ^ 2 := hstep'
+        _ ≤ ((1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ n) ^ 2 :=
+          hpowmono
+        _ ≤ (1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 1) :=
+          hquad
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The root increment, normalized by the current off-diagonal
+Schur coefficient, converges to twice the reciprocal limiting
+diagonal parameter derivative. -/
+theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_tendsto :
+    Tendsto
+      (fun n : ℕ =>
+        ((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+          (schurBootstrapA1AtLevel_rootSequence n).1) /
+        (schurBoundaryTrajectory
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+          (6 + n)).2)
+      atTop
+      (𝓝 (2 / schurDerivativeDiagonal_limit
+        schurBootstrapA1AtLevel_rootLimit)) := by
+  let r : ℕ → ℝ :=
+    fun n => (schurBootstrapA1AtLevel_rootSequence n).1
+  let b : ℕ → ℝ :=
+    fun n =>
+      (schurBoundaryTrajectory (r n) (2 - r n, 1) (6 + n)).2
+  let xi : ℕ → ℝ :=
+    schurBootstrapA1AtLevel_rootStep_meanValuePoint
+  let d : ℕ → ℝ :=
+    fun n =>
+      schurDerivativeDiagonal (xi n) (6 + (n + 1)) +
+        2 * schurDerivativeOffDiagonal (xi n) (6 + (n + 1))
+  let delta : ℕ → ℝ := fun n => r (n + 1) - r n
+  let den : ℕ → ℝ := fun n => r n - 2 * b n
+  let L : ℝ := schurBootstrapA1AtLevel_rootLimit
+  let A : ℝ := schurDerivativeDiagonal_limit L
+  let bound : ℕ → ℝ :=
+    fun n => (1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ (n + 3)
+
+  have hr : Tendsto r atTop (𝓝 L) := by
+    simpa [r, L] using
+      schurBootstrapA1AtLevel_rootSequence_tendsto_rootLimit
+
+  have hmem : ∀ n, r n ∈
+      Set.Icc schurBootstrapLambdaLower schurBootstrapLambdaUpper := by
+    intro n
+    simpa [r] using
+      (schurBootstrapA1AtLevel_rootSequence n).property.1
+
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+
+  have hLlower :
+      (1309 / 1000 : ℝ) ≤ L :=
+    le_trans hwindow.1 schurBootstrapA1AtLevel_rootLimit_mem.1
+
+  have hLpos : 0 < L :=
+    lt_of_lt_of_le (by norm_num) hLlower
+
+  have hrpos : ∀ n, 0 < r n := by
+    intro n
+    have hlow :
+        (1309 / 1000 : ℝ) ≤ r n :=
+      le_trans hwindow.1 (hmem n).1
+    exact lt_of_lt_of_le (by norm_num) hlow
+
+  have hbneg : ∀ n, b n < 0 := by
+    intro n
+    exact schurBootstrap_offDiagonal_negative
+      (r n) (hmem n) (6 + n) (by omega)
+
+  have hbBound : ∀ n, |b n| ≤ bound n := by
+    intro n
+    have h :=
+      schurDerivative_state_offDiagonal_geometric_bound
+        (r n) (hmem n) (n + 3)
+    have hindex : 3 + (n + 3) = 6 + n := by omega
+    rw [hindex] at h
+    simpa [b, r, bound] using h
+
+  have hpow :
+      Tendsto
+        (fun n : ℕ => (1 / 2 : ℝ) ^ (n + 3))
+        atTop (𝓝 (0 : ℝ)) := by
+    exact
+      (tendsto_pow_atTop_nhds_zero_of_lt_one
+        (by norm_num) (by norm_num)).comp
+        (tendsto_add_atTop_nat 3)
+
+  have hbound : Tendsto bound atTop (𝓝 (0 : ℝ)) := by
+    simpa [bound] using
+      (tendsto_const_nhds.mul hpow)
+
+  have hboundNeg :
+      Tendsto (fun n => -bound n) atTop (𝓝 (0 : ℝ)) := by
+    simpa using hbound.neg
+
+  have hb : Tendsto b atTop (𝓝 (0 : ℝ)) := by
+    apply Metric.tendsto_nhds.2
+    intro ε hε
+    filter_upwards [hbound.eventually (gt_mem_nhds hε)] with n hn
+    calc
+      dist (b n) (0 : ℝ) = |b n| := by
+        rw [Real.dist_eq]
+        simp
+      _ ≤ bound n := hbBound n
+      _ < ε := hn
+
+  have h2b : Tendsto (fun n => 2 * b n)
+      atTop (𝓝 (0 : ℝ)) := by
+    simpa using
+      (tendsto_const_nhds :
+        Tendsto (fun _ : ℕ => (2 : ℝ)) atTop (𝓝 2)).mul hb
+
+  have hden : Tendsto den atTop (𝓝 L) := by
+    simpa [den] using hr.sub h2b
+
+  have h2r : Tendsto (fun n => 2 * r n)
+      atTop (𝓝 (2 * L)) := by
+    simpa using
+      (tendsto_const_nhds :
+        Tendsto (fun _ : ℕ => (2 : ℝ)) atTop (𝓝 2)).mul hr
+
+  have hLne : L ≠ 0 := ne_of_gt hLpos
+
+  have hfirst :
+      Tendsto (fun n => (2 * r n) / den n)
+        atTop (𝓝 (2 : ℝ)) := by
+    have h := h2r.div hden hLne
+    have hfun :
+        (fun n : ℕ => (2 * r n) / den n) =
+          (fun n : ℕ => 2 * r n) / den := by
+      funext n
+      rfl
+    rw [hfun]
+    have hlim : (2 * L) / L = 2 := by
+      field_simp [hLne]
+    rw [hlim] at h
+    exact h
+
+  have hD : Tendsto d atTop (𝓝 A) := by
+    simpa [d, xi, A, L] using
+      schurBootstrapA1AtLevel_rootStep_meanValuePoint_derivative_tendsto
+
+  have hAneg : A < 0 := by
+    have h :=
+      schurDerivativeDiagonal_limit_lt_neg_half
+        L schurBootstrapA1AtLevel_rootLimit_mem
+    dsimp [A, L] at h
+    linarith
+
+  have hAne : A ≠ 0 := ne_of_lt hAneg
+
+  have hquot :
+      Tendsto
+        (fun n => ((2 * r n) / den n) / d n)
+        atTop (𝓝 (2 / A)) :=
+    hfirst.div hD hAne
+
+  have hid : ∀ n, delta n * d n =
+      2 * b n * r n / den n := by
+    intro n
+    simpa [delta, d, r, b, den, xi] using
+      schurBootstrapA1AtLevel_rootStep_increment_identity n
+
+  have hdenpos : ∀ n, 0 < den n := by
+    intro n
+    dsimp [den]
+    linarith [hrpos n, hbneg n]
+
+  have hdne : ∀ n, d n ≠ 0 := by
+    intro n
+    have hnum :
+        2 * b n * r n ≠ 0 := by
+      exact mul_ne_zero
+        (mul_ne_zero (by norm_num) (ne_of_lt (hbneg n)))
+        (ne_of_gt (hrpos n))
+    have hratio :
+        2 * b n * r n / den n ≠ 0 :=
+      div_ne_zero hnum (ne_of_gt (hdenpos n))
+    intro hz
+    apply hratio
+    simpa [hz] using (hid n).symm
+
+  have hmul : ∀ n,
+      delta n * d n * den n = 2 * b n * r n := by
+    intro n
+    calc
+      delta n * d n * den n =
+          (2 * b n * r n / den n) * den n := by
+            rw [hid]
+      _ = 2 * b n * r n := by
+            field_simp [ne_of_gt (hdenpos n)]
+
+  have hratioEq : ∀ n,
+      delta n / b n = ((2 * r n) / den n) / d n := by
+    intro n
+    field_simp [
+      ne_of_lt (hbneg n),
+      ne_of_gt (hdenpos n),
+      hdne n
+    ]
+    nlinarith [hmul n]
+
+  have hfun :
+      (fun n => delta n / b n) =
+        (fun n => ((2 * r n) / den n) / d n) := by
+    funext n
+    exact hratioEq n
+
+  have hresult :
+      Tendsto (fun n => delta n / b n)
+        atTop (𝓝 (2 / A)) := by
+    rw [hfun]
+    exact hquot
+
+  simpa [delta, b, r, den, d, xi, A, L] using hresult
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The normalized root increments are eventually bounded in
+absolute value by five. This follows from their limit and the
+strict negative bound for the limiting diagonal derivative. -/
+theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_eventually_lt_five :
+    ∀ᶠ n in atTop,
+      |((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+          (schurBootstrapA1AtLevel_rootSequence n).1) /
+        (schurBoundaryTrajectory
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+          (6 + n)).2| < 5 := by
+  let L : ℝ := schurBootstrapA1AtLevel_rootLimit
+  let A : ℝ := schurDerivativeDiagonal_limit L
+  let q : ℕ → ℝ := fun n =>
+    ((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+      (schurBootstrapA1AtLevel_rootSequence n).1) /
+      (schurBoundaryTrajectory
+        (schurBootstrapA1AtLevel_rootSequence n).1
+        (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+        (6 + n)).2
+
+  have hmem := schurBootstrapA1AtLevel_rootLimit_mem
+  have hAneg : A < -(1 / 2 : ℝ) := by
+    simpa [A, L] using
+      schurDerivativeDiagonal_limit_lt_neg_half L hmem
+
+  have hAneg0 : A < 0 :=
+    lt_trans hAneg (by norm_num : (-(1 / 2 : ℝ)) < 0)
+
+  have hAne : A ≠ 0 := ne_of_lt hAneg0
+
+  have hlim : |2 / A| < 4 := by
+    rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2),
+      abs_of_neg (by linarith : A < 0)]
+    apply (div_lt_iff₀ (by linarith : 0 < -A)).2
+    nlinarith
+
+  have hq : Tendsto q atTop (𝓝 (2 / A)) := by
+    simpa [q, A, L] using
+      schurBootstrapA1AtLevel_rootSequence_increment_over_state_tendsto
+
+  have hqAbs : Tendsto (fun n => |q n|) atTop (𝓝 |2 / A|) :=
+    (continuous_abs.tendsto (2 / A)).comp hq
+
+  have hnear :
+      ∀ᶠ n : ℕ in atTop, dist (|q n|) |2 / A| < 1 :=
+    (Metric.tendsto_nhds.1 hqAbs) 1 (by norm_num)
+
+  filter_upwards [hnear] with n hn
+
+  have hdist :
+      abs (abs (q n) - abs (2 / A)) < 1 := by
+    simpa [Real.dist_eq] using hn
+
+  have hdiff : |q n| - |2 / A| < 1 :=
+    lt_of_le_of_lt (le_abs_self _) hdist
+
+  have hfinal : |q n| < 5 := by
+    linarith [hdiff, hlim]
+
+  simpa [q] using hfinal
+
+end PhiGenesis.SpectralGap
