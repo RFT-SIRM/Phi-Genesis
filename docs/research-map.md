@@ -2,7 +2,7 @@
 
 ![RFT-SIRM](https://img.shields.io/badge/RFT--SIRM-Research-174ea6?style=flat-square) ![Phi-Genesis](https://img.shields.io/badge/Phi--Genesis-Spectral%20Research-147fba?style=flat-square) ![Lean 4](https://img.shields.io/badge/Lean%204-formalized-168f83?style=flat-square)
 
-Phi-Genesis studies the spectral theory of recursively refined Sierpiński-gasket graph operators. Its central mathematical result is the Lean 4 proof that the least eigenvalues selected by an exact three-corner Schur recursion converge to a limit enclosed by a rational interval of width $2\cdot10^{-36}$.
+Phi-Genesis studies the spectral theory of recursively refined Sierpiński-gasket graph operators. Lean 4 proves convergence of the selected least eigenvalues to a limit enclosed by a rational interval of width $2\cdot10^{-36}$, and proves the quadratic root-shift law for the selected $A_1$ sequence with exact coefficient $-A_\infty/(2\lambda_\infty)$.
 
 The [spectral-limit dossier](spectral-limit.md) is the main entry point. The [interactive portal](https://rft-sirm.github.io/Phi-Genesis/interactive/) is a visual guide; the source repository and proof files remain authoritative.
 
@@ -54,7 +54,7 @@ The [spectral-limit dossier](spectral-limit.md) is the main entry point. The [in
 
     ---
 
-    Rebuild the formal development, reproduce numerical calculations, and review the open asymptotic and model-identification questions.
+    Rebuild the formal development, reproduce numerical calculations, and review the remaining quantitative-remainder and model-identification questions.
 
     [Reproduce the work](reproducibility.md) · [Open problems](open-problems.md)
 
@@ -79,7 +79,7 @@ The [spectral-limit dossier](spectral-limit.md) is the main entry point. The [in
 | Unique selected $A_1$ root equals the least eigenvalue | Proved in Lean 4 for $N\geq6$ |
 | Least-eigenvalue convergence and exact rational enclosure | Proved in Lean 4 |
 | About 145 displayed digits at level 9 | High-precision finite-level calculation |
-| All-level quadratic increment law | Open |
+| Quadratic root-shift limit for the selected $A_1$ roots on levels $N=6+n$ | Proved in Lean 4; exact coefficient $-A_\infty/(2\lambda_\infty)$ |
 | Unconditional external $\theta=2\pi$ operator identification | Open |
 
 ## Reading order

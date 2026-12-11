@@ -1,6 +1,6 @@
 # Proof map: limiting least eigenvalue of the Sierpiński signless Laplacian (Lean)
 
-**Status reviewed: 15 November 2026.** The Lean development proves that the least eigenvalue of the level-$N$ signless Laplacian $Q_N$, and of its gauge-conjugate signed matrix, converges for every sequence of levels $N=6+n$. The limit is the Lean-defined real number schurBootstrapA1AtLevel_rootLimit and satisfies the exact rational enclosure below.
+**Status reviewed: 11 December 2026.** The Lean development proves that the least eigenvalue of the level-$N$ signless Laplacian $Q_N$, and of its gauge-conjugate signed matrix, converges for every sequence of levels $N=6+n$. The limit is the Lean-defined real number schurBootstrapA1AtLevel_rootLimit and satisfies the exact rational enclosure below.
 
 $$
 L=\frac{1309128920280813421888623088170810187}{10^{36}},
@@ -32,12 +32,16 @@ This is a formal existence-and-enclosure result. It does **not** provide a close
 | convergence | The least eigenvalues converge to $\lambda_\infty\in[L,U]$. | sgLeastEigenvalue_converges | SchurEigenvalue.lean |
 | limiting characteristic | $\lambda_\infty$ is a zero of the uniformly limiting $A_1$ characteristic. | schurBootstrapA1AtLevel_rootLimit_is_root | SchurBoundary.lean |
 | signed matrix | The convergence result transfers to the signed matrix by gauge equivalence. | sgSignedEigenSet_eq, sgSignedLeastEigenvalue_converges | SchurSignedTransfer.lean |
-| derivatives | The parameter derivative of the Schur trajectory is formalized. | schurBoundaryTrajectory_hasDerivAt_bootstrap | SchurDerivTrajectory.lean |
+| derivative recursion | The parameter derivative of the Schur trajectory is formalized on the bootstrap interval. | schurBoundaryTrajectory_hasDerivAt_bootstrap | SchurDerivTrajectory.lean |
+| derivative tail control | Uniform derivative control and the geometric relative bound needed for consecutive root parameters are formalized. | schurDerivative_state_offDiagonal_quadratic_geometric_bound; schurDerivTrajectory_offDiagonal_relative_ratio_geometric_bound | SchurDerivativeBounds.lean; SchurDerivativeConvergence.lean |
+| root-increment normalization | The selected-root increment divided by the current off-diagonal Schur coefficient converges to the derivative-determined limit. | schurBootstrapA1AtLevel_rootSequence_increment_over_state_tendsto | SchurDerivativeConvergence.lean |
+| parameter stability | The next-level off-diagonal coefficient is asymptotically unchanged when evaluated at consecutive selected roots. | schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one | SchurDerivativeConvergence.lean |
+| quadratic root-shift law | The ratio of consecutive root increments to the square of the preceding increment converges to the exact coefficient $-A_\infty/(2\lambda_\infty)$. | schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto | SchurDerivativeConvergence.lean |
 
 ## Results that remain open
 
 - **Closed form / exact numerical identification:** no closed-form expression for $\lambda_\infty$ is established. The 36-decimal rational interval is rigorous; the level-9 145-digit decimal is a finite-level numerical result, not a certified expansion of the limit.
-- **Quadratic root-shift law:** the relation $\delta_{m+1}\sim c\,\delta_m^2$ and existence/value of $c$ remain supported by high-precision numerical evidence, not an all-level Lean theorem. The derivative recursion is formalized, but the required uniform derivative and asymptotic estimates are not.
+- **Quantitative remainder for the quadratic ratio:** the all-level limit and its exact coefficient are now proved for the selected $A_1$ roots. An explicit effective bound on the finite-index error $\left|\delta_{n+1}/\delta_n^2-c\right|$, or a sharper certified numerical enclosure of $c$, remains open.
 - **External operator identification:** the repository proves the results for the specified recursive Sierpiński graph matrices. It does not prove that this construction is source-identical to the external $\theta=2\pi$ operator.
 - **Low starting levels:** the Lean convergence theorem is stated for $N\geq6$. The finite-level interval/inertia script separately checks levels 1–12; that finite computer-assisted certificate is not an all-level Lean theorem.
 
@@ -47,4 +51,4 @@ The script computational/spectral_gap_theta_2pi/schur_inertia_certificate.py use
 
 ## Scope
 
-All theorems in the table concern sgSignlessLaplacianMatrix N and sgSignedLaplacianMatrix N for the recursively defined level-$N$ Sierpiński graph. The uniform lower bound $\lambda_{\min}(N)\geq1$ is proved separately for every level. The convergence theorem concerns the least-eigenvalue sequence on levels $N=6+n$. No closed form, all-level quadratic correction law, or external-model identification is claimed.
+All theorems in the table concern sgSignlessLaplacianMatrix N and sgSignedLaplacianMatrix N for the recursively defined level-$N$ Sierpiński graph. The uniform lower bound $\lambda_{\min}(N)\geq1$ is proved separately for every level. The convergence theorem concerns the least-eigenvalue sequence on levels $N=6+n$. The quadratic root-shift law is proved for the selected $A_1$ roots on levels $N=6+n$. No closed form for $\lambda_\infty$ or unconditional external-model identification is claimed.
