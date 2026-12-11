@@ -1,4 +1,5 @@
 import Mathlib.Tactic
+import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import Mathlib.Topology.MetricSpace.Cauchy
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.IntermediateValue
@@ -940,5 +941,377 @@ theorem schurDerivativeDiagonal_uniformCauchyOn :
     _ ≤ bound N + bound N :=
       add_le_add hmBound hnBound'
     _ < ε := hN
+
+end PhiGenesis.SpectralGap
+
+namespace PhiGenesis.SpectralGap
+
+/-- The pointwise limit of the diagonal parameter derivatives on the
+bootstrap interval; it is set to zero outside that interval. -/
+noncomputable def schurDerivativeDiagonal_limit (lam : ℝ) : ℝ := by
+  classical
+  exact if hlam :
+      lam ∈ Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper then
+    Classical.choose (schurDerivativeTail_limits lam hlam)
+  else 0
+
+/-- Pointwise convergence of the diagonal parameter derivatives
+to their selected limit. -/
+theorem schurDerivativeDiagonal_tendsto_limit
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    Tendsto
+      (fun n : ℕ => schurDerivativeDiagonal lam (3 + n))
+      atTop
+      (𝓝 (schurDerivativeDiagonal_limit lam)) := by
+  classical
+  have hlim :=
+    Classical.choose_spec (schurDerivativeTail_limits lam hlam)
+  simpa [schurDerivativeDiagonal_limit, hlam] using hlim.1
+
+/-- Uniform convergence of the diagonal parameter derivatives on
+the full bootstrap interval. -/
+theorem schurDerivativeDiagonal_tendstoUniformlyOn_limit :
+    TendstoUniformlyOn
+      (fun n lam => schurDerivativeDiagonal lam (3 + n))
+      (fun lam => schurDerivativeDiagonal_limit lam)
+      atTop
+      (Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper) :=
+  schurDerivativeDiagonal_uniformCauchyOn.tendstoUniformlyOn_of_tendsto
+    (fun lam hlam => schurDerivativeDiagonal_tendsto_limit lam hlam)
+
+end PhiGenesis.SpectralGap
+
+namespace PhiGenesis.SpectralGap
+
+/-- Uniform geometric decay of the off-diagonal Schur state
+on the full bootstrap interval. -/
+theorem schurDerivative_state_offDiagonal_geometric_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2| ≤
+      (1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ n := by
+  let s3 : ℝ × ℝ :=
+    schurBoundaryTrajectory lam (2 - lam, 1) 3
+  let u : ℕ → ℝ := fun k =>
+    |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + k)).2|
+
+  have hstart := schurBootstrap_levelThree_state_box lam hlam
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+  have hlamLower : (1309 / 1000 : ℝ) ≤ lam :=
+    le_trans hwindow.1 hlam.1
+  have hlamUpper : lam ≤ (131 / 100 : ℝ) :=
+    le_trans hlam.2 hwindow.2.2.2
+
+  have hcontract0 :=
+    schurBoundaryTrajectory_coarse_offDiagonal_half_contract
+      lam s3.1 s3.2 hstart.1 hstart.2.1 hstart.2.2
+      hlamLower hlamUpper
+
+  have hu_nonneg : ∀ k, 0 ≤ u k := by
+    intro k
+    exact abs_nonneg _
+  have hu_contract : ∀ k, u (k + 1) ≤
+      (1 / 2 : ℝ) * u k := by
+    intro k
+    have h := hcontract0 k
+    simpa [u, s3, schurBoundaryTrajectory_add, Nat.add_assoc] using h
+
+  have hu0 : u 0 ≤ (1 / 20000 : ℝ) := by
+    have hmag :
+        |(schurBoundaryTrajectory lam (2 - lam, 1) 3).2| ≤
+          (1 / 20000 : ℝ) := by
+      rw [abs_le]
+      exact ⟨hstart.2.1, by linarith [hstart.2.2]⟩
+    simpa [u] using hmag
+
+  have hu_pointwise :
+      ∀ k, u k ≤ u 0 * (1 / 2 : ℝ) ^ k := by
+    intro k
+    induction k with
+    | zero =>
+        simp
+    | succ k ih =>
+        calc
+          u (k + 1) ≤ (1 / 2 : ℝ) * u k :=
+            hu_contract k
+          _ ≤ (1 / 2 : ℝ) * (u 0 * (1 / 2 : ℝ) ^ k) :=
+            mul_le_mul_of_nonneg_left ih (by norm_num)
+          _ = u 0 * (1 / 2 : ℝ) ^ (k + 1) := by
+            rw [pow_succ]
+            ring
+
+  calc
+    |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2| = u n := by
+      simp [u]
+    _ ≤ u 0 * (1 / 2 : ℝ) ^ n := hu_pointwise n
+    _ ≤ (1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ n :=
+      mul_le_mul_of_nonneg_right hu0 (by positivity)
+
+/-- The off-diagonal parameter derivative has a uniform geometric
+tail bound, one Schur step after the state estimate. -/
+theorem schurDerivativeOffDiagonal_tail_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    |schurDerivativeOffDiagonal lam (3 + (n + 1))| ≤
+      (1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ n := by
+  let u : ℕ → ℝ := fun k =>
+    |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + k)).2|
+  let b : ℝ :=
+    (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2
+
+  have hUniform := schurDerivTrajectory_uniform_bounds lam hlam
+  have hfac : schurDerivativeFactorsAt lam (3 + n) := by
+    simpa [schurDerivativeFactorsAt] using
+      schurDerivativeFactors_bootstrap_tail lam hlam n
+  have hstep := schurDerivTrajectory_step_increment_bounds
+    lam hlam (3 + n)
+    (hUniform.1 (3 + n)) (hUniform.2 (3 + n)) hfac
+
+  have hbu : |b| = u n := by
+    simp [b, u]
+  have huBound :
+      u n ≤ (1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ n := by
+    simpa [u] using
+      schurDerivative_state_offDiagonal_geometric_bound lam hlam n
+  have hbsq : b ^ 2 = (u n) ^ 2 := by
+    calc
+      b ^ 2 = |b ^ 2| := by
+        rw [abs_of_nonneg (sq_nonneg b)]
+      _ = |b| ^ 2 := by rw [abs_pow]
+      _ = (u n) ^ 2 := by rw [hbu]
+
+  have hq0 : 0 ≤ (1 / 2 : ℝ) ^ n := by positivity
+  have hq1 : (1 / 2 : ℝ) ^ n ≤ 1 := by
+    exact pow_le_one₀ (by norm_num) (by norm_num)
+  have hqmul := mul_nonneg hq0 (sub_nonneg.mpr hq1)
+  have huNonneg : 0 ≤ u n := abs_nonneg _
+  have huSqBound :
+      (u n) ^ 2 ≤
+        ((1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ n) ^ 2 := by
+    have hp := mul_nonneg
+      (sub_nonneg.mpr huBound)
+      (add_nonneg huNonneg
+        (by positivity : (0 : ℝ) ≤
+          (1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ n))
+    nlinarith [hp]
+
+  have hsmall :
+      2 * u n + 21 * (u n) ^ 2 ≤
+        (1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ n := by
+    nlinarith [huBound, huSqBound, hqmul]
+
+  calc
+    |schurDerivativeOffDiagonal lam (3 + (n + 1))| ≤
+        2 * |b| + 21 * b ^ 2 := by
+          simpa [schurDerivativeOffDiagonal, Nat.add_assoc, b] using hstep.2
+    _ = 2 * u n + 21 * (u n) ^ 2 := by rw [hbu, hbsq]
+    _ ≤ (1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ n := hsmall
+
+/-- The diagonal derivative sequence remains uniformly convergent
+after shifting its index to the finite A1 characteristic level. -/
+theorem schurDerivativeDiagonal_levelSix_tendstoUniformlyOn :
+    TendstoUniformlyOn
+      (fun n lam => schurDerivativeDiagonal lam (6 + n))
+      schurDerivativeDiagonal_limit
+      atTop
+      (Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper) := by
+  apply Metric.tendstoUniformlyOn_iff.mpr
+  intro ε hε
+  have hshift : Tendsto (fun n : ℕ => n + 3) atTop atTop := by
+    refine tendsto_atTop.2 ?_
+    intro k
+    filter_upwards [eventually_ge_atTop k] with n hn
+    omega
+  filter_upwards
+    [hshift.eventually
+      (Metric.tendstoUniformlyOn_iff.mp
+        schurDerivativeDiagonal_tendstoUniformlyOn_limit ε hε)]
+    with n hn lam hlam
+  have h := hn lam hlam
+  have hindex : 3 + (n + 3) = 6 + n := by omega
+  simpa [hindex] using h
+
+/-- The off-diagonal derivative tends uniformly to zero at
+the finite A1 characteristic levels. -/
+theorem schurDerivativeOffDiagonal_levelSix_tendstoUniformlyOn :
+    TendstoUniformlyOn
+      (fun n lam => schurDerivativeOffDiagonal lam (6 + n))
+      (fun _ => (0 : ℝ))
+      atTop
+      (Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper) := by
+  let bound : ℕ → ℝ :=
+    fun n => (1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ (n + 2)
+
+  have hpow :
+      Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n)
+        atTop (𝓝 (0 : ℝ)) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+
+  have hshift :
+      Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ (n + 2))
+        atTop (𝓝 (0 : ℝ)) := by
+    have hconst :
+        Tendsto (fun _ : ℕ => (1 / 2 : ℝ) ^ 2)
+          atTop (𝓝 ((1 / 2 : ℝ) ^ 2)) :=
+      tendsto_const_nhds
+    have hmul := hpow.mul hconst
+    have hproduct :
+        Tendsto
+          (fun n : ℕ => (1 / 2 : ℝ) ^ n * (1 / 2 : ℝ) ^ 2)
+          atTop (𝓝 (0 : ℝ)) := by
+      simpa using hmul
+    simpa only [pow_add] using hproduct
+
+  have hbound : Tendsto bound atTop (𝓝 (0 : ℝ)) := by
+    simpa [bound] using (tendsto_const_nhds.mul hshift)
+
+  apply Metric.tendstoUniformlyOn_iff.mpr
+  intro ε hε
+  filter_upwards [hbound.eventually (gt_mem_nhds hε)] with n hn lam hlam
+  have hB := schurDerivativeOffDiagonal_tail_bound lam hlam (n + 2)
+  have hindex : 3 + ((n + 2) + 1) = 6 + n := by omega
+  rw [hindex] at hB
+  rw [dist_zero_left, Real.norm_eq_abs]
+  exact lt_of_le_of_lt hB hn
+
+/-- The derivatives of the finite A1 characteristics converge uniformly
+to the limiting diagonal derivative. -/
+theorem schurBootstrapA1AtLevel_derivative_tendstoUniformlyOn :
+    TendstoUniformlyOn
+      (fun n lam =>
+        schurDerivativeDiagonal lam (6 + n) +
+          2 * schurDerivativeOffDiagonal lam (6 + n))
+      schurDerivativeDiagonal_limit
+      atTop
+      (Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper) := by
+  have hA := schurDerivativeDiagonal_levelSix_tendstoUniformlyOn
+  have hB := schurDerivativeOffDiagonal_levelSix_tendstoUniformlyOn
+
+  apply Metric.tendstoUniformlyOn_iff.mpr
+  intro ε hε
+  have hεA : 0 < ε / 2 := by positivity
+  have hεB : 0 < ε / 4 := by positivity
+
+  have hAevent :=
+    Metric.tendstoUniformlyOn_iff.mp hA (ε / 2) hεA
+  have hBevent :=
+    Metric.tendstoUniformlyOn_iff.mp hB (ε / 4) hεB
+
+  filter_upwards [hAevent, hBevent] with n hnA hnB lam hlam
+  have hA' := hnA lam hlam
+  have hB' := hnB lam hlam
+
+  have hAabs :
+      |schurDerivativeDiagonal_limit lam -
+        schurDerivativeDiagonal lam (6 + n)| < ε / 2 := by
+    simpa only [Real.dist_eq] using hA'
+
+  have hBabs :
+      |schurDerivativeOffDiagonal lam (6 + n)| < ε / 4 := by
+    simpa [Real.dist_eq] using hB'
+
+  calc
+    dist (schurDerivativeDiagonal_limit lam)
+        (schurDerivativeDiagonal lam (6 + n) +
+          2 * schurDerivativeOffDiagonal lam (6 + n)) =
+        |schurDerivativeDiagonal_limit lam -
+          (schurDerivativeDiagonal lam (6 + n) +
+            2 * schurDerivativeOffDiagonal lam (6 + n))| := by
+              rw [Real.dist_eq]
+    _ = |(schurDerivativeDiagonal_limit lam -
+          schurDerivativeDiagonal lam (6 + n)) +
+          (-2 * schurDerivativeOffDiagonal lam (6 + n))| := by
+            congr 1 <;> ring
+    _ ≤
+        |schurDerivativeDiagonal_limit lam -
+          schurDerivativeDiagonal lam (6 + n)| +
+        |-2 * schurDerivativeOffDiagonal lam (6 + n)| :=
+          abs_add_le _ _
+    _ = |schurDerivativeDiagonal_limit lam -
+          schurDerivativeDiagonal lam (6 + n)| +
+        2 * |schurDerivativeOffDiagonal lam (6 + n)| := by
+          rw [abs_mul]
+          norm_num
+    _ < ε := by
+          nlinarith [hAabs, hBabs]
+
+/-- The finite A1 characteristic has the exact derivative prescribed
+by the differentiated Schur trajectory. -/
+private theorem schurBootstrapA1AtLevel_hasDerivAt
+    (n : ℕ) (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    HasDerivAt
+      (fun x => schurBootstrapA1AtLevel x n)
+      (schurDerivativeDiagonal lam (6 + n) +
+        2 * schurDerivativeOffDiagonal lam (6 + n))
+      lam := by
+  have hdiff := schurBootstrapA1AtLevel_differentiableAt n lam hlam
+  have hcoords :=
+    schurBoundaryTrajectory_hasDerivAt_bootstrap lam hlam (6 + n)
+  have hsum := hcoords.1.add (hcoords.2.const_mul 2)
+
+  have hfun :
+      (fun x : ℝ =>
+        (schurBoundaryTrajectory x (2 - x, 1) (6 + n)).1 +
+          2 * (schurBoundaryTrajectory x (2 - x, 1) (6 + n)).2) =
+      (fun x : ℝ =>
+        (schurBoundaryTrajectory x (2 - x, 1) (6 + n)).1) +
+      (fun x : ℝ =>
+        2 * (schurBoundaryTrajectory x (2 - x, 1) (6 + n)).2) := by
+    rfl
+
+  have hsum' :
+      HasDerivAt
+        (fun x : ℝ =>
+          (schurBoundaryTrajectory x (2 - x, 1) (6 + n)).1 +
+            2 * (schurBoundaryTrajectory x (2 - x, 1) (6 + n)).2)
+        ((schurDerivTrajectory lam (6 + n)).1 +
+          2 * (schurDerivTrajectory lam (6 + n)).2)
+        lam := by
+    rw [hfun]
+    exact hsum
+
+  have hderiv :
+      deriv (fun x => schurBootstrapA1AtLevel x n) lam =
+        schurDerivativeDiagonal lam (6 + n) +
+          2 * schurDerivativeOffDiagonal lam (6 + n) := by
+    have h := hsum'.deriv
+    simpa [schurBootstrapA1AtLevel,
+      schurDerivativeDiagonal, schurDerivativeOffDiagonal] using h
+
+  exact hdiff.hasDerivAt.congr_deriv hderiv
+
+/-- On the open bootstrap interval, the derivative of the limiting
+A1 characteristic is the uniform limit of the diagonal Schur derivatives. -/
+theorem schurBootstrapA1AtLevel_limit_hasDerivAt
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Ioo schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    HasDerivAt
+      schurBootstrapA1AtLevel_limit
+      (schurDerivativeDiagonal_limit lam)
+      lam := by
+  apply hasDerivAt_of_tendstoUniformlyOn isOpen_Ioo
+    (schurBootstrapA1AtLevel_derivative_tendstoUniformlyOn.mono
+      Set.Ioo_subset_Icc_self)
+    (Filter.Eventually.of_forall fun n x hx =>
+      schurBootstrapA1AtLevel_hasDerivAt n x
+        (Set.mem_of_mem_of_subset hx Set.Ioo_subset_Icc_self))
+    (fun x hx =>
+      schurBootstrapA1AtLevel_tendsto_limit x
+        (Set.mem_of_mem_of_subset hx Set.Ioo_subset_Icc_self))
+    hlam
 
 end PhiGenesis.SpectralGap
