@@ -3846,10 +3846,15 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
     rw [hstepAbs] at hmul
     have hbound :
         5 * |rootCoeff n| ≤
-          (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3) :=
-      mul_le_mul_of_nonneg_left
-        (hrootCoeffBound n)
-        (show (0 : ℝ) ≤ 5 by norm_num)
+          (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3) := by
+      calc
+        5 * |rootCoeff n| ≤
+            5 * ((1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3)) :=
+          mul_le_mul_of_nonneg_left
+            (hrootCoeffBound n)
+            (show (0 : ℝ) ≤ 5 by norm_num)
+        _ = (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3) := by
+          ring
     exact le_of_lt (lt_of_lt_of_le hmul hbound)
 
   have hpowerProduct (n : ℕ) :
