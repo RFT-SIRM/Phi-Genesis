@@ -1930,7 +1930,7 @@ theorem schurDerivativeDiagonal_levelThree_finite_tail_bound
         schurDerivativeDiagonal lam 3| ≤
       (1 / 1000 : ℝ) := by
   let u : ℕ → ℝ := fun k =>
-    |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + k)).2
+    abs ((schurBoundaryTrajectory lam (2 - lam, 1) (3 + k)).2)
   let a : ℕ → ℝ := fun k =>
     schurDerivativeDiagonal lam (3 + k)
 
@@ -2075,8 +2075,6 @@ theorem schurDerivativeDiagonal_finite_level_upper_bound
     schurDerivativeDiagonal_levelThree_finite_tail_bound
       lam hlam (3 + n)
   have hupper := (abs_le.mp hfinite).2
-  have hindex : 3 + (3 + n) = 6 + n := by omega
-  rw [hindex]
   linarith
 
 
@@ -3855,7 +3853,9 @@ theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_lt_five :
         3 + ((n + 3) + 1) = 6 + (n + 1) := by omega
     rw [hoffIndex] at hoff0
     have hpow : (1 / 2 : ℝ) ^ (n + 3) ≤ 1 := by
-      exact pow_le_one₀ (by norm_num) (by norm_num)
+      exact pow_le_one₀
+        (by norm_num : (0 : ℝ) ≤ (1 / 2 : ℝ))
+        (by norm_num : (1 / 2 : ℝ) ≤ 1)
     have hoff :
         |schurDerivativeOffDiagonal (xi n) (6 + (n + 1))| ≤
           (1 / 8000 : ℝ) := by
@@ -3863,11 +3863,12 @@ theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_lt_five :
         |schurDerivativeOffDiagonal (xi n) (6 + (n + 1))| ≤
             (1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ (n + 3) := by
               simpa [Nat.add_assoc] using hoff0
-        _ ≤ (1 / 8000 : ℝ) :=
-          mul_le_mul_of_nonneg_left hpow (by norm_num)
+        _ ≤ (1 / 8000 : ℝ) := by
+          exact mul_le_mul_of_nonneg_left hpow
+            (by norm_num : (0 : ℝ) ≤ (1 / 8000 : ℝ))
     dsimp [d]
-    have hoffLower :=
-      (abs_le.mp hoff).1
+    have hoffUpper :=
+      (abs_le.mp hoff).2
     linarith
 
   have hid : ∀ n, delta n * d n =
@@ -3878,8 +3879,9 @@ theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_lt_five :
 
   have hdne : ∀ n, d n ≠ 0 := by
     intro n
-    exact ne_of_lt (lt_trans (by norm_num : -(49 / 100 : ℝ) < 0)
-      (hdneg n))
+    exact ne_of_lt
+      (lt_trans (hdneg n)
+        (by norm_num : -(49 / 100 : ℝ) < 0))
 
   have hmul : ∀ n,
       delta n * d n * den n = 2 * b n * r n := by
@@ -3914,13 +3916,19 @@ theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_lt_five :
   have hratioAbs :
       |delta n / b n| =
         ((2 * r n) / den n) / |d n| := by
-    rw [hratioEq n, abs_div, abs_div,
-      abs_of_pos (hnumeratorPos n),
-      abs_of_pos (hdenpos n),
-      abs_of_neg (hdneg n)]
+    calc
+      |delta n / b n| =
+          |((2 * r n) / den n) / d n| := by
+            rw [hratioEq n]
+      _ = |(2 * r n) / den n| / |d n| := by
+            rw [abs_div]
+      _ = ((2 * r n) / den n) / |d n| := by
+            rw [abs_of_pos (hnumeratorPos n)]
+  have hdnegZero : d n < 0 :=
+    lt_trans (hdneg n) (by norm_num)
   have hdenAbs :
       (49 / 100 : ℝ) < |d n| := by
-    rw [abs_of_neg (hdneg n)]
+    rw [abs_of_neg hdnegZero]
     linarith
   rw [hratioAbs]
   apply (div_lt_iff₀
@@ -3933,7 +3941,6 @@ end PhiGenesis.SpectralGap
 
 namespace PhiGenesis.SpectralGap
 
-/-- The off-diagonal Schur coefficient at a fixed level
 end PhiGenesis.SpectralGap
 
 
