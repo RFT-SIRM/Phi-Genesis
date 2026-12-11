@@ -3761,12 +3761,7 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
     have hnegative := hcoeffNeg n x hx
     have hnonzero : -(coeff n x) ≠ 0 :=
       ne_of_gt (neg_pos.mpr hnegative)
-    have hderivNeg :
-        HasDerivAt (fun y => -(coeff n y))
-          (-(schurDerivativeOffDiagonal x (7 + n))) x := by
-      simpa [coeff, schurDerivativeOffDiagonal] using
-        htrajectory.2.neg
-    have h := hderivNeg.log hnonzero
+    have h := htrajectory.2.neg.log hnonzero
     simpa [logCoeff, logDeriv, coeff, schurDerivativeOffDiagonal] using h
 
   have hlogBound : ∀ n, |logDelta n| ≤ K n * step n := by
@@ -3852,7 +3847,9 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
     have hbound :
         5 * |rootCoeff n| ≤
           (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3) :=
-      mul_le_mul_of_nonneg_left (hrootCoeffBound n) (by norm_num)
+      mul_le_mul_of_nonneg_left
+        (hrootCoeffBound n)
+        (show (0 : ℝ) ≤ 5 by norm_num)
     exact le_of_lt (lt_of_lt_of_le hmul hbound)
 
   have hpowerProduct (n : ℕ) :
@@ -3891,8 +3888,16 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
         mul_le_mul_of_nonneg_left hn (by positivity)
       _ = error n := by
         dsimp [error, C]
-        rw [hpowerProduct n]
-        ring
+        calc
+          40014 * (4 : ℝ) ^ (n + 4) *
+              ((5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3)) =
+            40014 * (5 / 20000 : ℝ) *
+              ((4 : ℝ) ^ (n + 4) * (1 / 16 : ℝ) ^ (n + 3)) := by
+                ring
+          _ = 40014 * (4 : ℝ) ^ 4 * (5 / 20000 : ℝ) *
+              (1 / 16 : ℝ) ^ 3 * (1 / 4 : ℝ) ^ n := by
+                rw [hpowerProduct n]
+                ring
 
   have hpower :
       Tendsto (fun n : ℕ => (1 / 4 : ℝ) ^ n)
@@ -3921,7 +3926,7 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
   have hexp :
       Tendsto (fun n => Real.exp (logDelta n))
         atTop (𝓝 (1 : ℝ)) := by
-    have h := Real.continuous_exp.continuousAt.tendsto (0 : ℝ)
+    have h := Real.continuous_exp.continuousAt.tendsto
     have hcomp := h.comp hlogDelta
     simpa using hcomp
 
@@ -3949,13 +3954,7 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
             ring
 
   have hratio : Tendsto ratio atTop (𝓝 (1 : ℝ)) := by
-    have hfun :
-        (fun n => ratio n) =
-          (fun n => Real.exp (logDelta n)) := by
-      funext n
-      exact (hexpEq n).symm
-    rw [hfun]
-    exact hexp
+    simpa only [hexpEq] using hexp
 
   simpa [ratio, coeff, r] using hratio
 
