@@ -2238,3 +2238,88 @@ theorem schurBootstrapA1AtLevel_rootStep_meanValuePoint_secant_slope
         (schurBootstrapA1AtLevel_rootSequence n))).2
 
 end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- Exact relation between a consecutive root increment and the
+Schur residual, evaluated through the mean-value derivative. -/
+theorem schurBootstrapA1AtLevel_rootStep_increment_identity
+    (n : ℕ) :
+    ((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+        (schurBootstrapA1AtLevel_rootSequence n).1) *
+      (schurDerivativeDiagonal
+          (schurBootstrapA1AtLevel_rootStep_meanValuePoint n)
+          (6 + (n + 1)) +
+        2 * schurDerivativeOffDiagonal
+          (schurBootstrapA1AtLevel_rootStep_meanValuePoint n)
+          (6 + (n + 1))) =
+      2 *
+        (schurBoundaryTrajectory
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+          (6 + n)).2 *
+        (schurBootstrapA1AtLevel_rootSequence n).1 /
+        ((schurBootstrapA1AtLevel_rootSequence n).1 -
+          2 * (schurBoundaryTrajectory
+            (schurBootstrapA1AtLevel_rootSequence n).1
+            (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+            (6 + n)).2) := by
+  have hstep :
+      (schurBootstrapA1AtLevel_rootStep n
+        (schurBootstrapA1AtLevel_rootSequence n)).1 =
+      (schurBootstrapA1AtLevel_rootSequence (n + 1)).1 := by
+    rfl
+
+  have hsec :=
+    schurBootstrapA1AtLevel_rootStep_meanValuePoint_secant_slope n
+  rw [hstep] at hsec
+
+  have hres :=
+    schurBootstrapA1AtLevel_next_value_eq_residual_of_root
+      n
+      (schurBootstrapA1AtLevel_rootSequence n).1
+      (schurBootstrapA1AtLevel_rootSequence n).property.1
+      (schurBootstrapA1AtLevel_rootSequence n).property.2
+
+  have hdelta_pos :
+      0 <
+        (schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+          (schurBootstrapA1AtLevel_rootSequence n).1 := by
+    exact sub_pos.mpr
+      (schurBootstrapA1AtLevel_rootSequence_strictMono
+        (Nat.lt_succ_self n))
+
+  have hdelta :
+      (schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+        (schurBootstrapA1AtLevel_rootSequence n).1 ≠ 0 :=
+    ne_of_gt hdelta_pos
+
+  calc
+    _ = ((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+          (schurBootstrapA1AtLevel_rootSequence n).1) *
+        ((0 - schurBootstrapA1AtLevel
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (n + 1)) /
+          ((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+            (schurBootstrapA1AtLevel_rootSequence n).1)) := by
+          rw [hsec]
+    _ = 0 - schurBootstrapA1AtLevel
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (n + 1) := by
+          field_simp
+    _ = 2 *
+        (schurBoundaryTrajectory
+          (schurBootstrapA1AtLevel_rootSequence n).1
+          (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+          (6 + n)).2 *
+        (schurBootstrapA1AtLevel_rootSequence n).1 /
+        ((schurBootstrapA1AtLevel_rootSequence n).1 -
+          2 * (schurBoundaryTrajectory
+            (schurBootstrapA1AtLevel_rootSequence n).1
+            (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+            (6 + n)).2) := by
+          rw [hres]
+          ring
+
+end PhiGenesis.SpectralGap
