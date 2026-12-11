@@ -4233,8 +4233,9 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
             rw [Real.exp_log (neg_pos.mpr hnew),
               Real.exp_log (neg_pos.mpr hold)]
       _ = ratio n := by
-            dsimp [ratio]
-            ring_nf
+            dsimp [ratio, coeff, r,
+              schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio]
+            simp
 
   have hratio : Tendsto ratio atTop (𝓝 (1 : ℝ)) := by
     simpa only [hexpEq] using hexp
@@ -4510,8 +4511,10 @@ theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
   have hparameterStable :
       Tendsto (fun n => newCoeff n / oldCoeff n)
         atTop (𝓝 (1 : ℝ)) := by
-    simpa [newCoeff, oldCoeff, r,
-      schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio] using
+    change Tendsto
+      schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio
+      atTop (𝓝 (1 : ℝ))
+    exact
       schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one.1
 
   have hNewOldEq (n : ℕ) :
