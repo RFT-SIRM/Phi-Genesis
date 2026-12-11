@@ -1,6 +1,18 @@
 import Mathlib.Tactic
+import Mathlib.Topology.MetricSpace.Cauchy
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Topology.UniformSpace.Real
+import Mathlib.Topology.UniformSpace.UniformConvergence
+import Mathlib.Topology.UniformSpace.UniformApproximation
+import Mathlib.Topology.Order.Compact
+import Mathlib.Topology.Order.MonotoneConvergence
+import Mathlib.Topology.Sequences
 import PhiGenesis.SpectralGap.SchurDerivativeBounds
 
+open Filter
+
+open scoped Topology
 namespace PhiGenesis.SpectralGap
 
 /-- The diagonal parameter derivative along the original Schur trajectory. -/
@@ -437,5 +449,496 @@ theorem schurDerivTrajectory_uniform_bounds
     have hn : 3 ≤ n := by omega
     obtain ⟨k, rfl⟩ : ∃ k, n = 3 + k := ⟨n - 3, by omega⟩
     exact hB_tail k
+
+end PhiGenesis.SpectralGap
+
+namespace PhiGenesis.SpectralGap
+
+/-- A half-contracting off-diagonal sequence and a summable bound
+on successive diagonal increments imply convergence of the diagonal
+sequence. -/
+private theorem schurDerivative_cauchy_of_half_contraction
+    (u a : ℕ → ℝ)
+    (hu_nonneg : ∀ n, 0 ≤ u n)
+    (hu_contract : ∀ n, u (n + 1) ≤ (1 / 2 : ℝ) * u n)
+    (ha_step : ∀ n,
+      |a (n + 1) - a n| ≤ 4 * u n + 21 * (u n) ^ 2)
+    (hu_tendsto : Tendsto u atTop (𝓝 (0 : ℝ))) :
+    CauchySeq a := by
+  let bound : ℕ → ℝ := fun n => 8 * u n + 42 * (u n) ^ 2
+  have hsq_tendsto :
+      Tendsto (fun n => (u n) ^ 2) atTop (𝓝 (0 : ℝ)) := by
+    simpa using hu_tendsto.pow 2
+  have hbound : Tendsto bound atTop (𝓝 (0 : ℝ)) := by
+    simpa [bound] using
+      (tendsto_const_nhds.mul hu_tendsto).add
+        (tendsto_const_nhds.mul hsq_tendsto)
+  have hdist :
+      ∀ n m : ℕ, n ≤ m → dist (a n) (a m) ≤ bound n := by
+    intro n m hnm
+    let v : ℕ → ℝ := fun k => u (n + k)
+    let c : ℕ → ℝ := fun k => a (n + k)
+    have hv_nonneg : ∀ k, 0 ≤ v k := by
+      intro k
+      exact hu_nonneg (n + k)
+    have hv_contract : ∀ k, v (k + 1) ≤ (1 / 2 : ℝ) * v k := by
+      intro k
+      simpa [v, Nat.add_assoc] using hu_contract (n + k)
+    have hc_step : ∀ k,
+        |c (k + 1) - c k| ≤ 4 * v k + 21 * (v k) ^ 2 := by
+      intro k
+      simpa [c, v, Nat.add_assoc] using ha_step (n + k)
+    have hfinite : ∀ N,
+        |c N - c 0| ≤
+          4 * (∑ k ∈ Finset.range N, v k) +
+          21 * (∑ k ∈ Finset.range N, (v k) ^ 2) := by
+      intro N
+      induction N with
+      | zero =>
+          simp
+      | succ N ih =>
+          calc
+            |c (N + 1) - c 0| =
+                |(c N - c 0) + (c (N + 1) - c N)| := by
+                  congr 1 <;> ring
+            _ ≤ |c N - c 0| + |c (N + 1) - c N| :=
+              abs_add_le _ _
+            _ ≤
+                (4 * (∑ k ∈ Finset.range N, v k) +
+                  21 * (∑ k ∈ Finset.range N, (v k) ^ 2)) +
+                (4 * v N + 21 * (v N) ^ 2) := by
+                  nlinarith [ih, hc_step N]
+            _ =
+                4 * (∑ k ∈ Finset.range (N + 1), v k) +
+                21 * (∑ k ∈ Finset.range (N + 1), (v k) ^ 2) := by
+                  rw [Finset.sum_range_succ, Finset.sum_range_succ]
+                  ring
+    have hsum :=
+      sum_range_le_two_mul_initial_of_half_contraction
+        v (m - n) hv_nonneg hv_contract
+    have hsumSq :=
+      sum_sq_le_two_mul_initial_sq_of_half_contraction
+        v (m - n) hv_nonneg hv_contract
+    have hindex : n + (m - n) = m := Nat.add_sub_of_le hnm
+    have hcN : c (m - n) = a m := by
+      dsimp [c]
+      rw [Nat.add_sub_of_le hnm]
+    have hc0 : c 0 = a n := by
+      simp [c]
+    calc
+      dist (a n) (a m) = dist (a m) (a n) := dist_comm _ _
+      _ = |a m - a n| := by rw [Real.dist_eq]
+      _ = |c (m - n) - c 0| := by rw [hcN, hc0]
+      _ ≤
+          4 * (∑ k ∈ Finset.range (m - n), v k) +
+          21 * (∑ k ∈ Finset.range (m - n), (v k) ^ 2) :=
+        hfinite (m - n)
+      _ ≤ 4 * (2 * v 0) + 21 * (2 * (v 0) ^ 2) := by
+        nlinarith [hsum, hsumSq]
+      _ = bound n := by
+        simp [bound, v]
+        ring
+  exact cauchySeq_of_le_tendsto_0' bound hdist hbound
+
+/-- The diagonal parameter derivative converges on the bootstrap tail,
+while the off-diagonal parameter derivative tends to zero one step later. -/
+theorem schurDerivativeTail_limits
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    ∃ A_limit : ℝ,
+      Tendsto
+        (fun n => schurDerivativeDiagonal lam (3 + n))
+        atTop (𝓝 A_limit) ∧
+      Tendsto
+        (fun n => schurDerivativeOffDiagonal lam (3 + (n + 1)))
+        atTop (𝓝 (0 : ℝ)) := by
+  let s3 : ℝ × ℝ :=
+    schurBoundaryTrajectory lam (2 - lam, 1) 3
+  let u : ℕ → ℝ := fun n =>
+    |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2|
+  let a : ℕ → ℝ := fun n =>
+    schurDerivativeDiagonal lam (3 + n)
+
+  have hstart := schurBootstrap_levelThree_state_box lam hlam
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+  have hlamLower : (1309 / 1000 : ℝ) ≤ lam :=
+    le_trans hwindow.1 hlam.1
+  have hlamUpper : lam ≤ (131 / 100 : ℝ) :=
+    le_trans hlam.2 hwindow.2.2.2
+  have hcontract0 :=
+    schurBoundaryTrajectory_coarse_offDiagonal_half_contract
+      lam s3.1 s3.2 hstart.1 hstart.2.1 hstart.2.2
+      hlamLower hlamUpper
+
+  have hu_nonneg : ∀ n, 0 ≤ u n := by
+    intro n
+    exact abs_nonneg _
+  have hu_contract : ∀ n, u (n + 1) ≤ (1 / 2 : ℝ) * u n := by
+    intro n
+    have h := hcontract0 n
+    simpa [u, s3, schurBoundaryTrajectory_add, Nat.add_assoc] using h
+
+  have hu_pointwise :
+      ∀ n, u n ≤ u 0 * (1 / 2 : ℝ) ^ n := by
+    intro n
+    induction n with
+    | zero =>
+        simp
+    | succ n ih =>
+        calc
+          u (n + 1) ≤ (1 / 2 : ℝ) * u n := hu_contract n
+          _ ≤ (1 / 2 : ℝ) * (u 0 * (1 / 2 : ℝ) ^ n) :=
+            mul_le_mul_of_nonneg_left ih (by norm_num)
+          _ = u 0 * (1 / 2 : ℝ) ^ (n + 1) := by
+            rw [pow_succ]
+            ring
+
+  have hpow :
+      Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n)
+        atTop (𝓝 (0 : ℝ)) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  have hgeom :
+      Tendsto (fun n => u 0 * (1 / 2 : ℝ) ^ n)
+        atTop (𝓝 (0 : ℝ)) := by
+    simpa using (tendsto_const_nhds.mul hpow)
+  have hu_tendsto : Tendsto u atTop (𝓝 (0 : ℝ)) := by
+    refine tendsto_order.2 ⟨?_, ?_⟩
+    · intro x hx
+      filter_upwards with n
+      exact lt_of_lt_of_le hx (hu_nonneg n)
+    · intro x hx
+      filter_upwards [hgeom.eventually (gt_mem_nhds hx)] with n hn
+      exact lt_of_le_of_lt (hu_pointwise n) (by simpa using hn)
+
+  have hUniform := schurDerivTrajectory_uniform_bounds lam hlam
+  have hstep :
+      ∀ n,
+        |schurDerivativeDiagonal lam (3 + (n + 1)) -
+            schurDerivativeDiagonal lam (3 + n)| ≤
+          4 * |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2| +
+            21 * ((schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2) ^ 2 ∧
+        |schurDerivativeOffDiagonal lam (3 + (n + 1))| ≤
+          2 * |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2| +
+            21 * ((schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2) ^ 2 := by
+    intro n
+    have hfac : schurDerivativeFactorsAt lam (3 + n) := by
+      simpa [schurDerivativeFactorsAt] using
+        schurDerivativeFactors_bootstrap_tail lam hlam n
+    have hs :=
+      schurDerivTrajectory_step_increment_bounds
+        lam hlam (3 + n)
+        (hUniform.1 (3 + n))
+        (hUniform.2 (3 + n))
+        hfac
+    rcases hs with ⟨hsA, hsB⟩
+    exact ⟨by simpa [Nat.add_assoc] using hsA,
+      by simpa [Nat.add_assoc] using hsB⟩
+
+  have hAstep :
+      ∀ n, |a (n + 1) - a n| ≤
+        4 * u n + 21 * (u n) ^ 2 := by
+    intro n
+    let b : ℝ :=
+      (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2
+    have hbu : |b| = u n := by
+      simp [b, u]
+    have hbsq : b ^ 2 = (u n) ^ 2 := by
+      calc
+        b ^ 2 = |b ^ 2| := by
+          rw [abs_of_nonneg (sq_nonneg b)]
+        _ = |b| ^ 2 := by rw [abs_pow]
+        _ = (u n) ^ 2 := by rw [hbu]
+    calc
+      |a (n + 1) - a n| ≤ 4 * |b| + 21 * b ^ 2 := by
+        simpa [a, b, Nat.add_assoc] using (hstep n).1
+      _ = 4 * u n + 21 * (u n) ^ 2 := by rw [hbu, hbsq]
+
+  have hAcauchy :=
+    schurDerivative_cauchy_of_half_contraction
+      u a hu_nonneg hu_contract hAstep hu_tendsto
+  obtain ⟨A_limit, hAlimit⟩ :=
+    cauchySeq_tendsto_of_complete hAcauchy
+
+  let vBound : ℕ → ℝ := fun n => 2 * u n + 21 * (u n) ^ 2
+  let bTail : ℕ → ℝ := fun n =>
+    schurDerivativeOffDiagonal lam (3 + (n + 1))
+  have hsq_tendsto :
+      Tendsto (fun n => (u n) ^ 2) atTop (𝓝 (0 : ℝ)) := by
+    simpa using hu_tendsto.pow 2
+  have hv_tendsto : Tendsto vBound atTop (𝓝 (0 : ℝ)) := by
+    simpa [vBound] using
+      (tendsto_const_nhds.mul hu_tendsto).add
+        (tendsto_const_nhds.mul hsq_tendsto)
+  have hBstep : ∀ n, |bTail n| ≤ vBound n := by
+    intro n
+    let b : ℝ :=
+      (schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2
+    have hbu : |b| = u n := by
+      simp [b, u]
+    have hbsq : b ^ 2 = (u n) ^ 2 := by
+      calc
+        b ^ 2 = |b ^ 2| := by
+          rw [abs_of_nonneg (sq_nonneg b)]
+        _ = |b| ^ 2 := by rw [abs_pow]
+        _ = (u n) ^ 2 := by rw [hbu]
+    calc
+      |bTail n| ≤ 2 * |b| + 21 * b ^ 2 := by
+        simpa [bTail, b, Nat.add_assoc] using (hstep n).2
+      _ = vBound n := by
+        rw [hbu, hbsq]
+
+  have hminus : Tendsto (fun n => -vBound n) atTop (𝓝 (0 : ℝ)) := by
+    simpa using hv_tendsto.neg
+  have hBlower (n : ℕ) : -vBound n ≤ bTail n := by
+    calc
+      -vBound n ≤ -|bTail n| := neg_le_neg (hBstep n)
+      _ ≤ bTail n := neg_abs_le _
+  have hBupper (n : ℕ) : bTail n ≤ vBound n :=
+    le_trans (le_abs_self _) (hBstep n)
+  have hBlimit : Tendsto bTail atTop (𝓝 (0 : ℝ)) := by
+    refine tendsto_order.2 ⟨?_, ?_⟩
+    · intro x hx
+      filter_upwards [hminus.eventually (Ioi_mem_nhds hx)] with n hn
+      exact lt_of_lt_of_le hn (hBlower n)
+    · intro x hx
+      filter_upwards [hv_tendsto.eventually (Iio_mem_nhds hx)] with n hn
+      exact lt_of_le_of_lt (hBupper n) hn
+
+  exact ⟨A_limit, (by simpa [a] using hAlimit),
+    (by simpa [bTail] using hBlimit)⟩
+
+end PhiGenesis.SpectralGap
+
+namespace PhiGenesis.SpectralGap
+
+private theorem schurDerivative_finite_tail_bound
+    (u a : ℕ → ℝ) (n m : ℕ)
+    (hu_nonneg : ∀ k, 0 ≤ u k)
+    (hu_contract : ∀ k, u (k + 1) ≤ (1 / 2 : ℝ) * u k)
+    (ha_step : ∀ k,
+      |a (k + 1) - a k| ≤ 4 * u k + 21 * (u k) ^ 2)
+    (hnm : n ≤ m) :
+    |a m - a n| ≤ 8 * u n + 42 * (u n) ^ 2 := by
+  let v : ℕ → ℝ := fun k => u (n + k)
+  let c : ℕ → ℝ := fun k => a (n + k)
+  have hv_nonneg : ∀ k, 0 ≤ v k := by
+    intro k
+    exact hu_nonneg (n + k)
+  have hv_contract : ∀ k, v (k + 1) ≤ (1 / 2 : ℝ) * v k := by
+    intro k
+    simpa [v, Nat.add_assoc] using hu_contract (n + k)
+  have hc_step : ∀ k,
+      |c (k + 1) - c k| ≤ 4 * v k + 21 * (v k) ^ 2 := by
+    intro k
+    simpa [c, v, Nat.add_assoc] using ha_step (n + k)
+  have hfinite : ∀ N,
+      |c N - c 0| ≤
+        4 * (∑ k ∈ Finset.range N, v k) +
+        21 * (∑ k ∈ Finset.range N, (v k) ^ 2) := by
+    intro N
+    induction N with
+    | zero =>
+        simp
+    | succ N ih =>
+        calc
+          |c (N + 1) - c 0| =
+              |(c N - c 0) + (c (N + 1) - c N)| := by
+                congr 1 <;> ring
+          _ ≤ |c N - c 0| + |c (N + 1) - c N| :=
+            abs_add_le _ _
+          _ ≤
+              (4 * (∑ k ∈ Finset.range N, v k) +
+                21 * (∑ k ∈ Finset.range N, (v k) ^ 2)) +
+              (4 * v N + 21 * (v N) ^ 2) := by
+                nlinarith [ih, hc_step N]
+          _ =
+              4 * (∑ k ∈ Finset.range (N + 1), v k) +
+              21 * (∑ k ∈ Finset.range (N + 1), (v k) ^ 2) := by
+                rw [Finset.sum_range_succ, Finset.sum_range_succ]
+                ring
+  have hsum :=
+    sum_range_le_two_mul_initial_of_half_contraction
+      v (m - n) hv_nonneg hv_contract
+  have hsumSq :=
+    sum_sq_le_two_mul_initial_sq_of_half_contraction
+      v (m - n) hv_nonneg hv_contract
+  have hcN : c (m - n) = a m := by
+    dsimp [c]
+    rw [Nat.add_sub_of_le hnm]
+  have hc0 : c 0 = a n := by
+    simp [c]
+  calc
+    |a m - a n| = |c (m - n) - c 0| := by rw [hcN, hc0]
+    _ ≤
+        4 * (∑ k ∈ Finset.range (m - n), v k) +
+        21 * (∑ k ∈ Finset.range (m - n), (v k) ^ 2) :=
+      hfinite (m - n)
+    _ ≤ 4 * (2 * v 0) + 21 * (2 * (v 0) ^ 2) := by
+      nlinarith [hsum, hsumSq]
+    _ = 8 * u n + 42 * (u n) ^ 2 := by
+      simp [v]
+      ring
+
+/-- Uniform Cauchy control of the diagonal derivative sequence
+on the complete bootstrap parameter interval. -/
+theorem schurDerivativeDiagonal_uniformCauchyOn :
+    UniformCauchySeqOn
+      (fun n lam => schurDerivativeDiagonal lam (3 + n))
+      atTop
+      (Set.Icc schurBootstrapLambdaLower schurBootstrapLambdaUpper) := by
+  let s3 : ℝ × ℝ :=
+    schurBoundaryTrajectory (0 : ℝ) (0, 0) 0
+  let u : ℝ → ℕ → ℝ := fun lam n =>
+    |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + n)).2|
+  let a : ℝ → ℕ → ℝ := fun lam n =>
+    schurDerivativeDiagonal lam (3 + n)
+
+  let bound : ℕ → ℝ :=
+    fun n => (1 / 2000 : ℝ) * (1 / 2 : ℝ) ^ n
+  have hpow :
+      Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n)
+        atTop (𝓝 (0 : ℝ)) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  have hbound : Tendsto bound atTop (𝓝 (0 : ℝ)) := by
+    simpa [bound] using (tendsto_const_nhds.mul hpow)
+  have hdouble :
+      Tendsto (fun n => bound n + bound n) atTop (𝓝 (0 : ℝ)) := by
+    simpa using hbound.add hbound
+
+  rw [Metric.uniformCauchySeqOn_iff]
+  intro ε hε
+  obtain ⟨N, hN⟩ :=
+    (hdouble.eventually (gt_mem_nhds hε)).exists
+  refine ⟨N, ?_⟩
+  intro m hm n hn lam hlam
+
+  have hstart := schurBootstrap_levelThree_state_box lam hlam
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+  have hlamLower : (1309 / 1000 : ℝ) ≤ lam :=
+    le_trans hwindow.1 hlam.1
+  have hlamUpper : lam ≤ (131 / 100 : ℝ) :=
+    le_trans hlam.2 hwindow.2.2.2
+
+  have hcontract0 :=
+    schurBoundaryTrajectory_coarse_offDiagonal_half_contract
+      lam
+      (schurBoundaryTrajectory lam (2 - lam, 1) 3).1
+      (schurBoundaryTrajectory lam (2 - lam, 1) 3).2
+      hstart.1 hstart.2.1 hstart.2.2
+      hlamLower hlamUpper
+
+  have hu_nonneg : ∀ k, 0 ≤ u lam k := by
+    intro k
+    exact abs_nonneg _
+  have hu_contract : ∀ k, u lam (k + 1) ≤
+      (1 / 2 : ℝ) * u lam k := by
+    intro k
+    simpa [u, schurBoundaryTrajectory_add, Nat.add_assoc] using
+      hcontract0 k
+
+  have hu0 : u lam 0 ≤ (1 / 20000 : ℝ) := by
+    have hmag :
+        |(schurBoundaryTrajectory lam (2 - lam, 1) 3).2| ≤
+          (1 / 20000 : ℝ) := by
+      rw [abs_le]
+      exact ⟨hstart.2.1, by linarith [hstart.2.2]⟩
+    simpa [u] using hmag
+
+  have hu_pointwise :
+      ∀ k, u lam k ≤ u lam 0 * (1 / 2 : ℝ) ^ k := by
+    intro k
+    induction k with
+    | zero =>
+        simp
+    | succ k ih =>
+        calc
+          u lam (k + 1) ≤ (1 / 2 : ℝ) * u lam k :=
+            hu_contract k
+          _ ≤ (1 / 2 : ℝ) * (u lam 0 * (1 / 2 : ℝ) ^ k) :=
+            mul_le_mul_of_nonneg_left ih (by norm_num)
+          _ = u lam 0 * (1 / 2 : ℝ) ^ (k + 1) := by
+            rw [pow_succ]
+            ring
+
+  have hu_bound (k : ℕ) :
+      u lam k ≤ (1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ k :=
+    le_trans (hu_pointwise k)
+      (mul_le_mul_of_nonneg_right hu0 (by positivity))
+
+  have hUniform := schurDerivTrajectory_uniform_bounds lam hlam
+  have hstep :
+      ∀ k,
+        |schurDerivativeDiagonal lam (3 + (k + 1)) -
+            schurDerivativeDiagonal lam (3 + k)| ≤
+          4 * u lam k + 21 * (u lam k) ^ 2 := by
+    intro k
+    have hfac : schurDerivativeFactorsAt lam (3 + k) := by
+      simpa [schurDerivativeFactorsAt] using
+        schurDerivativeFactors_bootstrap_tail lam hlam k
+    have hs := schurDerivTrajectory_step_increment_bounds
+      lam hlam (3 + k)
+      (hUniform.1 (3 + k)) (hUniform.2 (3 + k)) hfac
+    simpa [u, Nat.add_assoc] using hs.1
+
+  have hAstep :
+      ∀ k, |a lam (k + 1) - a lam k| ≤
+        4 * u lam k + 21 * (u lam k) ^ 2 := by
+    intro k
+    simpa [a, Nat.add_assoc] using hstep k
+
+  have htail :=
+    schurDerivative_finite_tail_bound
+      (u lam) (a lam) N m
+      hu_nonneg hu_contract hAstep hm
+
+  have hq0 : 0 ≤ (1 / 2 : ℝ) ^ N := by positivity
+  have hq1 : (1 / 2 : ℝ) ^ N ≤ 1 := by
+    exact pow_le_one₀ (by norm_num) (by norm_num)
+
+  have huN : u lam N ≤
+      (1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ N :=
+    hu_bound N
+  have huNsq :
+      (u lam N) ^ 2 ≤
+        ((1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ N) ^ 2 := by
+    have hp := mul_nonneg
+      (sub_nonneg.mpr huN)
+      (add_nonneg (hu_nonneg N)
+        (by positivity : (0 : ℝ) ≤
+          (1 / 20000 : ℝ) * (1 / 2 : ℝ) ^ N))
+    nlinarith [hp]
+  have hsmall :
+      8 * u lam N + 42 * (u lam N) ^ 2 ≤ bound N := by
+    dsimp [bound]
+    have hqmul := mul_nonneg hq0 (sub_nonneg.mpr hq1)
+    nlinarith [huN, huNsq, hqmul]
+
+  have hdistToBase (k : ℕ) (hk : N ≤ k) :
+      dist (a lam k) (a lam N) ≤ bound N := by
+    have htailK :=
+      schurDerivative_finite_tail_bound
+        (u lam) (a lam) N k
+        hu_nonneg hu_contract hAstep hk
+    calc
+      dist (a lam k) (a lam N) = |a lam k - a lam N| := by
+        rw [Real.dist_eq]
+      _ ≤ 8 * u lam N + 42 * (u lam N) ^ 2 := htailK
+      _ ≤ bound N := hsmall
+
+  have hmBound := hdistToBase m hm
+  have hnBound := hdistToBase n hn
+  have hnBound' :
+      dist (a lam N) (a lam n) ≤ bound N := by
+    simpa only [dist_comm] using hnBound
+
+  calc
+    dist (a lam m) (a lam n) ≤
+        dist (a lam m) (a lam N) +
+          dist (a lam N) (a lam n) :=
+      dist_triangle _ _ _
+    _ ≤ bound N + bound N :=
+      add_le_add hmBound hnBound'
+    _ < ε := hN
 
 end PhiGenesis.SpectralGap
