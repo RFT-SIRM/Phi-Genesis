@@ -3969,3 +3969,358 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
   simpa [ratio, coeff, r] using hratio
 
 end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The consecutive selected A1 roots satisfy the quadratic shift law. -/
+theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
+    Tendsto
+      (fun n : ℕ =>
+        ((schurBootstrapA1AtLevel_rootSequence (n + 2)).1 -
+          (schurBootstrapA1AtLevel_rootSequence (n + 1)).1) /
+        (((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+          (schurBootstrapA1AtLevel_rootSequence n).1) ^ 2))
+      atTop
+      (𝓝 (-(schurDerivativeDiagonal_limit
+        schurBootstrapA1AtLevel_rootLimit) /
+        (2 * schurBootstrapA1AtLevel_rootLimit))) := by
+  let r : ℕ → ℝ :=
+    fun n => (schurBootstrapA1AtLevel_rootSequence n).1
+  let b : ℕ → ℝ :=
+    fun n =>
+      (schurBoundaryTrajectory (r n) (2 - r n, 1) (6 + n)).2
+  let a : ℕ → ℝ :=
+    fun n =>
+      (schurBoundaryTrajectory (r n) (2 - r n, 1) (6 + n)).1
+  let c : ℕ → ℝ :=
+    fun n => schurMidpointPivot (a n) (b n) (r n)
+  let oldCoeff : ℕ → ℝ :=
+    fun n => (schurBoundaryTrajectory (r n) (2 - r n, 1) (7 + n)).2
+  let newCoeff : ℕ → ℝ :=
+    fun n =>
+      (schurBoundaryTrajectory (r (n + 1))
+        (2 - r (n + 1), 1) (7 + n)).2
+  let delta : ℕ → ℝ := fun n => r (n + 1) - r n
+  let L : ℝ := schurBootstrapA1AtLevel_rootLimit
+  let A : ℝ := schurDerivativeDiagonal_limit L
+  let bound : ℕ → ℝ :=
+    fun n => (1 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3)
+
+  have hmem : ∀ n, r n ∈
+      Set.Icc schurBootstrapLambdaLower schurBootstrapLambdaUpper := by
+    intro n
+    simpa [r] using
+      (schurBootstrapA1AtLevel_rootSequence n).property.1
+
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+
+  have hLlower : (1309 / 1000 : ℝ) ≤ L :=
+    le_trans hwindow.1 schurBootstrapA1AtLevel_rootLimit_mem.1
+
+  have hLpos : 0 < L :=
+    lt_of_lt_of_le (by norm_num) hLlower
+
+  have hLne : L ≠ 0 := ne_of_gt hLpos
+
+  have hrLower : ∀ n, (1309 / 1000 : ℝ) ≤ r n := by
+    intro n
+    exact le_trans hwindow.1 (hmem n).1
+
+  have hrge1 : ∀ n, 1 ≤ r n := by
+    intro n
+    have h := hrLower n
+    norm_num at h ⊢
+    linarith
+
+  have hR : Tendsto r atTop (𝓝 L) := by
+    simpa [r, L] using
+      schurBootstrapA1AtLevel_rootSequence_tendsto_rootLimit
+
+  have hbNeg : ∀ n, b n < 0 := by
+    intro n
+    exact schurBootstrap_offDiagonal_negative
+      (r n) (hmem n) (6 + n) (by omega)
+
+  have hbBound : ∀ n, |b n| ≤ bound n := by
+    intro n
+    have h :=
+      schurDerivative_state_offDiagonal_quadratic_geometric_bound
+        (r n) (hmem n) (n + 3)
+    have hindex : 3 + (n + 3) = 6 + n := by omega
+    rw [hindex] at h
+    simpa [b, bound] using h
+
+  have hpow :
+      Tendsto (fun n : ℕ => (1 / 16 : ℝ) ^ (n + 3))
+        atTop (𝓝 (0 : ℝ)) :=
+    (tendsto_pow_atTop_nhds_zero_of_lt_one
+      (by norm_num) (by norm_num)).comp
+      (tendsto_add_atTop_nat 3)
+
+  have hbound : Tendsto bound atTop (𝓝 (0 : ℝ)) := by
+    simpa [bound] using (tendsto_const_nhds.mul hpow)
+
+  have hB : Tendsto b atTop (𝓝 (0 : ℝ)) := by
+    apply Metric.tendsto_nhds.2
+    intro ε hε
+    filter_upwards [hbound.eventually (gt_mem_nhds hε)] with n hn
+    calc
+      dist (b n) (0 : ℝ) = |b n| := by
+        rw [Real.dist_eq]
+        simp
+      _ ≤ bound n := hbBound n
+      _ < ε := hn
+
+  have hAneg : A < -(1 / 2 : ℝ) := by
+    simpa [A, L] using
+      schurDerivativeDiagonal_limit_lt_neg_half
+        L schurBootstrapA1AtLevel_rootLimit_mem
+
+  have hAne : A ≠ 0 :=
+    ne_of_lt (lt_trans hAneg (by norm_num : (-(1 / 2 : ℝ)) < 0))
+
+  have hroot : ∀ n, schurBootstrapA1AtLevel (r n) n = 0 := by
+    intro n
+    simpa [r] using
+      (schurBootstrapA1AtLevel_rootSequence n).property.2
+
+  have hA1 : ∀ n, a n + 2 * b n = 0 := by
+    intro n
+    simpa [a, b, schurBootstrapA1AtLevel] using hroot n
+
+  have hstep (n : ℕ) :
+      schurBoundaryTrajectory (r n) (2 - r n, 1) ((6 + n) + 1) =
+        (schurNextDiagonal (a n) (b n) (c n),
+          schurNextOffDiagonal (b n) (c n)) := by
+    rw [schurBoundaryTrajectory_add (r n) (2 - r n, 1) (6 + n) 1]
+    simp [schurBoundaryTrajectory, schurBoundaryStateStep, a, b, c]
+
+  have hstep7 (n : ℕ) :
+      schurBoundaryTrajectory (r n) (2 - r n, 1) (7 + n) =
+        (schurNextDiagonal (a n) (b n) (c n),
+          schurNextOffDiagonal (b n) (c n)) := by
+    rw [show 7 + n = (6 + n) + 1 by omega]
+    exact hstep n
+
+  have hOldNeg : ∀ n, oldCoeff n < 0 := by
+    intro n
+    exact schurBootstrap_offDiagonal_negative
+      (r n) (hmem n) (7 + n) (by omega)
+
+  have hOldFormula (n : ℕ) :
+      oldCoeff n / (b n) ^ 2 =
+        -((r n - 6 * b n) /
+          ((r n - 5 * b n) * (r n - 2 * b n))) := by
+    have hratio :=
+      schurNextOffDiagonal_ratio_at_A1_root
+        (a n) (b n) (r n) (hA1 n) (hrge1 n) (hbNeg n)
+    calc
+      oldCoeff n / (b n) ^ 2 =
+          schurNextOffDiagonal (b n) (c n) / (b n) ^ 2 := by
+            dsimp [oldCoeff]
+            rw [hstep7 n]
+      _ = -((r n - 6 * b n) /
+            ((r n - 5 * b n) * (r n - 2 * b n))) := by
+            calc
+              schurNextOffDiagonal (b n) (c n) / (b n) ^ 2 =
+                  -(r n - 6 * b n) /
+                    ((r n - 5 * b n) * (r n - 2 * b n)) := by
+                      simpa [a, b, c] using hratio
+              _ = -((r n - 6 * b n) /
+                    ((r n - 5 * b n) * (r n - 2 * b n))) := by
+                      ring
+
+  have h6b : Tendsto (fun n => (6 : ℝ) * b n)
+      atTop (𝓝 (0 : ℝ)) := by
+    simpa using
+      (tendsto_const_nhds :
+        Tendsto (fun _ : ℕ => (6 : ℝ)) atTop (𝓝 6)).mul hB
+
+  have h5b : Tendsto (fun n => (5 : ℝ) * b n)
+      atTop (𝓝 (0 : ℝ)) := by
+    simpa using
+      (tendsto_const_nhds :
+        Tendsto (fun _ : ℕ => (5 : ℝ)) atTop (𝓝 5)).mul hB
+
+  have h2b : Tendsto (fun n => (2 : ℝ) * b n)
+      atTop (𝓝 (0 : ℝ)) := by
+    simpa using
+      (tendsto_const_nhds :
+        Tendsto (fun _ : ℕ => (2 : ℝ)) atTop (𝓝 2)).mul hB
+
+  have hnum : Tendsto (fun n => r n - 6 * b n)
+      atTop (𝓝 L) := by
+    simpa using hR.sub h6b
+
+  have hdenLeft : Tendsto (fun n => r n - 5 * b n)
+      atTop (𝓝 L) := by
+    simpa using hR.sub h5b
+
+  have hdenRight : Tendsto (fun n => r n - 2 * b n)
+      atTop (𝓝 L) := by
+    simpa using hR.sub h2b
+
+  have hdenom : Tendsto
+      (fun n => (r n - 5 * b n) * (r n - 2 * b n))
+      atTop (𝓝 (L * L)) :=
+    hdenLeft.mul hdenRight
+
+  have hquotient := hnum.div hdenom (mul_ne_zero hLne hLne)
+
+  have hquotientNeg :
+      Tendsto
+        (fun n =>
+          -((r n - 6 * b n) /
+            ((r n - 5 * b n) * (r n - 2 * b n))))
+        atTop (𝓝 (-(L / (L * L)))) :=
+    hquotient.neg
+
+  have hOldLimit : -(L / (L * L)) = -1 / L := by
+    field_simp [hLne]
+    <;> ring
+
+  have hOldRatio : Tendsto (fun n => oldCoeff n / (b n) ^ 2)
+      atTop (𝓝 (-1 / L)) := by
+    have heq :
+        (fun n => oldCoeff n / (b n) ^ 2) =
+          (fun n =>
+            -((r n - 6 * b n) /
+              ((r n - 5 * b n) * (r n - 2 * b n)))) := by
+      funext n
+      exact hOldFormula n
+    rw [heq]
+    simpa only [hOldLimit] using hquotientNeg
+
+  have hparameterStable :
+      Tendsto (fun n => newCoeff n / oldCoeff n)
+        atTop (𝓝 (1 : ℝ)) := by
+    simpa [newCoeff, oldCoeff, r] using
+      schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one
+
+  have hNewOldEq (n : ℕ) :
+      newCoeff n / (b n) ^ 2 =
+        (newCoeff n / oldCoeff n) * (oldCoeff n / (b n) ^ 2) := by
+    have hold : oldCoeff n ≠ 0 := ne_of_lt (hOldNeg n)
+    have hb : b n ≠ 0 := ne_of_lt (hbNeg n)
+    field_simp [hold, hb]
+    <;> ring
+
+  have hstateRatio :
+      Tendsto (fun n => newCoeff n / (b n) ^ 2)
+        atTop (𝓝 (-1 / L)) := by
+    have hprod :
+        Tendsto
+          (fun n =>
+            (newCoeff n / oldCoeff n) * (oldCoeff n / (b n) ^ 2))
+          atTop (𝓝 (1 * (-1 / L))) :=
+      hparameterStable.mul hOldRatio
+    have heq :
+        (fun n =>
+          (newCoeff n / oldCoeff n) * (oldCoeff n / (b n) ^ 2)) =
+        (fun n => newCoeff n / (b n) ^ 2) := by
+      funext n
+      exact (hNewOldEq n).symm
+    rw [heq] at hprod
+    simpa using hprod
+
+  have hinc :
+      Tendsto (fun n => delta n / b n)
+        atTop (𝓝 (2 / A)) := by
+    simpa [delta, b, r, A, L] using
+      schurBootstrapA1AtLevel_rootSequence_increment_over_state_tendsto
+
+  have hincSucc :
+      Tendsto (fun n => delta (n + 1) / b (n + 1))
+        atTop (𝓝 (2 / A)) := by
+    have h := hinc.comp (tendsto_add_atTop_nat 1)
+    change Tendsto
+      ((fun n : ℕ => delta n / b n) ∘ (fun n => n + 1))
+      atTop (𝓝 (2 / A))
+    exact h
+
+  have hincSq :
+      Tendsto (fun n => (delta n / b n) ^ 2)
+        atTop (𝓝 ((2 / A) ^ 2)) :=
+    hinc.pow 2
+
+  have hincLimitNe : (2 / A : ℝ) ≠ 0 :=
+    div_ne_zero (by norm_num) hAne
+
+  have hincSqLimitNe : ((2 / A : ℝ) ^ 2) ≠ 0 :=
+    pow_ne_zero 2 hincLimitNe
+
+  have hincRatio :
+      Tendsto
+        (fun n =>
+          (delta (n + 1) / b (n + 1)) /
+            ((delta n / b n) ^ 2))
+        atTop (𝓝 (A / 2)) := by
+    have h := hincSucc.div hincSq hincSqLimitNe
+    have hlim : (2 / A) / ((2 / A) ^ 2) = A / 2 := by
+      field_simp [hAne]
+      <;> ring
+    have hfun :
+        (fun n : ℕ =>
+          (delta (n + 1) / b (n + 1)) /
+            ((delta n / b n) ^ 2)) =
+        (fun n => delta (n + 1) / b (n + 1)) /
+          (fun n => (delta n / b n) ^ 2) := by
+      funext n
+      rfl
+    rw [hfun]
+    rw [hlim] at h
+    exact h
+
+  have hdeltaPos : ∀ n, 0 < delta n := by
+    intro n
+    dsimp [delta, r]
+    exact sub_pos.mpr
+      (schurBootstrapA1AtLevel_rootSequence_strictMono
+        (Nat.lt_succ_self n))
+
+  have hnewCoeffEq (n : ℕ) : newCoeff n = b (n + 1) := by
+    dsimp [newCoeff, b, r]
+    rw [show 7 + n = 6 + (n + 1) by omega]
+
+  have hfinalEq (n : ℕ) :
+      delta (n + 1) / (delta n) ^ 2 =
+        ((delta (n + 1) / b (n + 1)) /
+          ((delta n / b n) ^ 2)) *
+          (newCoeff n / (b n) ^ 2) := by
+    have hnewNeg : newCoeff n < 0 := by
+      rw [hnewCoeffEq n]
+      exact hbNeg (n + 1)
+    rw [← hnewCoeffEq n]
+    field_simp [
+      ne_of_gt (hdeltaPos n),
+      ne_of_lt (hbNeg n),
+      ne_of_lt (hbNeg (n + 1)),
+      ne_of_lt hnewNeg
+    ]
+    <;> ring
+
+  have hfinal :
+      Tendsto (fun n => delta (n + 1) / (delta n) ^ 2)
+        atTop (𝓝 ((A / 2) * (-1 / L))) := by
+    have hprod := hincRatio.mul hstateRatio
+    have heq :
+        (fun n =>
+          ((delta (n + 1) / b (n + 1)) /
+            ((delta n / b n) ^ 2)) *
+            (newCoeff n / (b n) ^ 2)) =
+        (fun n => delta (n + 1) / (delta n) ^ 2) := by
+      funext n
+      exact (hfinalEq n).symm
+    rw [heq] at hprod
+    simpa using hprod
+
+  have hlimit :
+      (A / 2) * (-1 / L) = -A / (2 * L) := by
+    field_simp [hLne]
+    <;> ring
+
+  rw [hlimit] at hfinal
+  simpa [delta, r, A, L] using hfinal
+
+end PhiGenesis.SpectralGap

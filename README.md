@@ -5,7 +5,7 @@
 [![Tests](https://img.shields.io/badge/Tests-Pytest-168f83?style=for-the-badge&logo=pytest&logoColor=white)](https://github.com/RFT-SIRM/Phi-Genesis/actions)
 [![Research history](https://img.shields.io/badge/Read-Research%20History-0f766e?style=for-the-badge)](https://rft-sirm.github.io/Phi-Genesis/history.html)
 
-**Phi-Genesis is a mathematical and computational research project** on spectral operators on recursively refined Sierpiński-gasket graphs. Its principal result is an exact three-corner Schur recursion, formally connected to the graph matrices in Lean 4, together with a proof that the least-eigenvalue sequence converges to a precisely defined limit inside an exact rational interval of width $2\cdot10^{-36}$. The repository also preserves finite-level high-precision calculations and separate workstreams on spectral decimation, boundary conditions, spectral counting, and signed-graph moments.
+**Phi-Genesis is a mathematical and computational research project** on spectral operators on recursively refined Sierpiński-gasket graphs. Its principal results are an exact three-corner Schur recursion formally connected to the graph matrices in Lean 4, convergence of the least-eigenvalue sequence to a limit in a rational interval of width $2\cdot10^{-36}$, and the quadratic root-shift law for the selected $A_1$ roots with exact coefficient $-A_\infty/(2\lambda_\infty)$. The repository also preserves finite-level high-precision calculations and separate workstreams on spectral decimation, boundary conditions, spectral counting, and signed-graph moments.
 
 > [!IMPORTANT]
 > **Principal mathematical result:** for the specified Sierpiński-gasket graph matrices, Lean 4 proves that the least eigenvalue at every level $N\geq6$ is the unique selected $A_1$ Schur root in an exact rational interval $[L,U]$, and that these least eigenvalues converge to $\lambda_\infty\in[L,U]$.
@@ -43,7 +43,8 @@
 | Is the signed local-face matrix covered? | Yes. It is diagonally gauge-conjugate to the signless graph Laplacian and has the same spectrum. | **LEAN 4 FORMALIZED** |
 | Is there a uniform positive lower bound? | Every real eigenvalue of the signed matrix is at least $1$ at every refinement level. | **LEAN 4 FORMALIZED** |
 | What is the high-precision decimal? | The level-9 finite graph has a numerical value stable to about 145 displayed digits; these are not certified digits of $\lambda_\infty$. | **NUMERICAL** |
-| What remains open? | A sharper certified evaluation or analytic identification of the limit, the all-level quadratic increment law, and unconditional identification with an external $\theta=2\pi$ operator. | **OPEN** |
+| Do consecutive selected $A_1$ roots obey a quadratic shift law? | Yes. Lean proves the limit of consecutive increments divided by the square of the preceding increment, with exact coefficient $-A_\infty/(2\lambda_\infty)$. | **LEAN 4 FORMALIZED** |
+| What remains open? | A sharper certified evaluation of the limit and the quadratic coefficient, an effective remainder bound, and unconditional identification with an external $\theta=2\pi$ operator. | **OPEN** |
 
 ### Evidence labels used here
 
@@ -140,10 +141,10 @@ For the explicit local-face operator `H = D + A_s` at the central twist angle, t
 | Status | Statement |
 |---|---|
 | Proved in Lean 4 | Every real eigenvalue of the stated signed graph Laplacian is at least $1$ at every refinement level; the spectral gap therefore cannot close. |
-| Computed numerically | The exact finite-level Schur recursion gives bottom-eigenvalue values $1.3091289186270032\ldots$ at level 4, $1.3091289202808134205\ldots$ at level 5, and $1.3091289202808134218886230881708101885523\ldots$ at level 9. The level-9 value is a finite-level numerical computation (about 145 displayed stable digits), not a 145-digit proof for the infinite-level limit. The observed quadratic ratios are numerical evidence only. See [the high-precision note](computational/spectral_gap_theta_2pi/HIGH_PRECISION_2026-11-06.md). |
+| Computed numerically | The exact finite-level Schur recursion gives bottom-eigenvalue values $1.3091289186270032\ldots$ at level 4, $1.3091289202808134205\ldots$ at level 5, and $1.3091289202808134218886230881708101885523\ldots$ at level 9. The level-9 value is a finite-level numerical computation (about 145 displayed stable digits), not a 145-digit proof for the infinite-level limit. The observed finite-level ratios are numerical corroboration; the all-level asymptotic law is proved separately in Lean 4. See [the high-precision note](computational/spectral_gap_theta_2pi/HIGH_PRECISION_2026-11-06.md). |
 | Proved in Lean 4 | For every integer N ≥ 6, the least eigenvalue of the level-N signless Laplacian and its gauge-conjugate signed matrix is the unique A₁ root in the exact rational interval [L,U], and the sequence of these least eigenvalues converges to λ∞ in [L,U]. The interval has width 2·10⁻³⁶. See the [Lean proof map](computational/spectral_gap_theta_2pi/PROOF_MAP.md). |
 | Computer-assisted finite-level result | Outward-rounded interval/inertia checks certify the $A_1$ ground state and $E$-sector first excited doublet for levels 1–12. This is a finite-level computer-assisted certificate, not a Lean theorem about all levels. |
-| Open | An explicit closed form or a sharper rigorously certified decimal expansion of $\lambda_\infty$; a proof of the all-level quadratic increment law and its coefficient; and an unconditional identification of this local-face matrix model with the external $\theta=2\pi$ operator. |
+| Open | An explicit closed form or a sharper rigorously certified decimal expansion of $\lambda_\infty$; an effective error bound and sharper certified enclosure for the quadratic coefficient; and an unconditional identification of this local-face matrix model with the external $\theta=2\pi$ operator. |
 
 Here $L$ and $U$ are exact rationals:
 
@@ -253,7 +254,7 @@ These finite-level experiments form a supporting boundary-condition workstream. 
 |---|---:|---|
 | Limiting least eigenvalue | $\lambda_\infty\in[L,U]$, where $U-L=2\cdot10^{-36}$ | Exact Lean-proved enclosure |
 | Level-9 bottom eigenvalue | $1.3091289202808134218886230881708101885523\ldots$ | Finite-level numerical calculation; not the limit's certified decimal |
-| Quadratic increment ratio | Approximately $0.4939504899$ from the higher levels shown | Numerical observation only; the all-level law is open |
+| Quadratic increment ratio | Approximately $0.4939504899$ from the higher levels shown | Finite-level numerical corroboration of the Lean-proved asymptotic law; no certified decimal enclosure of the coefficient is claimed |
 | Uniform signed spectral lower bound | $\lambda\geq1$ | Lean theorem for every refinement level |
 | Theoretical spectral exponent | $d_s/2=\ln3/\ln5\approx0.6826$ | Theoretical reference value |
 | Full π-flux first eigenvalue, level 5 | About 0.46 | Finite-level boundary-condition result |
@@ -274,7 +275,7 @@ The complete historical record remains available without being placed at the cen
 ## Main open mathematical questions
 
 1. Sharpen the rigorous enclosure of $\lambda_\infty$ and seek an analytic or algebraic characterization where possible.
-2. Prove the all-level quadratic increment law and identify its coefficient.
+2. Derive an effective error bound for convergence to the exact quadratic root-shift coefficient.
 3. Establish an unconditional source-to-source identification with the external $\theta=2\pi$ operator.
 4. Characterize the complete exceptional set in the graph's spectral-decimation correspondence.
 5. Obtain robust finite-level spectral-exponent estimates with controlled corner corrections.

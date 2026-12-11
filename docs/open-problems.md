@@ -18,19 +18,22 @@ This is already an exact existence-and-enclosure theorem. The approximately 145-
 
 **Path forward.** Derive a quantitative tail estimate for $|\lambda_\infty-\lambda_N|$ that can be proved uniformly in $N$, then use outward-rounded interval arithmetic or exact rational bounds to sharpen the enclosure. Investigate closed-form or algebraic descriptions only as a further mathematical question; a closed form is not required for the limit to be a well-defined constant.
 
-## 2. Prove the all-level quadratic increment law
+## 2. Quantitative remainder for the quadratic root-shift limit
 
-**Question.** Do the increments $\delta_N=\lambda_N-\lambda_{N-1}$ satisfy
+**Established theorem.** For the selected $A_1$ roots on levels $N=6+n$, Lean proves
+\\[
+\lim_{n\to\infty}\frac{\delta_{n+1}}{\delta_n^2}
+=c,
+\qquad
+c=-\frac{A_\infty}{2\lambda_\infty},
+\qquad
+\delta_n=\lambda_{n+1}-\lambda_n.
+\\]
+The formal theorem is schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto in [SchurDerivativeConvergence.lean](https://github.com/RFT-SIRM/Phi-Genesis/blob/main/PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean).
 
-$$
-\delta_{N+1}\sim c\,\delta_N^2
-$$
+**Question.** Can this convergence be made effective, with an explicit bound on $|\delta_{n+1}/\delta_n^2-c|$ for finite $n$, and can the exact coefficient be enclosed in a sharper certified rational interval?
 
-for a rigorously defined coefficient $c$?
-
-**Current evidence.** High-precision finite-level calculations show ratios approaching approximately $0.4939504899$ over the reported upper levels. The derivative recursion of the Schur trajectory is formalized, but the uniform derivative bounds and asymptotic argument needed to establish this law have not been proved.
-
-**Path forward.** Establish uniform control of the differentiated Schur map along the root trajectory, identify the limiting coefficient, and prove a remainder estimate strong enough to justify the asymptotic relation.
+**Path forward.** Turn the geometric derivative-tail and parameter-stability estimates into an explicit remainder bound for the final quotient. Combine it with certified bounds for $\lambda_\infty$ and $A_\infty$ to obtain a computable enclosure for $c.
 
 ## 3. Unconditional identification with the external $\theta=2\pi$ operator
 

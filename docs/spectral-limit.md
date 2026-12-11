@@ -73,6 +73,26 @@ The formal proof chain includes:
 
 The uniform lower bound $1$ is a separate all-level theorem. It does not replace the convergence theorem; it provides an independent positive lower bound for every refinement level.
 
+### Quadratic root-shift law for the selected $A_1$ roots
+
+Let
+$
+\lambda_n=(\text{schurBootstrapA1AtLevel\_rootSequence}(n)).1,
+\qquad
+\delta_n=\lambda_{n+1}-\lambda_n,
+\qquad
+A_\infty=\text{schurDerivativeDiagonal\_limit}(\lambda_\infty).
+$
+
+Lean now proves
+$
+\lim_{n\to\infty}\frac{\delta_{n+1}}{\delta_n^2}
+=-\frac{A_\infty}{2\lambda_\infty}.
+$
+
+The formal statement is schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto
+in [SchurDerivativeConvergence.lean](https://github.com/RFT-SIRM/Phi-Genesis/blob/main/PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean). Its proof combines the normalized root-increment limit, the exact Schur off-diagonal update at an $A_1$ root, and parameter stability of the next-level coefficient. This is a theorem for the selected root sequence on levels $N=6+n$; the displayed numerical ratios are not used as proof premises.
+
 ## 4. Numerical finite-level values
 
 The high-precision Schur calculation reports the following bottom eigenvalues:
@@ -85,22 +105,14 @@ The high-precision Schur calculation reports the following bottom eigenvalues:
 
 The level-9 calculation is stable to about 145 displayed decimal places in the high-precision run. Those are digits of a finite-level computation. They are **not** a 145-digit certified expansion of $\lambda_\infty$.
 
-The observed ratios
-
-$$
-\frac{\lambda_{N+1}-\lambda_N}
-     {(\lambda_N-\lambda_{N-1})^2}
-\approx0.4939504899
-$$
-
-are numerical evidence for a quadratic increment law. The all-level law and its coefficient have not yet been proved.
+The higher-level numerical ratios, approximately $0.4939504899$, are consistent with the coefficient in the Lean theorem above. They remain finite-level numerical diagnostics; the all-level asymptotic statement follows from the formal proof, not from extrapolating these values.
 
 See the [high-precision computation note](https://github.com/RFT-SIRM/Phi-Genesis/blob/main/computational/spectral_gap_theta_2pi/HIGH_PRECISION_2026-11-06.md) and the [reproducible Schur script](https://github.com/RFT-SIRM/Phi-Genesis/blob/main/computational/spectral_gap_theta_2pi/schur_bottom_eigenvalue.py).
 
 ## 5. What remains open
 
 1. Sharpen the rigorously certified enclosure of $\lambda_\infty$ and seek an analytic or algebraic characterization where one exists.
-2. Prove the all-level quadratic increment law and determine its coefficient.
+2. Derive an effective finite-index error bound for the quadratic ratio and sharpen the certified enclosure of its exact coefficient.
 3. Prove an unconditional source-to-source identification of this local-face matrix model with the external $\theta=2\pi$ operator.
 4. Complete the characterization of the exceptional set for the graph's spectral-decimation correspondence.
 
