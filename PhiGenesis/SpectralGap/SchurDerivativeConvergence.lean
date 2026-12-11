@@ -1918,6 +1918,171 @@ theorem schurDerivativeDiagonal_limit_lt_neg_half
 
   exact lt_of_le_of_lt hlimit_upper (by norm_num)
 
+
+/-- The diagonal derivative at any finite tail level differs from its
+level-three value by at most the explicit summable Schur-tail budget. -/
+theorem schurDerivativeDiagonal_levelThree_finite_tail_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    |schurDerivativeDiagonal lam (3 + n) -
+        schurDerivativeDiagonal lam 3| ≤
+      (1 / 1000 : ℝ) := by
+  let u : ℕ → ℝ := fun k =>
+    abs ((schurBoundaryTrajectory lam (2 - lam, 1) (3 + k)).2)
+  let a : ℕ → ℝ := fun k =>
+    schurDerivativeDiagonal lam (3 + k)
+
+  have hstart := schurBootstrap_levelThree_state_box lam hlam
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+  have hlamLower : (1309 / 1000 : ℝ) ≤ lam :=
+    le_trans hwindow.1 hlam.1
+  have hlamUpper : lam ≤ (131 / 100 : ℝ) :=
+    le_trans hlam.2 hwindow.2.2.2
+  have hcontract0 :=
+    schurBoundaryTrajectory_coarse_offDiagonal_half_contract
+      lam
+      (schurBoundaryTrajectory lam (2 - lam, 1) 3).1
+      (schurBoundaryTrajectory lam (2 - lam, 1) 3).2
+      hstart.1 hstart.2.1 hstart.2.2
+      hlamLower hlamUpper
+
+  have hu_nonneg : ∀ k, 0 ≤ u k := by
+    intro k
+    exact abs_nonneg _
+  have hu_contract : ∀ k, u (k + 1) ≤
+      (1 / 2 : ℝ) * u k := by
+    intro k
+    simpa [u, schurBoundaryTrajectory_add, Nat.add_assoc] using
+      hcontract0 k
+  have hu0 : u 0 ≤ (1 / 20000 : ℝ) := by
+    simpa [u] using
+      schurDerivative_state_offDiagonal_geometric_bound lam hlam 0
+
+  have hUniform := schurDerivTrajectory_uniform_bounds lam hlam
+  have hstep :
+      ∀ k,
+        |schurDerivativeDiagonal lam (3 + (k + 1)) -
+            schurDerivativeDiagonal lam (3 + k)| ≤
+          4 * u k + 21 * (u k) ^ 2 := by
+    intro k
+    have hfac : schurDerivativeFactorsAt lam (3 + k) := by
+      simpa [schurDerivativeFactorsAt] using
+        schurDerivativeFactors_bootstrap_tail lam hlam k
+    have hs := schurDerivTrajectory_step_increment_bounds
+      lam hlam (3 + k)
+      (hUniform.1 (3 + k)) (hUniform.2 (3 + k)) hfac
+    let b : ℝ :=
+      (schurBoundaryTrajectory lam (2 - lam, 1) (3 + k)).2
+    have hbu : |b| = u k := by simp [b, u]
+    have hbsq : b ^ 2 = (u k) ^ 2 := by
+      calc
+        b ^ 2 = |b ^ 2| := by
+          rw [abs_of_nonneg (sq_nonneg b)]
+        _ = |b| ^ 2 := by rw [abs_pow]
+        _ = (u k) ^ 2 := by rw [hbu]
+    calc
+      |schurDerivativeDiagonal lam (3 + (k + 1)) -
+          schurDerivativeDiagonal lam (3 + k)| ≤
+          4 * |b| + 21 * b ^ 2 := by
+        simpa [b, Nat.add_assoc, schurDerivativeDiagonal] using hs.1
+      _ = 4 * u k + 21 * (u k) ^ 2 := by
+        rw [hbu, hbsq]
+
+  have hAstep : ∀ k,
+      |a (k + 1) - a k| ≤ 4 * u k + 21 * (u k) ^ 2 := by
+    intro k
+    simpa [a, Nat.add_assoc] using hstep k
+
+  have hfinite :=
+    schurDerivative_finite_tail_bound
+      u a 0 n hu_nonneg hu_contract hAstep (Nat.zero_le n)
+  have hu0sq : (u 0) ^ 2 ≤ (1 / 20000 : ℝ) ^ 2 := by
+    have hp := mul_nonneg
+      (sub_nonneg.mpr hu0)
+      (add_nonneg (hu_nonneg 0)
+        (by norm_num : (0 : ℝ) ≤ 1 / 20000))
+    nlinarith [hp]
+  have hlinear :
+      8 * u 0 ≤ 8 * (1 / 20000 : ℝ) :=
+    mul_le_mul_of_nonneg_left hu0 (by norm_num)
+  have hquadratic :
+      42 * (u 0) ^ 2 ≤ 42 * (1 / 20000 : ℝ) ^ 2 :=
+    mul_le_mul_of_nonneg_left hu0sq (by norm_num)
+  have htail :
+      8 * u 0 + 42 * (u 0) ^ 2 ≤ (1 / 1000 : ℝ) := by
+    calc
+      8 * u 0 + 42 * (u 0) ^ 2 ≤
+          8 * (1 / 20000 : ℝ) +
+            42 * (1 / 20000 : ℝ) ^ 2 :=
+        add_le_add hlinear hquadratic
+      _ ≤ (1 / 1000 : ℝ) := by norm_num
+  simpa [a] using le_trans hfinite htail
+
+/-- The infinite-level diagonal derivative differs from its level-three
+value by the same explicit tail budget. -/
+theorem schurDerivativeDiagonal_limit_levelThree_tail_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    |schurDerivativeDiagonal_limit lam -
+        schurDerivativeDiagonal lam 3| ≤
+      (1 / 1000 : ℝ) := by
+  have hseq := schurDerivativeDiagonal_tendsto_limit lam hlam
+  have hdiff :
+      Tendsto
+        (fun n => schurDerivativeDiagonal lam (3 + n) -
+          schurDerivativeDiagonal lam 3)
+        atTop
+        (𝓝 (schurDerivativeDiagonal_limit lam -
+          schurDerivativeDiagonal lam 3)) := by
+    simpa using hseq.sub_const (schurDerivativeDiagonal lam 3)
+  have habs :
+      Tendsto
+        (fun n =>
+          |schurDerivativeDiagonal lam (3 + n) -
+            schurDerivativeDiagonal lam 3|)
+        atTop
+        (𝓝
+          |schurDerivativeDiagonal_limit lam -
+            schurDerivativeDiagonal lam 3|) :=
+    (continuous_abs.tendsto _).comp hdiff
+  apply le_of_tendsto habs
+  filter_upwards with n
+  exact schurDerivativeDiagonal_levelThree_finite_tail_bound
+    lam hlam n
+
+/-- A uniform upper bound for every finite diagonal derivative from
+level six onward. It follows from the strict limiting sign and the
+explicit 1/1000 tail estimate. -/
+theorem schurDerivativeDiagonal_finite_level_upper_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    schurDerivativeDiagonal lam (6 + n) ≤
+      -(498 / 1000 : ℝ) := by
+  have hlimit :=
+    schurDerivativeDiagonal_limit_lt_neg_half lam hlam
+  have hlimitTail :=
+    schurDerivativeDiagonal_limit_levelThree_tail_bound lam hlam
+  have hlevelThree :
+      schurDerivativeDiagonal lam 3 < -(499 / 1000 : ℝ) := by
+    have h := (abs_le.mp hlimitTail).1
+    linarith
+  have hfinite :=
+    schurDerivativeDiagonal_levelThree_finite_tail_bound
+      lam hlam (3 + n)
+  have hfinite' :
+      |schurDerivativeDiagonal lam (6 + n) -
+          schurDerivativeDiagonal lam 3| ≤
+        (1 / 1000 : ℝ) := by
+    simpa only [show 3 + (3 + n) = 6 + n by omega] using hfinite
+  have hupper := (abs_le.mp hfinite').2
+  linarith
+
+
 /-- The uniform limit of the finite diagonal derivatives is continuous
 on the full bootstrap interval. -/
 theorem schurDerivativeDiagonal_limit_continuousOn :
@@ -3630,67 +3795,157 @@ end PhiGenesis.SpectralGap
 
 namespace PhiGenesis.SpectralGap
 
-/-- The normalized root increments are eventually bounded in
-absolute value by five. This follows from their limit and the
-strict negative bound for the limiting diagonal derivative. -/
-theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_eventually_lt_five :
-    ∀ᶠ n in atTop,
+
+/-- Every normalized selected-root increment is bounded by five.
+The bound follows from a finite-level negative estimate for the
+mean-value derivative, not merely from convergence. -/
+theorem schurBootstrapA1AtLevel_rootSequence_increment_over_state_lt_five :
+    ∀ n : ℕ,
       |((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
           (schurBootstrapA1AtLevel_rootSequence n).1) /
         (schurBoundaryTrajectory
           (schurBootstrapA1AtLevel_rootSequence n).1
           (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
           (6 + n)).2| < 5 := by
-  let L : ℝ := schurBootstrapA1AtLevel_rootLimit
-  let A : ℝ := schurDerivativeDiagonal_limit L
-  let q : ℕ → ℝ := fun n =>
-    ((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
-      (schurBootstrapA1AtLevel_rootSequence n).1) /
-      (schurBoundaryTrajectory
-        (schurBootstrapA1AtLevel_rootSequence n).1
-        (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
-        (6 + n)).2
+  let r : ℕ → ℝ :=
+    fun n => (schurBootstrapA1AtLevel_rootSequence n).1
+  let b : ℕ → ℝ :=
+    fun n =>
+      (schurBoundaryTrajectory (r n) (2 - r n, 1) (6 + n)).2
+  let xi : ℕ → ℝ :=
+    schurBootstrapA1AtLevel_rootStep_meanValuePoint
+  let d : ℕ → ℝ :=
+    fun n =>
+      schurDerivativeDiagonal (xi n) (6 + (n + 1)) +
+        2 * schurDerivativeOffDiagonal (xi n) (6 + (n + 1))
+  let delta : ℕ → ℝ := fun n => r (n + 1) - r n
+  let den : ℕ → ℝ := fun n => r n - 2 * b n
 
-  have hmem := schurBootstrapA1AtLevel_rootLimit_mem
-  have hAneg : A < -(1 / 2 : ℝ) := by
-    simpa [A, L] using
-      schurDerivativeDiagonal_limit_lt_neg_half L hmem
+  have hmem : ∀ n, r n ∈
+      Set.Icc schurBootstrapLambdaLower schurBootstrapLambdaUpper := by
+    intro n
+    simpa [r] using
+      (schurBootstrapA1AtLevel_rootSequence n).property.1
+  have hrpos : ∀ n, 0 < r n := by
+    intro n
+    have hwindow := schurBootstrapEndpoints_in_parameter_window
+    have hlow :
+        (1309 / 1000 : ℝ) ≤ r n :=
+      le_trans hwindow.1 (hmem n).1
+    exact lt_of_lt_of_le (by norm_num) hlow
+  have hbneg : ∀ n, b n < 0 := by
+    intro n
+    exact schurBootstrap_offDiagonal_negative
+      (r n) (hmem n) (6 + n) (by omega)
+  have hdenpos : ∀ n, 0 < den n := by
+    intro n
+    dsimp [den]
+    linarith [hrpos n, hbneg n]
 
-  have hAneg0 : A < 0 :=
-    lt_trans hAneg (by norm_num : (-(1 / 2 : ℝ)) < 0)
+  have hdneg : ∀ n, d n < -(49 / 100 : ℝ) := by
+    intro n
+    have hxi :
+        xi n ∈ Set.Icc schurBootstrapLambdaLower
+          schurBootstrapLambdaUpper :=
+      schurBootstrapA1AtLevel_rootStep_meanValuePoint_mem_bootstrap n
+    have hdiag :=
+      schurDerivativeDiagonal_finite_level_upper_bound
+        (xi n) hxi (n + 1)
+    have hoff0 :=
+      schurDerivativeOffDiagonal_tail_bound
+        (xi n) hxi (n + 3)
+    have hoffIndex :
+        3 + ((n + 3) + 1) = 6 + (n + 1) := by omega
+    rw [hoffIndex] at hoff0
+    have hpow : (1 / 2 : ℝ) ^ (n + 3) ≤ 1 := by
+      exact pow_le_one₀
+        (by norm_num : (0 : ℝ) ≤ (1 / 2 : ℝ))
+        (by norm_num : (1 / 2 : ℝ) ≤ 1)
+    have hoff :
+        |schurDerivativeOffDiagonal (xi n) (6 + (n + 1))| ≤
+          (1 / 8000 : ℝ) := by
+      calc
+        |schurDerivativeOffDiagonal (xi n) (6 + (n + 1))| ≤
+            (1 / 8000 : ℝ) * (1 / 2 : ℝ) ^ (n + 3) := by
+              simpa [Nat.add_assoc] using hoff0
+        _ ≤ (1 / 8000 : ℝ) := by
+          simpa only [mul_one] using
+            (mul_le_mul_of_nonneg_left hpow
+              (by norm_num : (0 : ℝ) ≤ (1 / 8000 : ℝ)))
+    dsimp [d]
+    have hoffUpper :=
+      (abs_le.mp hoff).2
+    linarith
 
-  have hAne : A ≠ 0 := ne_of_lt hAneg0
+  have hid : ∀ n, delta n * d n =
+      2 * b n * r n / den n := by
+    intro n
+    simpa [delta, d, r, b, den, xi] using
+      schurBootstrapA1AtLevel_rootStep_increment_identity n
 
-  have hlim : |2 / A| < 4 := by
-    rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2),
-      abs_of_neg (by linarith : A < 0)]
-    apply (div_lt_iff₀ (by linarith : 0 < -A)).2
-    nlinarith
+  have hdne : ∀ n, d n ≠ 0 := by
+    intro n
+    exact ne_of_lt
+      (lt_trans (hdneg n)
+        (by norm_num : -(49 / 100 : ℝ) < 0))
 
-  have hq : Tendsto q atTop (𝓝 (2 / A)) := by
-    simpa [q, A, L] using
-      schurBootstrapA1AtLevel_rootSequence_increment_over_state_tendsto
+  have hmul : ∀ n,
+      delta n * d n * den n = 2 * b n * r n := by
+    intro n
+    calc
+      delta n * d n * den n =
+          (2 * b n * r n / den n) * den n := by
+            rw [hid]
+      _ = 2 * b n * r n := by
+            field_simp [ne_of_gt (hdenpos n)]
 
-  have hqAbs : Tendsto (fun n => |q n|) atTop (𝓝 |2 / A|) :=
-    (continuous_abs.tendsto (2 / A)).comp hq
+  have hratioEq : ∀ n,
+      delta n / b n = ((2 * r n) / den n) / d n := by
+    intro n
+    field_simp [
+      ne_of_lt (hbneg n),
+      ne_of_gt (hdenpos n),
+      hdne n
+    ]
+    nlinarith [hmul n]
 
-  have hnear :
-      ∀ᶠ n : ℕ in atTop, dist (|q n|) |2 / A| < 1 :=
-    (Metric.tendsto_nhds.1 hqAbs) 1 (by norm_num)
+  have hnumeratorPos : ∀ n, 0 < (2 * r n) / den n := by
+    intro n
+    exact div_pos (mul_pos (by norm_num) (hrpos n)) (hdenpos n)
+  have hnumeratorLtTwo : ∀ n, (2 * r n) / den n < 2 := by
+    intro n
+    apply (div_lt_iff₀ (hdenpos n)).2
+    dsimp [den]
+    nlinarith [hbneg n, hrpos n]
 
-  filter_upwards [hnear] with n hn
+  intro n
+  have hratioAbs :
+      |delta n / b n| =
+        ((2 * r n) / den n) / |d n| := by
+    calc
+      |delta n / b n| =
+          |((2 * r n) / den n) / d n| := by
+            rw [hratioEq n]
+      _ = |(2 * r n) / den n| / |d n| := by
+            rw [abs_div]
+      _ = ((2 * r n) / den n) / |d n| := by
+            rw [abs_of_pos (hnumeratorPos n)]
+  have hdnegZero : d n < 0 :=
+    lt_trans (hdneg n) (by norm_num)
+  have hdenAbs :
+      (49 / 100 : ℝ) < |d n| := by
+    rw [abs_of_neg hdnegZero]
+    linarith [hdneg n]
+  rw [hratioAbs]
+  apply (div_lt_iff₀
+    (lt_trans (by norm_num : (0 : ℝ) < 49 / 100) hdenAbs)).2
+  nlinarith [hnumeratorLtTwo n, hdenAbs]
 
-  have hdist :
-      abs (abs (q n) - abs (2 / A)) < 1 := by
-    simpa [Real.dist_eq] using hn
 
-  have hdiff : |q n| - |2 / A| < 1 :=
-    lt_of_le_of_lt (le_abs_self _) hdist
+end PhiGenesis.SpectralGap
 
-  have hfinal : |q n| < 5 := by
-    linarith [hdiff, hlim]
 
-  simpa [q] using hfinal
+namespace PhiGenesis.SpectralGap
 
 end PhiGenesis.SpectralGap
 
@@ -3699,18 +3954,32 @@ namespace PhiGenesis.SpectralGap
 
 /-- The off-diagonal Schur coefficient at a fixed level is asymptotically
 unchanged when the parameter moves between consecutive selected roots. -/
+noncomputable def schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio
+    (n : ℕ) : ℝ :=
+  (schurBoundaryTrajectory
+    (schurBootstrapA1AtLevel_rootSequence (n + 1)).1
+    (2 - (schurBootstrapA1AtLevel_rootSequence (n + 1)).1, 1)
+    (7 + n)).2 /
+  (schurBoundaryTrajectory
+    (schurBootstrapA1AtLevel_rootSequence n).1
+    (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+    (7 + n)).2
+
+/-- Explicit envelope for the change in a fixed-level off-diagonal
+Schur coefficient when the parameter moves between consecutive roots. -/
+noncomputable def schurBootstrapA1AtLevel_offDiagonal_root_parameter_error (n : ℕ) : ℝ :=
+  (40014 * (4 : ℝ) ^ 4 * (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ 3) *
+    (1 / 4 : ℝ) ^ n
+
+/-- The parameter-stability ratio converges to one, with an explicit
+exponential envelope obtained from the logarithmic mean-value estimate. -/
 theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
-    Tendsto
-      (fun n : ℕ =>
-        (schurBoundaryTrajectory
-          (schurBootstrapA1AtLevel_rootSequence (n + 1)).1
-          (2 - (schurBootstrapA1AtLevel_rootSequence (n + 1)).1, 1)
-          (7 + n)).2 /
-        (schurBoundaryTrajectory
-          (schurBootstrapA1AtLevel_rootSequence n).1
-          (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
-          (7 + n)).2)
-      atTop (𝓝 1) := by
+    Tendsto schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio
+      atTop (𝓝 1) ∧
+    (∀ n : ℕ,
+      |schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio n - 1| ≤
+        Real.exp (schurBootstrapA1AtLevel_offDiagonal_root_parameter_error n) -
+          Real.exp (-(schurBootstrapA1AtLevel_offDiagonal_root_parameter_error n))) := by
   let S : Set ℝ :=
     Set.Icc schurBootstrapLambdaLower schurBootstrapLambdaUpper
   let r : ℕ → ℝ :=
@@ -3830,12 +4099,18 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
     rw [hindex] at h
     simpa [rootCoeff] using h
 
-  have hstepBound : ∀ᶠ n : ℕ in atTop,
+  have hstepBound : ∀ n : ℕ,
       step n ≤
         (5 / 20000 : ℝ) * (1 / 16 : ℝ) ^ (n + 3) := by
-    filter_upwards
-      [schurBootstrapA1AtLevel_rootSequence_increment_over_state_eventually_lt_five]
-      with n hn
+    intro n
+    have hn :
+        |((schurBootstrapA1AtLevel_rootSequence (n + 1)).1 -
+            (schurBootstrapA1AtLevel_rootSequence n).1) /
+          (schurBoundaryTrajectory
+            (schurBootstrapA1AtLevel_rootSequence n).1
+            (2 - (schurBootstrapA1AtLevel_rootSequence n).1, 1)
+            (6 + n)).2| < 5 :=
+      schurBootstrapA1AtLevel_rootSequence_increment_over_state_lt_five n
     have hratio : |step n| / |rootCoeff n| < 5 := by
       simpa [step, rootCoeff, r, abs_div] using hn
     have hmul :
@@ -3916,11 +4191,9 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
   have hlogDelta : Tendsto logDelta atTop (𝓝 (0 : ℝ)) := by
     apply Metric.tendsto_nhds.2
     intro ε hε
-    filter_upwards
-      [hstepBound, herror.eventually (gt_mem_nhds hε)]
-      with n hnstep hnerror
+    filter_upwards [herror.eventually (gt_mem_nhds hε)] with n hnerror
     have hbound : |logDelta n| ≤ error n :=
-      le_trans (hlogBound n) (hKstep n hnstep)
+      le_trans (hlogBound n) (hKstep n (hstepBound n))
     calc
       dist (logDelta n) (0 : ℝ) = |logDelta n| := by
         rw [Real.dist_eq]
@@ -3941,7 +4214,7 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
     simpa using hcomp
 
   let ratio : ℕ → ℝ :=
-    fun n => coeff n (r (n + 1)) / coeff n (r n)
+    schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio
 
   have hexpEq (n : ℕ) :
       Real.exp (logDelta n) = ratio n := by
@@ -3960,13 +4233,56 @@ theorem schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one :
             rw [Real.exp_log (neg_pos.mpr hnew),
               Real.exp_log (neg_pos.mpr hold)]
       _ = ratio n := by
-            dsimp [ratio]
-            ring
+            dsimp [ratio, coeff, r,
+              schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio]
+            simp
 
   have hratio : Tendsto ratio atTop (𝓝 (1 : ℝ)) := by
     simpa only [hexpEq] using hexp
 
-  simpa [ratio, coeff, r] using hratio
+  have hratioBound : ∀ n, |ratio n - 1| ≤
+      Real.exp (error n) - Real.exp (-error n) := by
+    intro n
+    have hlog := hlogBound n
+    have hlogError : |logDelta n| ≤ error n :=
+      le_trans hlog (hKstep n (hstepBound n))
+    have hlogIcc := abs_le.mp hlogError
+    have herr : 0 ≤ error n := by
+      dsimp [error, C]
+      positivity
+    have hratioLower :
+        Real.exp (-error n) ≤ ratio n := by
+      calc
+        Real.exp (-error n) ≤ Real.exp (logDelta n) :=
+          Real.exp_le_exp.mpr hlogIcc.1
+        _ = ratio n := hexpEq n
+    have hratioUpper :
+        ratio n ≤ Real.exp (error n) := by
+      calc
+        ratio n = Real.exp (logDelta n) := (hexpEq n).symm
+        _ ≤ Real.exp (error n) :=
+          Real.exp_le_exp.mpr hlogIcc.2
+    have honeLower : Real.exp (-error n) ≤ (1 : ℝ) := by
+      calc
+        Real.exp (-error n) ≤ Real.exp 0 :=
+          Real.exp_le_exp.mpr (by linarith)
+        _ = 1 := by simp
+    have honeUpper : (1 : ℝ) ≤ Real.exp (error n) := by
+      calc
+        (1 : ℝ) = Real.exp 0 := by simp
+        _ ≤ Real.exp (error n) :=
+          Real.exp_le_exp.mpr (by linarith)
+    rw [abs_le]
+    constructor <;> linarith
+
+  refine ⟨?_, ?_⟩
+  · simpa [ratio, coeff, r,
+      schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio] using hratio
+  · intro n
+    simpa [ratio, error, C,
+      schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio,
+      schurBootstrapA1AtLevel_offDiagonal_root_parameter_error] using
+      hratioBound n
 
 end PhiGenesis.SpectralGap
 
@@ -4195,8 +4511,11 @@ theorem schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto :
   have hparameterStable :
       Tendsto (fun n => newCoeff n / oldCoeff n)
         atTop (𝓝 (1 : ℝ)) := by
-    simpa [newCoeff, oldCoeff, r] using
-      schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one
+    change Tendsto
+      schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio
+      atTop (𝓝 (1 : ℝ))
+    exact
+      schurBootstrapA1AtLevel_offDiagonal_root_parameter_ratio_tendsto_one.1
 
   have hNewOldEq (n : ℕ) :
       newCoeff n / (b n) ^ 2 =
