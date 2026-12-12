@@ -71,14 +71,12 @@ The interval endpoints and theorem dependencies are recorded in the [spectral-li
 
 ### Fundamental quadratic root-shift law
 
-For the selected $A_1$ root sequence, let $\lambda_n$ denote the root at level $N=6+n$. Define
+For the selected $A_1$ root sequence, let $\lambda_n$ denote the root at level $N=6+n$, and let $G$ denote the limiting diagonal derivative function. Set
 
 $$
-\lambda_n=(\text{schurBootstrapA1AtLevel\_rootSequence}(n)).1,
-\qquad
 \delta_n=\lambda_{n+1}-\lambda_n,
 \qquad
-A_\infty=\text{schurDerivativeDiagonal\_limit}(\lambda_\infty).
+A_\infty=G(\lambda_\infty).
 $$
 
 Here $\lambda_\infty$ is the limiting least eigenvalue enclosed by $[L,U]$. Lean 4 proves the all-level asymptotic law
@@ -92,15 +90,7 @@ The formal statement is `schurBootstrapA1AtLevel_rootSequence_quadratic_shift_te
 
 ### Second-order regularity of the limiting $A_1$ characteristic
 
-Write
-
-$$
-F(\lambda)=\text{schurBootstrapA1AtLevel\_limit}(\lambda),
-\qquad
-G(\lambda)=\text{schurDerivativeDiagonal\_limit}(\lambda),
-\qquad
-C(\lambda)=\text{schurSecondDerivTrajectoryDiagonal\_limit}(\lambda).
-$$
+Write $F$ for the limiting Schur characteristic, $G$ for its limiting diagonal first derivative, and $C$ for the limit of the diagonal second-derivative trajectory. In Lean these are represented by `schurBootstrapA1AtLevel_limit`, `schurDerivativeDiagonal_limit`, and `schurSecondDerivTrajectoryDiagonal_limit`, respectively.
 
 On the open bootstrap interval, Lean proves
 
