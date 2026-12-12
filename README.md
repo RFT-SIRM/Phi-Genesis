@@ -86,7 +86,7 @@ $$
 =-\frac{A_\infty}{2\lambda_\infty}.
 $$
 
-The formal statement is \`schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto\` in [\`SchurDerivativeConvergence.lean\`](PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean). This is the fundamental quadratic root-shift law for this particular Schur-selected $A_1$ sequence. It is an exact theorem about the limit, not an extrapolation from finite numerical data. The higher-level numerical ratios, approximately $0.4939504899$, are consistency checks; they are not a certified decimal enclosure of the exact coefficient.
+The formal statement is `schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto` in [`SchurDerivativeConvergence.lean`](PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean). This is the fundamental quadratic root-shift law for this particular Schur-selected $A_1$ sequence. It is an exact theorem about the limit, not an extrapolation from finite numerical data. The higher-level numerical ratios, approximately $0.4939504899$, are consistency checks; they are not a certified decimal enclosure of the exact coefficient.
 
 ### Second-order regularity of the limiting $A_1$ characteristic
 
