@@ -6512,3 +6512,1017 @@ theorem schurSecondDerivativeFactors_bootstrap
   simpa [schurSecondDerivativeFactorsAt, state, b, c] using hbox
 
 end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The second c-partials at the initial Schur state are bounded by
+one on the bootstrap parameter interval. -/
+private theorem schurSecondDerivative_levelZero_cc_bounds
+    (c : ℝ)
+    (hcLower : (169 / 100 : ℝ) ≤ c)
+    (hcUpper : c ≤ (17 / 10 : ℝ)) :
+    |schurDerivativeP_cc 1 c| ≤ 1 ∧
+    |schurDerivativeQ_cc 1 c| ≤ 1 := by
+  have hcPos : 0 < c := by linarith
+  have hc3Lower : (469 / 100 : ℝ) ≤ c + 3 := by
+    linarith
+  have hcCubeLower :
+      (169 / 100 : ℝ) ^ 3 ≤ c ^ 3 := by
+    gcongr
+  have hc3CubeLower :
+      (469 / 100 : ℝ) ^ 3 ≤ (c + 3) ^ 3 := by
+    gcongr
+  have hdenLower :
+      (400 : ℝ) ≤ c ^ 3 * (c + 3) ^ 3 := by
+    calc
+      400 ≤ (169 / 100 : ℝ) ^ 3 * (469 / 100 : ℝ) ^ 3 := by
+        norm_num
+      _ ≤ c ^ 3 * (c + 3) ^ 3 :=
+        mul_le_mul hcCubeLower hc3CubeLower
+          (by norm_num) (by positivity)
+
+  have hcSqUpper : c ^ 2 ≤ (17 / 10 : ℝ) ^ 2 := by
+    nlinarith [mul_nonneg
+      (sub_nonneg.mpr hcUpper)
+      (add_nonneg hcPos.le (by norm_num : (0 : ℝ) ≤ 17 / 10))]
+  have hcCubeUpper : c ^ 3 ≤ (17 / 10 : ℝ) ^ 3 := by
+    calc
+      c ^ 3 = c * c ^ 2 := by ring
+      _ ≤ (17 / 10 : ℝ) * (17 / 10 : ℝ) ^ 2 :=
+        mul_le_mul hcUpper hcSqUpper
+          (sq_nonneg c) (by norm_num)
+      _ = (17 / 10 : ℝ) ^ 3 := by ring
+
+  have hpolyP :
+      9 + 9 * c + 3 * c ^ 2 + c ^ 3 ≤ 40 := by
+    nlinarith [hcUpper, hcSqUpper, hcCubeUpper]
+
+  have hpolyQ :
+      |9 + 9 * c + 3 * c ^ 2 - c ^ 3| ≤ 40 := by
+    rw [abs_le]
+    constructor <;> nlinarith [hcSqUpper, hcCubeUpper, hcPos]
+
+  have hPnum :
+      |4 * (9 + 9 * c + 3 * c ^ 2 + c ^ 3)| ≤ 200 := by
+    rw [abs_of_nonneg (by positivity :
+      0 ≤ 4 * (9 + 9 * c + 3 * c ^ 2 + c ^ 3))]
+    nlinarith [hpolyP]
+
+  have hQnum :
+      |-2 * (9 + 9 * c + 3 * c ^ 2 - c ^ 3)| ≤ 200 := by
+    calc
+      |-2 * (9 + 9 * c + 3 * c ^ 2 - c ^ 3)| =
+          2 * |9 + 9 * c + 3 * c ^ 2 - c ^ 3| := by
+        norm_num [abs_mul]
+      _ ≤ 80 := by nlinarith [hpolyQ]
+      _ ≤ 200 := by norm_num
+
+  have hdenPos : 0 < c ^ 3 * (c + 3) ^ 3 := by
+    positivity
+
+  constructor
+  · unfold schurDerivativeP_cc
+    norm_num
+    rw [abs_div, abs_of_pos hdenPos]
+    calc
+      |4 * (9 + 9 * c + 3 * c ^ 2 + c ^ 3)| /
+          (c ^ 3 * (c + 3) ^ 3) ≤
+        200 / (c ^ 3 * (c + 3) ^ 3) := by
+          apply div_le_div_of_nonneg_right
+          · simpa using hPnum
+          · exact le_of_lt hdenPos
+      _ ≤ 1 := by
+        apply (div_le_iff₀ hdenPos).2
+        linarith [hdenLower]
+  · unfold schurDerivativeQ_cc
+    norm_num
+    rw [abs_div, abs_of_pos hdenPos]
+    calc
+      |-(2 * (9 + 9 * c + 3 * c ^ 2 - c ^ 3))| /
+          (c ^ 3 * (c + 3) ^ 3) ≤
+        200 / (c ^ 3 * (c + 3) ^ 3) := by
+          apply div_le_div_of_nonneg_right
+          · simpa using hQnum
+          · exact le_of_lt hdenPos
+      _ ≤ 1 := by
+        apply (div_le_iff₀ hdenPos).2
+        linarith [hdenLower]
+
+
+/-- A single second-order trajectory step is bounded by the
+factor estimates already proved for the first and second partials. -/
+private theorem schurSecondDerivTrajectory_step_abs_bounds
+    (lam : ℝ) (n : ℕ)
+    (hFirst : schurDerivativeFactorsAt lam n)
+    (hSecond : schurSecondDerivativeFactorsAt lam n) :
+    |(schurSecondDerivTrajectory lam (n + 1)).1| ≤
+      |(schurSecondDerivTrajectory lam n).1| +
+      4 * (
+        |schurDerivativeOffDiagonal lam n| ^ 2 +
+        |(schurBoundaryTrajectory lam (2 - lam, 1) n).2| *
+          |(schurSecondDerivTrajectory lam n).2|) +
+      12 *
+        |(schurBoundaryTrajectory lam (2 - lam, 1) n).2| *
+        |schurDerivativeOffDiagonal lam n| *
+        (|schurDerivativeOffDiagonal lam n| +
+          |2 * schurDerivativeDiagonal lam n + 1 -
+            schurDerivativeOffDiagonal lam n|) +
+      100 *
+        |(schurBoundaryTrajectory lam (2 - lam, 1) n).2| ^ 2 *
+        (|schurDerivativeOffDiagonal lam n| ^ 2 +
+          2 * |schurDerivativeOffDiagonal lam n| *
+            |2 * schurDerivativeDiagonal lam n + 1 -
+              schurDerivativeOffDiagonal lam n| +
+          |2 * schurDerivativeDiagonal lam n + 1 -
+            schurDerivativeOffDiagonal lam n| ^ 2 +
+          |(schurSecondDerivTrajectory lam n).2| +
+          |2 * (schurSecondDerivTrajectory lam n).1 -
+            (schurSecondDerivTrajectory lam n).2|) ∧
+    |(schurSecondDerivTrajectory lam (n + 1)).2| ≤
+      2 * (
+        |schurDerivativeOffDiagonal lam n| ^ 2 +
+        |(schurBoundaryTrajectory lam (2 - lam, 1) n).2| *
+          |(schurSecondDerivTrajectory lam n).2|) +
+      12 *
+        |(schurBoundaryTrajectory lam (2 - lam, 1) n).2| *
+        |schurDerivativeOffDiagonal lam n| *
+        (|schurDerivativeOffDiagonal lam n| +
+          |2 * schurDerivativeDiagonal lam n + 1 -
+            schurDerivativeOffDiagonal lam n|) +
+      100 *
+        |(schurBoundaryTrajectory lam (2 - lam, 1) n).2| ^ 2 *
+        (|schurDerivativeOffDiagonal lam n| ^ 2 +
+          2 * |schurDerivativeOffDiagonal lam n| *
+            |2 * schurDerivativeDiagonal lam n + 1 -
+              schurDerivativeOffDiagonal lam n| +
+          |2 * schurDerivativeDiagonal lam n + 1 -
+            schurDerivativeOffDiagonal lam n| ^ 2 +
+          |(schurSecondDerivTrajectory lam n).2| +
+          |2 * (schurSecondDerivTrajectory lam n).1 -
+            (schurSecondDerivTrajectory lam n).2|) := by
+  let state := schurBoundaryTrajectory lam (2 - lam, 1) n
+  let b : ℝ := state.2
+  let c : ℝ := schurMidpointPivot state.1 state.2 lam
+  let A : ℝ := schurDerivativeDiagonal lam n
+  let B : ℝ := schurDerivativeOffDiagonal lam n
+  let C : ℝ := (schurSecondDerivTrajectory lam n).1
+  let D : ℝ := (schurSecondDerivTrajectory lam n).2
+  let c1 : ℝ := 2 * A + 1 - B
+  let c2 : ℝ := 2 * C - D
+
+  have hF :
+      |schurDerivativeP b c| ≤ 2 ∧
+      |schurDerivativeQ b c| ≤ 1 ∧
+      |schurDerivativeP_b b c| ≤ 3 ∧
+      |schurDerivativeP_c b c| ≤ 3 ∧
+      |schurDerivativeQ_b b c| ≤ 3 ∧
+      |schurDerivativeQ_c b c| ≤ 3 := by
+    simpa [schurDerivativeFactorsAt, state, b, c] using hFirst
+
+  have hS :
+      |schurDerivativeP_bb b c| ≤ 100 ∧
+      |schurDerivativeP_bc b c| ≤ 100 ∧
+      |schurDerivativeP_cc b c| ≤ 100 ∧
+      |schurDerivativeQ_bb b c| ≤ 100 ∧
+      |schurDerivativeQ_bc b c| ≤ 100 ∧
+      |schurDerivativeQ_cc b c| ≤ 100 := by
+    simpa [schurSecondDerivativeFactorsAt, state, b, c] using hSecond
+
+  rcases hF with ⟨hP, hQ, hPb, hPc, hQb, hQc⟩
+  rcases hS with ⟨hPbb, hPbc, hPcc, hQbb, hQbc, hQcc⟩
+
+  have hupdate :=
+    schurSecondDerivativeUpdates_abs_bounds
+      b c B C D c1 c2
+      hP hQ hPb hPc hQb hQc
+      hPbb hPbc hPcc hQbb hQbc hQcc
+
+  constructor
+  · simpa [schurSecondDerivTrajectory, schurSecondDiagonalUpdate,
+      schurDerivativeDiagonal, schurDerivativeOffDiagonal,
+      state, b, c, A, B, C, D, c1, c2] using hupdate.1
+  · simpa [schurSecondDerivTrajectory, schurSecondOffDiagonalUpdate,
+      schurDerivativeDiagonal, schurDerivativeOffDiagonal,
+      state, b, c, A, B, C, D, c1, c2] using hupdate.2
+
+
+private theorem schurSecondDerivTrajectory_prefix_levelTwo
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    |(schurSecondDerivTrajectory lam 1).1| ≤ 1 ∧
+    |(schurSecondDerivTrajectory lam 1).2| ≤ 1 ∧
+    |(schurSecondDerivTrajectory lam 2).1| ≤ 20 ∧
+    |(schurSecondDerivTrajectory lam 2).2| ≤ 20 := by
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+  have hlamLower : (1309 / 1000 : ℝ) ≤ lam :=
+    le_trans hwindow.1 hlam.1
+  have hlamUpper : lam ≤ (131 / 100 : ℝ) :=
+    le_trans hlam.2 hwindow.2.2.2
+
+  have hcLower : (169 / 100 : ℝ) ≤ 3 - lam := by
+    linarith
+  have hcUpper : 3 - lam ≤ (17 / 10 : ℝ) := by
+    linarith
+
+  have hzeroCC :=
+    schurSecondDerivative_levelZero_cc_bounds
+      (3 - lam) hcLower hcUpper
+
+  have hCeq :
+      (schurSecondDerivTrajectory lam 1).1 =
+        -schurDerivativeP_cc 1 (3 - lam) := by
+    simp [schurSecondDerivTrajectory, schurSecondDiagonalUpdate,
+      schurMidpointPivot, schurBoundaryTrajectory, schurDerivTrajectory]
+    rw [show 2 * (2 - lam) + lam - 1 = 3 - lam by ring]
+    norm_num
+
+  have hDeq :
+      (schurSecondDerivTrajectory lam 1).2 =
+        -schurDerivativeQ_cc 1 (3 - lam) := by
+    simp [schurSecondDerivTrajectory, schurSecondOffDiagonalUpdate,
+      schurMidpointPivot, schurBoundaryTrajectory, schurDerivTrajectory]
+    rw [show 2 * (2 - lam) + lam - 1 = 3 - lam by ring]
+    norm_num
+
+  have hC1 : |(schurSecondDerivTrajectory lam 1).1| ≤ 1 := by
+    rw [hCeq]
+    simpa using hzeroCC.1
+  have hD1 : |(schurSecondDerivTrajectory lam 1).2| ≤ 1 := by
+    rw [hDeq]
+    simpa using hzeroCC.2
+
+  have hfirstPrefix := schurDerivTrajectory_prefix_bounds lam hlam
+  have hA1 : |schurDerivativeDiagonal lam 1| ≤ (4 / 3 : ℝ) :=
+    hfirstPrefix.1
+  have hB1 : |schurDerivativeOffDiagonal lam 1| ≤ (1 / 10 : ℝ) :=
+    hfirstPrefix.2.1
+  have hA2 : |schurDerivativeDiagonal lam 2| ≤ (187 / 100 : ℝ) :=
+    hfirstPrefix.2.2.1
+  have hB2 : |schurDerivativeOffDiagonal lam 2| ≤ 1 :=
+    hfirstPrefix.2.2.2.1
+  have hA3 : |schurDerivativeDiagonal lam 3| ≤ (19 / 10 : ℝ) :=
+    hfirstPrefix.2.2.2.2.1
+  have hB3 : |schurDerivativeOffDiagonal lam 3| ≤ 1 :=
+    hfirstPrefix.2.2.2.2.2
+
+  let A1 := schurDerivativeDiagonal lam 1
+  let B1 := schurDerivativeOffDiagonal lam 1
+  let C1 := (schurSecondDerivTrajectory lam 1).1
+  let D1 := (schurSecondDerivTrajectory lam 1).2
+  let b1 := (schurBoundaryTrajectory lam (2 - lam, 1) 1).2
+  let c1 := 2 * A1 + 1 - B1
+  let c2 := 2 * C1 - D1
+
+  have hA1' : |A1| ≤ (4 / 3 : ℝ) := by simpa [A1] using hA1
+  have hB1' : |B1| ≤ (1 / 10 : ℝ) := by simpa [B1] using hB1
+  have hC1' : |C1| ≤ 1 := by simpa [C1] using hC1
+  have hD1' : |D1| ≤ 1 := by simpa [D1] using hD1
+
+  have hstate1 := schurBootstrap_levelOne_state_box lam hlam
+  have hb1Lower : -(9 / 100 : ℝ) ≤ b1 := by
+    calc
+      -(9 / 100 : ℝ) ≤
+          -(8710298126456400450881962728061450813934618792872 /
+            10 ^ 50 : ℝ) := by norm_num
+      _ ≤ b1 := by simpa [b1] using hstate1.2.1
+  have hb1Upper : b1 ≤ (9 / 100 : ℝ) := by
+    have h := hstate1.2.2
+    exact le_trans (by simpa [b1] using h) (by norm_num)
+  have hb1 : |b1| ≤ (9 / 100 : ℝ) :=
+    abs_le.mpr ⟨hb1Lower, hb1Upper⟩
+
+  have hc1 : |c1| ≤ 4 := by
+    have hA := abs_le.mp hA1'
+    have hB := abs_le.mp hB1'
+    rw [abs_le]
+    constructor <;> dsimp [c1] <;> linarith
+
+  have hc2 : |c2| ≤ 3 := by
+    have hC := abs_le.mp hC1'
+    have hD := abs_le.mp hD1'
+    rw [abs_le]
+    constructor <;> dsimp [c2] <;> linarith
+
+  have hB1sq : |B1| ^ 2 ≤ (1 / 10 : ℝ) ^ 2 := by
+    calc
+      |B1| ^ 2 = |B1| * |B1| := by ring
+      _ ≤ (1 / 10 : ℝ) * |B1| :=
+        mul_le_mul_of_nonneg_right hB1' (abs_nonneg B1)
+      _ ≤ (1 / 10 : ℝ) * (1 / 10 : ℝ) :=
+        mul_le_mul_of_nonneg_left hB1' (by norm_num)
+      _ = (1 / 10 : ℝ) ^ 2 := by ring
+  have hb1D1 :
+      |b1| * |D1| ≤ (9 / 100 : ℝ) := by
+    calc
+      |b1| * |D1| ≤ |b1| * 1 :=
+        mul_le_mul_of_nonneg_left hD1' (abs_nonneg b1)
+      _ ≤ (9 / 100 : ℝ) :=
+        le_trans (by simpa using hb1) (by norm_num)
+  have hu1 :
+      |B1| ^ 2 + |b1| * |D1| ≤ (1 / 10 : ℝ) := by
+    nlinarith [hB1sq, hb1D1]
+
+  have hv1 : |B1| + |c1| ≤ (41 / 10 : ℝ) := by
+    linarith [hB1', hc1]
+
+  have hprod1 : |b1| * |B1| ≤
+      (9 / 100 : ℝ) * (1 / 10 : ℝ) := by
+    calc
+      |b1| * |B1| ≤ (9 / 100 : ℝ) * |B1| :=
+        mul_le_mul_of_nonneg_right hb1 (abs_nonneg B1)
+      _ ≤ (9 / 100 : ℝ) * (1 / 10 : ℝ) :=
+        mul_le_mul_of_nonneg_left hB1' (by norm_num)
+
+  have hprodV1 :
+      |b1| * |B1| * (|B1| + |c1|) ≤
+        (9 / 100 : ℝ) * (1 / 10 : ℝ) * (41 / 10 : ℝ) := by
+    calc
+      |b1| * |B1| * (|B1| + |c1|) ≤
+          ((9 / 100 : ℝ) * (1 / 10 : ℝ)) *
+            (|B1| + |c1|) :=
+        mul_le_mul_of_nonneg_right hprod1 (by positivity)
+      _ ≤ (9 / 100 : ℝ) * (1 / 10 : ℝ) * (41 / 10 : ℝ) :=
+        mul_le_mul_of_nonneg_left hv1 (by positivity)
+
+  have hcross1 :
+      12 * |b1| * |B1| * (|B1| + |c1|) ≤ (1 / 2 : ℝ) := by
+    calc
+      12 * |b1| * |B1| * (|B1| + |c1|) =
+          12 * (|b1| * |B1| * (|B1| + |c1|)) := by ring
+      _ ≤ 12 * ((9 / 100 : ℝ) * (1 / 10 : ℝ) * (41 / 10 : ℝ)) :=
+        mul_le_mul_of_nonneg_left hprodV1 (by norm_num)
+      _ ≤ (1 / 2 : ℝ) := by norm_num
+
+  have hBC1 : |B1| * |c1| ≤ (2 / 5 : ℝ) := by
+    calc
+      |B1| * |c1| ≤ (1 / 10 : ℝ) * |c1| :=
+        mul_le_mul_of_nonneg_right hB1' (abs_nonneg c1)
+      _ ≤ (1 / 10 : ℝ) * 4 :=
+        mul_le_mul_of_nonneg_left hc1 (by norm_num)
+      _ ≤ (2 / 5 : ℝ) := by norm_num
+
+  have hc1sq : |c1| ^ 2 ≤ 16 := by
+    calc
+      |c1| ^ 2 = |c1| * |c1| := by ring
+      _ ≤ 4 * |c1| :=
+        mul_le_mul_of_nonneg_right hc1 (abs_nonneg c1)
+      _ ≤ 4 * 4 :=
+        mul_le_mul_of_nonneg_left hc1 (by norm_num)
+      _ = 16 := by norm_num
+
+  have hcrossTerm :
+      2 * |B1| * |c1| ≤ (4 / 5 : ℝ) := by
+    calc
+      2 * |B1| * |c1| = 2 * (|B1| * |c1|) := by ring
+      _ ≤ 2 * (2 / 5 : ℝ) :=
+        mul_le_mul_of_nonneg_left hBC1 (by norm_num)
+      _ = (4 / 5 : ℝ) := by norm_num
+
+  have hw1 :
+      |B1| ^ 2 + 2 * |B1| * |c1| + |c1| ^ 2 +
+        |D1| + |c2| ≤ 21 := by
+    calc
+      _ ≤ (1 / 10 : ℝ) ^ 2 + (4 / 5 : ℝ) +
+          16 + 1 + 3 := by
+        exact add_le_add
+          (add_le_add
+            (add_le_add
+              (add_le_add hB1sq hcrossTerm)
+              hc1sq)
+            hD1')
+          hc2
+      _ ≤ 21 := by norm_num
+
+  have hb1sq : |b1| ^ 2 ≤ (9 / 100 : ℝ) ^ 2 := by
+    calc
+      |b1| ^ 2 = |b1| * |b1| := by ring
+      _ ≤ (9 / 100 : ℝ) * |b1| :=
+        mul_le_mul_of_nonneg_right hb1 (abs_nonneg b1)
+      _ ≤ (9 / 100 : ℝ) * (9 / 100 : ℝ) :=
+        mul_le_mul_of_nonneg_left hb1 (by norm_num)
+      _ = (9 / 100 : ℝ) ^ 2 := by ring
+  have hcurvProd1 :
+      |b1| ^ 2 *
+        (|B1| ^ 2 + 2 * |B1| * |c1| + |c1| ^ 2 +
+          |D1| + |c2|) ≤
+        (9 / 100 : ℝ) ^ 2 * 21 := by
+    calc
+      |b1| ^ 2 *
+          (|B1| ^ 2 + 2 * |B1| * |c1| + |c1| ^ 2 +
+            |D1| + |c2|) ≤
+          (9 / 100 : ℝ) ^ 2 *
+            (|B1| ^ 2 + 2 * |B1| * |c1| + |c1| ^ 2 +
+              |D1| + |c2|) :=
+        mul_le_mul_of_nonneg_right hb1sq (by positivity)
+      _ ≤ (9 / 100 : ℝ) ^ 2 * 21 :=
+        mul_le_mul_of_nonneg_left hw1 (by positivity)
+
+  have hcurv1 :
+      100 * |b1| ^ 2 *
+        (|B1| ^ 2 + 2 * |B1| * |c1| + |c1| ^ 2 +
+          |D1| + |c2|) ≤ 18 := by
+    nlinarith [hcurvProd1]
+
+  have hFirst1 : schurDerivativeFactorsAt lam 1 := by
+    simpa [schurDerivativeFactorsAt] using
+      schurDerivativeFactors_levelOne lam hlam
+  have hSecond1 :=
+    schurSecondDerivativeFactors_bootstrap lam hlam 1
+  have hstep1 :=
+    schurSecondDerivTrajectory_step_abs_bounds
+      lam 1 hFirst1 hSecond1
+
+  have hstep1A :
+      |(schurSecondDerivTrajectory lam 2).1| ≤
+        |C1| + 4 * (|B1| ^ 2 + |b1| * |D1|) +
+          12 * |b1| * |B1| * (|B1| + |c1|) +
+          100 * |b1| ^ 2 *
+            (|B1| ^ 2 + 2 * |B1| * |c1| +
+              |c1| ^ 2 + |D1| + |c2|) := by
+    simpa [A1, B1, C1, D1, b1, c1, c2,
+      schurDerivativeDiagonal, schurDerivativeOffDiagonal] using hstep1.1
+
+  have hC2 : |(schurSecondDerivTrajectory lam 2).1| ≤ 20 := by
+    calc
+      |(schurSecondDerivTrajectory lam 2).1| ≤
+          |C1| + 4 * (|B1| ^ 2 + |b1| * |D1|) +
+            12 * |b1| * |B1| * (|B1| + |c1|) +
+            100 * |b1| ^ 2 *
+              (|B1| ^ 2 + 2 * |B1| * |c1| +
+                |c1| ^ 2 + |D1| + |c2|) := hstep1A
+      _ ≤ 1 + 4 * (1 / 10 : ℝ) + 1 / 2 + 18 := by
+        linarith [hC1', hu1, hcross1, hcurv1]
+      _ ≤ 20 := by norm_num
+
+  have hstep1B :
+      |(schurSecondDerivTrajectory lam 2).2| ≤
+        2 * (|B1| ^ 2 + |b1| * |D1|) +
+          12 * |b1| * |B1| * (|B1| + |c1|) +
+          100 * |b1| ^ 2 *
+            (|B1| ^ 2 + 2 * |B1| * |c1| +
+              |c1| ^ 2 + |D1| + |c2|) := by
+    simpa [A1, B1, C1, D1, b1, c1, c2,
+      schurDerivativeDiagonal, schurDerivativeOffDiagonal] using hstep1.2
+
+  have hD2 : |(schurSecondDerivTrajectory lam 2).2| ≤ 20 := by
+    calc
+      |(schurSecondDerivTrajectory lam 2).2| ≤
+          2 * (|B1| ^ 2 + |b1| * |D1|) +
+            12 * |b1| * |B1| * (|B1| + |c1|) +
+            100 * |b1| ^ 2 *
+              (|B1| ^ 2 + 2 * |B1| * |c1| +
+                |c1| ^ 2 + |D1| + |c2|) := hstep1B
+      _ ≤ 2 * (1 / 10 : ℝ) + 1 / 2 + 18 := by
+        linarith [hu1, hcross1, hcurv1]
+      _ ≤ 20 := by norm_num
+  exact ⟨hC1, hD1, hC2, hD2⟩
+
+private theorem schurSecondDerivTrajectory_prefix_levelThree
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (hC2 : |(schurSecondDerivTrajectory lam 2).1| ≤ 20)
+    (hD2 : |(schurSecondDerivTrajectory lam 2).2| ≤ 20) :
+    |(schurSecondDerivTrajectory lam 3).1| ≤ 26 ∧
+    |(schurSecondDerivTrajectory lam 3).2| ≤ 4 := by
+  have hfirstPrefix := schurDerivTrajectory_prefix_bounds lam hlam
+  have hA2 : |schurDerivativeDiagonal lam 2| ≤ (187 / 100 : ℝ) :=
+    hfirstPrefix.2.2.1
+  have hB2 : |schurDerivativeOffDiagonal lam 2| ≤ 1 :=
+    hfirstPrefix.2.2.2.1
+  have hA3 : |schurDerivativeDiagonal lam 3| ≤ (19 / 10 : ℝ) :=
+    hfirstPrefix.2.2.2.2.1
+  have hB3 : |schurDerivativeOffDiagonal lam 3| ≤ 1 :=
+    hfirstPrefix.2.2.2.2.2
+  let A2 := schurDerivativeDiagonal lam 2
+  let B2 := schurDerivativeOffDiagonal lam 2
+  let C2 := (schurSecondDerivTrajectory lam 2).1
+  let D2 := (schurSecondDerivTrajectory lam 2).2
+  let b2 := (schurBoundaryTrajectory lam (2 - lam, 1) 2).2
+  let c12 := 2 * A2 + 1 - B2
+  let c22 := 2 * C2 - D2
+
+  have hA2' : |A2| ≤ (187 / 100 : ℝ) := by simpa [A2] using hA2
+  have hB2' : |B2| ≤ 1 := by simpa [B2] using hB2
+  have hC2' : |C2| ≤ 20 := by simpa [C2] using hC2
+  have hD2' : |D2| ≤ 20 := by simpa [D2] using hD2
+
+  have hstate2 := schurBootstrap_levelTwo_state_box lam hlam
+  have hb2Lower : -(7 / 1000 : ℝ) ≤ b2 := by
+    simpa [b2] using hstate2.2.1
+  have hb2Upper : b2 ≤ 0 := by
+    simpa [b2] using hstate2.2.2
+  have hb2 : |b2| ≤ (7 / 1000 : ℝ) :=
+    abs_le.mpr ⟨hb2Lower, le_trans hb2Upper (by norm_num)⟩
+
+  have hc12 : |c12| ≤ 6 := by
+    rcases abs_le.mp hA2' with ⟨hA2lo, hA2hi⟩
+    rcases abs_le.mp hB2' with ⟨hB2lo, hB2hi⟩
+    change |2 * A2 + 1 - B2| ≤ 6
+    rw [abs_le]
+    constructor
+    · linarith only [hA2lo, hB2hi]
+    · linarith only [hA2hi, hB2lo]
+
+  have hc22 : |c22| ≤ 60 := by
+    rcases abs_le.mp hC2' with ⟨hC2lo, hC2hi⟩
+    rcases abs_le.mp hD2' with ⟨hD2lo, hD2hi⟩
+    change |2 * C2 - D2| ≤ 60
+    rw [abs_le]
+    constructor
+    · linarith only [hC2lo, hD2hi]
+    · linarith only [hC2hi, hD2lo]
+
+  have hB2sq : |B2| ^ 2 ≤ 1 := by
+    calc
+      |B2| ^ 2 = |B2| * |B2| := by rw [pow_two]
+      _ ≤ 1 * 1 :=
+        mul_le_mul hB2' hB2' (abs_nonneg B2) (by norm_num)
+      _ = 1 := by norm_num
+  have hb2D2 : |b2| * |D2| ≤ (7 / 50 : ℝ) := by
+    calc
+      |b2| * |D2| ≤ |b2| * 20 :=
+        mul_le_mul_of_nonneg_left hD2' (abs_nonneg b2)
+      _ ≤ (7 / 1000 : ℝ) * 20 :=
+        mul_le_mul_of_nonneg_right hb2 (by norm_num)
+      _ = (7 / 50 : ℝ) := by norm_num
+  have hu2 :
+      |B2| ^ 2 + |b2| * |D2| ≤ (23 / 20 : ℝ) := by
+    calc
+      |B2| ^ 2 + |b2| * |D2| ≤ 1 + 7 / 50 :=
+        add_le_add hB2sq hb2D2
+      _ ≤ (23 / 20 : ℝ) := by norm_num
+
+  have hv2 : |B2| + |c12| ≤ 7 := by
+    calc
+      |B2| + |c12| ≤ 1 + 6 :=
+        add_le_add hB2' hc12
+      _ ≤ 7 := by norm_num
+
+  have hprod2 : |b2| * |B2| ≤ (7 / 1000 : ℝ) := by
+    calc
+      |b2| * |B2| ≤ |b2| * 1 :=
+        mul_le_mul_of_nonneg_left hB2' (abs_nonneg b2)
+      _ ≤ (7 / 1000 : ℝ) :=
+        le_trans (by simpa using hb2) (by norm_num)
+
+  have hprodV2 :
+      |b2| * |B2| * (|B2| + |c12|) ≤
+        (7 / 1000 : ℝ) * 7 := by
+    calc
+      |b2| * |B2| * (|B2| + |c12|) ≤
+          (7 / 1000 : ℝ) * (|B2| + |c12|) :=
+        mul_le_mul_of_nonneg_right hprod2 (by positivity)
+      _ ≤ (7 / 1000 : ℝ) * 7 :=
+        mul_le_mul_of_nonneg_left hv2 (by norm_num)
+
+  have hcross2 :
+      12 * |b2| * |B2| * (|B2| + |c12|) ≤ (3 / 5 : ℝ) := by
+    calc
+      12 * |b2| * |B2| * (|B2| + |c12|) =
+          12 * (|b2| * |B2| * (|B2| + |c12|)) := by ring
+      _ ≤ 12 * ((7 / 1000 : ℝ) * 7) :=
+        mul_le_mul_of_nonneg_left hprodV2 (by norm_num)
+      _ ≤ (3 / 5 : ℝ) := by norm_num
+
+  have hBC2 : |B2| * |c12| ≤ 6 := by
+    calc
+      |B2| * |c12| ≤ 1 * |c12| :=
+        mul_le_mul_of_nonneg_right hB2' (abs_nonneg c12)
+      _ ≤ 1 * 6 :=
+        mul_le_mul_of_nonneg_left hc12 (by norm_num)
+      _ = 6 := by norm_num
+  have hcrossTerm2 : 2 * |B2| * |c12| ≤ 12 := by
+    calc
+      2 * |B2| * |c12| =
+          2 * (|B2| * |c12|) := by ring
+      _ ≤ 2 * 6 :=
+        mul_le_mul_of_nonneg_left hBC2 (by norm_num)
+      _ = 12 := by norm_num
+
+  have hc12sq : |c12| ^ 2 ≤ 36 := by
+    calc
+      |c12| ^ 2 = |c12| * |c12| := by rw [pow_two]
+      _ ≤ 6 * 6 :=
+        mul_le_mul hc12 hc12 (abs_nonneg c12) (by norm_num)
+      _ = 36 := by norm_num
+  have hw2 :
+      |B2| ^ 2 + 2 * |B2| * |c12| + |c12| ^ 2 +
+        |D2| + |c22| ≤ 130 := by
+    calc
+      |B2| ^ 2 + 2 * |B2| * |c12| + |c12| ^ 2 +
+          |D2| + |c22| ≤ 1 + 12 + 36 + 20 + 60 := by
+        exact add_le_add
+          (add_le_add
+            (add_le_add
+              (add_le_add hB2sq hcrossTerm2)
+              hc12sq)
+            hD2')
+          hc22
+      _ ≤ 130 := by norm_num
+
+  have hb2sq : |b2| ^ 2 ≤ (7 / 1000 : ℝ) ^ 2 := by
+    calc
+      |b2| ^ 2 = |b2| * |b2| := by rw [pow_two]
+      _ ≤ (7 / 1000 : ℝ) * (7 / 1000 : ℝ) :=
+        mul_le_mul hb2 hb2 (abs_nonneg b2) (by norm_num)
+      _ = (7 / 1000 : ℝ) ^ 2 := by ring
+  have hcurvBase2Nonneg :
+      0 ≤ |B2| ^ 2 + 2 * |B2| * |c12| + |c12| ^ 2 +
+        |D2| + |c22| := by
+    exact add_nonneg
+      (add_nonneg
+        (add_nonneg
+          (add_nonneg
+            (sq_nonneg (|B2|))
+            (mul_nonneg
+              (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2)
+                (abs_nonneg B2))
+              (abs_nonneg c12)))
+          (sq_nonneg (|c12|)))
+        (abs_nonneg D2))
+      (abs_nonneg c22)
+
+  have hcurvProd2 :
+      |b2| ^ 2 *
+        (|B2| ^ 2 + 2 * |B2| * |c12| + |c12| ^ 2 +
+          |D2| + |c22|) ≤
+        (7 / 1000 : ℝ) ^ 2 * 130 := by
+    calc
+      |b2| ^ 2 *
+          (|B2| ^ 2 + 2 * |B2| * |c12| + |c12| ^ 2 +
+            |D2| + |c22|) ≤
+          (7 / 1000 : ℝ) ^ 2 *
+            (|B2| ^ 2 + 2 * |B2| * |c12| + |c12| ^ 2 +
+              |D2| + |c22|) :=
+        mul_le_mul_of_nonneg_right hb2sq hcurvBase2Nonneg
+      _ ≤ (7 / 1000 : ℝ) ^ 2 * 130 :=
+        mul_le_mul_of_nonneg_left hw2
+          (by norm_num : (0 : ℝ) ≤ (7 / 1000 : ℝ) ^ 2)
+
+  have hcurv2 :
+      100 * |b2| ^ 2 *
+        (|B2| ^ 2 + 2 * |B2| * |c12| + |c12| ^ 2 +
+          |D2| + |c22|) ≤ (7 / 10 : ℝ) := by
+    calc
+      100 * |b2| ^ 2 *
+          (|B2| ^ 2 + 2 * |B2| * |c12| + |c12| ^ 2 +
+            |D2| + |c22|) =
+          100 * (|b2| ^ 2 *
+            (|B2| ^ 2 + 2 * |B2| * |c12| + |c12| ^ 2 +
+              |D2| + |c22|)) := by ring
+      _ ≤ 100 * ((7 / 1000 : ℝ) ^ 2 * 130) :=
+        mul_le_mul_of_nonneg_left hcurvProd2 (by norm_num)
+      _ ≤ (7 / 10 : ℝ) := by norm_num
+
+  have hFirst2 : schurDerivativeFactorsAt lam 2 := by
+    simpa [schurDerivativeFactorsAt] using
+      schurDerivativeFactors_levelTwo lam hlam
+  have hSecond2 :=
+    schurSecondDerivativeFactors_bootstrap lam hlam 2
+  have hstep2 :=
+    schurSecondDerivTrajectory_step_abs_bounds
+      lam 2 hFirst2 hSecond2
+
+  have hstep2A :
+      |(schurSecondDerivTrajectory lam 3).1| ≤
+        |C2| + 4 * (|B2| ^ 2 + |b2| * |D2|) +
+          12 * |b2| * |B2| * (|B2| + |c12|) +
+          100 * |b2| ^ 2 *
+            (|B2| ^ 2 + 2 * |B2| * |c12| +
+              |c12| ^ 2 + |D2| + |c22|) := by
+    simpa [A2, B2, C2, D2, b2, c12, c22,
+      schurDerivativeDiagonal, schurDerivativeOffDiagonal] using hstep2.1
+
+  have hC3 : |(schurSecondDerivTrajectory lam 3).1| ≤ 26 := by
+    calc
+      |(schurSecondDerivTrajectory lam 3).1| ≤
+          |C2| + 4 * (|B2| ^ 2 + |b2| * |D2|) +
+            12 * |b2| * |B2| * (|B2| + |c12|) +
+            100 * |b2| ^ 2 *
+              (|B2| ^ 2 + 2 * |B2| * |c12| +
+                |c12| ^ 2 + |D2| + |c22|) := hstep2A
+      _ ≤ 20 + 4 * (23 / 20 : ℝ) + 3 / 5 + 7 / 10 := by
+        have h4u2 :
+            4 * (|B2| ^ 2 + |b2| * |D2|) ≤
+              4 * (23 / 20 : ℝ) :=
+          mul_le_mul_of_nonneg_left hu2 (by norm_num)
+        exact add_le_add
+          (add_le_add (add_le_add hC2' h4u2) hcross2)
+          hcurv2
+      _ ≤ 26 := by norm_num
+
+  have hstep2B :
+      |(schurSecondDerivTrajectory lam 3).2| ≤
+        2 * (|B2| ^ 2 + |b2| * |D2|) +
+          12 * |b2| * |B2| * (|B2| + |c12|) +
+          100 * |b2| ^ 2 *
+            (|B2| ^ 2 + 2 * |B2| * |c12| +
+              |c12| ^ 2 + |D2| + |c22|) := by
+    simpa [A2, B2, C2, D2, b2, c12, c22,
+      schurDerivativeDiagonal, schurDerivativeOffDiagonal] using hstep2.2
+
+  have hD3 : |(schurSecondDerivTrajectory lam 3).2| ≤ 4 := by
+    calc
+      |(schurSecondDerivTrajectory lam 3).2| ≤
+          2 * (|B2| ^ 2 + |b2| * |D2|) +
+            12 * |b2| * |B2| * (|B2| + |c12|) +
+            100 * |b2| ^ 2 *
+              (|B2| ^ 2 + 2 * |B2| * |c12| +
+                |c12| ^ 2 + |D2| + |c22|) := hstep2B
+      _ ≤ 2 * (23 / 20 : ℝ) + 3 / 5 + 7 / 10 := by
+        have h2u2 :
+            2 * (|B2| ^ 2 + |b2| * |D2|) ≤
+              2 * (23 / 20 : ℝ) :=
+          mul_le_mul_of_nonneg_left hu2 (by norm_num)
+        exact add_le_add (add_le_add h2u2 hcross2) hcurv2
+      _ ≤ 4 := by norm_num
+  exact ⟨hC3, hD3⟩
+
+private theorem schurSecondDerivTrajectory_prefix_levelFour
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (hC3 : |(schurSecondDerivTrajectory lam 3).1| ≤ 26)
+    (hD3 : |(schurSecondDerivTrajectory lam 3).2| ≤ 4) :
+    |(schurSecondDerivTrajectory lam 4).1| ≤ 32 ∧
+    |(schurSecondDerivTrajectory lam 4).2| ≤ 3 := by
+  have hfirstPrefix := schurDerivTrajectory_prefix_bounds lam hlam
+  have hA3 : |schurDerivativeDiagonal lam 3| ≤ (19 / 10 : ℝ) :=
+    hfirstPrefix.2.2.2.2.1
+  have hB3 : |schurDerivativeOffDiagonal lam 3| ≤ 1 :=
+    hfirstPrefix.2.2.2.2.2
+  let A3 := schurDerivativeDiagonal lam 3
+  let B3 := schurDerivativeOffDiagonal lam 3
+  let C3 := (schurSecondDerivTrajectory lam 3).1
+  let D3 := (schurSecondDerivTrajectory lam 3).2
+  let b3 := (schurBoundaryTrajectory lam (2 - lam, 1) 3).2
+  let c13 := 2 * A3 + 1 - B3
+  let c23 := 2 * C3 - D3
+
+  have hA3' : |A3| ≤ (19 / 10 : ℝ) := by simpa [A3] using hA3
+  have hB3' : |B3| ≤ 1 := by simpa [B3] using hB3
+  have hC3' : |C3| ≤ 26 := by simpa [C3] using hC3
+  have hD3' : |D3| ≤ 4 := by simpa [D3] using hD3
+
+  have hstate3 := schurBootstrap_levelThree_state_box lam hlam
+  have hb3Lower : -(1 / 20000 : ℝ) ≤ b3 := by
+    simpa [b3] using hstate3.2.1
+  have hb3Upper : b3 ≤ 0 := by
+    simpa [b3] using hstate3.2.2
+  have hb3 : |b3| ≤ (1 / 20000 : ℝ) :=
+    abs_le.mpr ⟨hb3Lower, le_trans hb3Upper (by norm_num)⟩
+
+  have hc13 : |c13| ≤ 6 := by
+    rcases abs_le.mp hA3' with ⟨hA3lo, hA3hi⟩
+    rcases abs_le.mp hB3' with ⟨hB3lo, hB3hi⟩
+    change |2 * A3 + 1 - B3| ≤ 6
+    rw [abs_le]
+    constructor
+    · linarith only [hA3lo, hB3hi]
+    · linarith only [hA3hi, hB3lo]
+
+  have hc23 : |c23| ≤ 56 := by
+    rcases abs_le.mp hC3' with ⟨hC3lo, hC3hi⟩
+    rcases abs_le.mp hD3' with ⟨hD3lo, hD3hi⟩
+    change |2 * C3 - D3| ≤ 56
+    rw [abs_le]
+    constructor
+    · linarith only [hC3lo, hD3hi]
+    · linarith only [hC3hi, hD3lo]
+
+  have hB3sq : |B3| ^ 2 ≤ 1 := by
+    calc
+      |B3| ^ 2 = |B3| * |B3| := by rw [pow_two]
+      _ ≤ 1 * 1 :=
+        mul_le_mul hB3' hB3' (abs_nonneg B3) (by norm_num)
+      _ = 1 := by norm_num
+  have hb3D3 : |b3| * |D3| ≤ (1 / 5000 : ℝ) := by
+    calc
+      |b3| * |D3| ≤ |b3| * 4 :=
+        mul_le_mul_of_nonneg_left hD3' (abs_nonneg b3)
+      _ ≤ (1 / 20000 : ℝ) * 4 :=
+        mul_le_mul_of_nonneg_right hb3 (by norm_num)
+      _ = (1 / 5000 : ℝ) := by norm_num
+  have hu3 :
+      |B3| ^ 2 + |b3| * |D3| ≤ (1001 / 1000 : ℝ) := by
+    calc
+      |B3| ^ 2 + |b3| * |D3| ≤ 1 + 1 / 5000 :=
+        add_le_add hB3sq hb3D3
+      _ ≤ (1001 / 1000 : ℝ) := by norm_num
+
+  have hv3 : |B3| + |c13| ≤ 7 := by
+    calc
+      |B3| + |c13| ≤ 1 + 6 :=
+        add_le_add hB3' hc13
+      _ ≤ 7 := by norm_num
+
+  have hprod3 : |b3| * |B3| ≤ (1 / 20000 : ℝ) := by
+    calc
+      |b3| * |B3| ≤ |b3| * 1 :=
+        mul_le_mul_of_nonneg_left hB3' (abs_nonneg b3)
+      _ ≤ (1 / 20000 : ℝ) :=
+        le_trans (by simpa using hb3) (by norm_num)
+
+  have hprodV3 :
+      |b3| * |B3| * (|B3| + |c13|) ≤
+        (1 / 20000 : ℝ) * 7 := by
+    calc
+      |b3| * |B3| * (|B3| + |c13|) ≤
+          (1 / 20000 : ℝ) * (|B3| + |c13|) :=
+        mul_le_mul_of_nonneg_right hprod3 (by positivity)
+      _ ≤ (1 / 20000 : ℝ) * 7 :=
+        mul_le_mul_of_nonneg_left hv3 (by norm_num)
+
+  have hcross3 :
+      12 * |b3| * |B3| * (|B3| + |c13|) ≤ (1 / 200 : ℝ) := by
+    calc
+      12 * |b3| * |B3| * (|B3| + |c13|) =
+          12 * (|b3| * |B3| * (|B3| + |c13|)) := by ring
+      _ ≤ 12 * ((1 / 20000 : ℝ) * 7) :=
+        mul_le_mul_of_nonneg_left hprodV3 (by norm_num)
+      _ ≤ (1 / 200 : ℝ) := by norm_num
+
+  have hBC3 : |B3| * |c13| ≤ 6 := by
+    calc
+      |B3| * |c13| ≤ 1 * |c13| :=
+        mul_le_mul_of_nonneg_right hB3' (abs_nonneg c13)
+      _ ≤ 1 * 6 :=
+        mul_le_mul_of_nonneg_left hc13 (by norm_num)
+      _ = 6 := by norm_num
+  have hcrossTerm3 : 2 * |B3| * |c13| ≤ 12 := by
+    calc
+      2 * |B3| * |c13| =
+          2 * (|B3| * |c13|) := by ring
+      _ ≤ 2 * 6 :=
+        mul_le_mul_of_nonneg_left hBC3 (by norm_num)
+      _ = 12 := by norm_num
+
+  have hc13sq : |c13| ^ 2 ≤ 36 := by
+    calc
+      |c13| ^ 2 = |c13| * |c13| := by rw [pow_two]
+      _ ≤ 6 * 6 :=
+        mul_le_mul hc13 hc13 (abs_nonneg c13) (by norm_num)
+      _ = 36 := by norm_num
+  have hw3 :
+      |B3| ^ 2 + 2 * |B3| * |c13| + |c13| ^ 2 +
+        |D3| + |c23| ≤ 110 := by
+    calc
+      |B3| ^ 2 + 2 * |B3| * |c13| + |c13| ^ 2 +
+          |D3| + |c23| ≤ 1 + 12 + 36 + 4 + 56 := by
+        exact add_le_add
+          (add_le_add
+            (add_le_add
+              (add_le_add hB3sq hcrossTerm3)
+              hc13sq)
+            hD3')
+          hc23
+      _ ≤ 110 := by norm_num
+
+  have hb3sq : |b3| ^ 2 ≤ (1 / 20000 : ℝ) ^ 2 := by
+    calc
+      |b3| ^ 2 = |b3| * |b3| := by rw [pow_two]
+      _ ≤ (1 / 20000 : ℝ) * (1 / 20000 : ℝ) :=
+        mul_le_mul hb3 hb3 (abs_nonneg b3) (by norm_num)
+      _ = (1 / 20000 : ℝ) ^ 2 := by ring
+  have hcurvBase3Nonneg :
+      0 ≤ |B3| ^ 2 + 2 * |B3| * |c13| + |c13| ^ 2 +
+        |D3| + |c23| := by
+    exact add_nonneg
+      (add_nonneg
+        (add_nonneg
+          (add_nonneg
+            (sq_nonneg (|B3|))
+            (mul_nonneg
+              (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2)
+                (abs_nonneg B3))
+              (abs_nonneg c13)))
+          (sq_nonneg (|c13|)))
+        (abs_nonneg D3))
+      (abs_nonneg c23)
+
+  have hcurvProd3 :
+      |b3| ^ 2 *
+        (|B3| ^ 2 + 2 * |B3| * |c13| + |c13| ^ 2 +
+          |D3| + |c23|) ≤
+        (1 / 20000 : ℝ) ^ 2 * 110 := by
+    calc
+      |b3| ^ 2 *
+          (|B3| ^ 2 + 2 * |B3| * |c13| + |c13| ^ 2 +
+            |D3| + |c23|) ≤
+          (1 / 20000 : ℝ) ^ 2 *
+            (|B3| ^ 2 + 2 * |B3| * |c13| + |c13| ^ 2 +
+              |D3| + |c23|) :=
+        mul_le_mul_of_nonneg_right hb3sq hcurvBase3Nonneg
+      _ ≤ (1 / 20000 : ℝ) ^ 2 * 110 :=
+        mul_le_mul_of_nonneg_left hw3
+          (by norm_num : (0 : ℝ) ≤ (1 / 20000 : ℝ) ^ 2)
+
+  have hcurv3 :
+      100 * |b3| ^ 2 *
+        (|B3| ^ 2 + 2 * |B3| * |c13| + |c13| ^ 2 +
+          |D3| + |c23|) ≤ (1 / 1000 : ℝ) := by
+    calc
+      100 * |b3| ^ 2 *
+          (|B3| ^ 2 + 2 * |B3| * |c13| + |c13| ^ 2 +
+            |D3| + |c23|) =
+          100 * (|b3| ^ 2 *
+            (|B3| ^ 2 + 2 * |B3| * |c13| + |c13| ^ 2 +
+              |D3| + |c23|)) := by ring
+      _ ≤ 100 * ((1 / 20000 : ℝ) ^ 2 * 110) :=
+        mul_le_mul_of_nonneg_left hcurvProd3 (by norm_num)
+      _ ≤ (1 / 1000 : ℝ) := by norm_num
+
+  have hFirst3 : schurDerivativeFactorsAt lam 3 := by
+    simpa [schurDerivativeFactorsAt] using
+      schurDerivativeFactors_bootstrap_tail lam hlam 0
+  have hSecond3 :=
+    schurSecondDerivativeFactors_bootstrap lam hlam 3
+  have hstep3 :=
+    schurSecondDerivTrajectory_step_abs_bounds
+      lam 3 hFirst3 hSecond3
+
+  have hstep3A :
+      |(schurSecondDerivTrajectory lam 4).1| ≤
+        |C3| + 4 * (|B3| ^ 2 + |b3| * |D3|) +
+          12 * |b3| * |B3| * (|B3| + |c13|) +
+          100 * |b3| ^ 2 *
+            (|B3| ^ 2 + 2 * |B3| * |c13| +
+              |c13| ^ 2 + |D3| + |c23|) := by
+    simpa [A3, B3, C3, D3, b3, c13, c23,
+      schurDerivativeDiagonal, schurDerivativeOffDiagonal] using hstep3.1
+
+  have hC4 : |(schurSecondDerivTrajectory lam 4).1| ≤ 32 := by
+    calc
+      |(schurSecondDerivTrajectory lam 4).1| ≤
+          |C3| + 4 * (|B3| ^ 2 + |b3| * |D3|) +
+            12 * |b3| * |B3| * (|B3| + |c13|) +
+            100 * |b3| ^ 2 *
+              (|B3| ^ 2 + 2 * |B3| * |c13| +
+                |c13| ^ 2 + |D3| + |c23|) := hstep3A
+      _ ≤ 26 + 4 * (1001 / 1000 : ℝ) +
+          1 / 200 + 1 / 1000 := by
+        have h4u3 :
+            4 * (|B3| ^ 2 + |b3| * |D3|) ≤
+              4 * (1001 / 1000 : ℝ) :=
+          mul_le_mul_of_nonneg_left hu3 (by norm_num)
+        exact add_le_add
+          (add_le_add (add_le_add hC3' h4u3) hcross3)
+          hcurv3
+      _ ≤ 32 := by norm_num
+
+  have hstep3B :
+      |(schurSecondDerivTrajectory lam 4).2| ≤
+        2 * (|B3| ^ 2 + |b3| * |D3|) +
+          12 * |b3| * |B3| * (|B3| + |c13|) +
+          100 * |b3| ^ 2 *
+            (|B3| ^ 2 + 2 * |B3| * |c13| +
+              |c13| ^ 2 + |D3| + |c23|) := by
+    simpa [A3, B3, C3, D3, b3, c13, c23,
+      schurDerivativeDiagonal, schurDerivativeOffDiagonal] using hstep3.2
+
+  have hD4 : |(schurSecondDerivTrajectory lam 4).2| ≤ 3 := by
+    calc
+      |(schurSecondDerivTrajectory lam 4).2| ≤
+          2 * (|B3| ^ 2 + |b3| * |D3|) +
+            12 * |b3| * |B3| * (|B3| + |c13|) +
+            100 * |b3| ^ 2 *
+              (|B3| ^ 2 + 2 * |B3| * |c13| +
+                |c13| ^ 2 + |D3| + |c23|) := hstep3B
+      _ ≤ 2 * (1001 / 1000 : ℝ) + 1 / 200 + 1 / 1000 := by
+        have h2u3 :
+            2 * (|B3| ^ 2 + |b3| * |D3|) ≤
+              2 * (1001 / 1000 : ℝ) :=
+          mul_le_mul_of_nonneg_left hu3 (by norm_num)
+        exact add_le_add (add_le_add h2u3 hcross3) hcurv3
+      _ ≤ 3 := by norm_num
+  exact ⟨hC4, hD4⟩
+
+/-- Explicit finite-prefix bounds for the actual second derivatives
+of the Schur parameter trajectory. -/
+theorem schurSecondDerivTrajectory_prefix_bounds
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    |(schurSecondDerivTrajectory lam 1).1| ≤ 1 ∧
+    |(schurSecondDerivTrajectory lam 1).2| ≤ 1 ∧
+    |(schurSecondDerivTrajectory lam 2).1| ≤ 20 ∧
+    |(schurSecondDerivTrajectory lam 2).2| ≤ 20 ∧
+    |(schurSecondDerivTrajectory lam 3).1| ≤ 26 ∧
+    |(schurSecondDerivTrajectory lam 3).2| ≤ 4 ∧
+    |(schurSecondDerivTrajectory lam 4).1| ≤ 32 ∧
+    |(schurSecondDerivTrajectory lam 4).2| ≤ 3 := by
+  have h12 :=
+    schurSecondDerivTrajectory_prefix_levelTwo lam hlam
+  have h3 :=
+    schurSecondDerivTrajectory_prefix_levelThree
+      lam hlam h12.2.2.1 h12.2.2.2
+  have h4 :=
+    schurSecondDerivTrajectory_prefix_levelFour
+      lam hlam h3.1 h3.2
+  exact ⟨h12.1, h12.2.1, h12.2.2.1, h12.2.2.2,
+    h3.1, h3.2, h4.1, h4.2⟩
+
+end PhiGenesis.SpectralGap
