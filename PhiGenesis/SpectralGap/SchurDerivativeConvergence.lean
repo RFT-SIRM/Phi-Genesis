@@ -4985,15 +4985,16 @@ end PhiGenesis.SpectralGap
 namespace PhiGenesis.SpectralGap
 
 /-- Uniform coarse bounds for the six second partial derivatives of
-the rational Schur factors on the invariant tail box. The deliberately
-loose constant 100 leaves ample room for the second-order recurrence. -/
+the rational Schur factors on a wide box covering the finite prefix
+and invariant tail. The deliberately loose constant 100 leaves room
+for the second-order recurrence. -/
 theorem schurSecondDerivativeFactors_coarse_box
     (b c : ℝ)
-    (hbLower : -(1 / 20000 : ℝ) ≤ b)
-    (hbUpper : b ≤ 0)
+    (hbLower : -(1 : ℝ) ≤ b)
+    (hbUpper : b ≤ 1)
     (hcLower : (13 / 10 : ℝ) ≤ c)
-    (hcUpper : c ≤ (33 / 25 : ℝ))
-    (hc3Lower : (13 / 10 : ℝ) ≤ c + 3 * b) :
+    (hcUpper : c ≤ 2)
+    (hc3Lower : (23 / 20 : ℝ) ≤ c + 3 * b) :
     |schurDerivativeP_bb b c| ≤ 100 ∧
     |schurDerivativeP_bc b c| ≤ 100 ∧
     |schurDerivativeP_cc b c| ≤ 100 ∧
@@ -5011,21 +5012,19 @@ theorem schurSecondDerivativeFactors_coarse_box
 
   have hcCube : (13 / 10 : ℝ) ^ 3 ≤ c ^ 3 := by
     gcongr
-  have hc3Cube : (13 / 10 : ℝ) ^ 3 ≤ (c + 3 * b) ^ 3 := by
+  have hc3Cube : (23 / 20 : ℝ) ^ 3 ≤ (c + 3 * b) ^ 3 := by
     gcongr
-  have hcCubeTwo : (2 : ℝ) ≤ c ^ 3 := by
-    norm_num at hcCube
-    linarith
-  have hc3CubeTwo : (2 : ℝ) ≤ (c + 3 * b) ^ 3 := by
-    norm_num at hc3Cube
-    linarith
+  have hc3CubeOne : (1 : ℝ) ≤ (c + 3 * b) ^ 3 := by
+    have h : (1 : ℝ) ≤ (23 / 20 : ℝ) ^ 3 := by norm_num
+    exact le_trans h hc3Cube
   have hdenLower :
-      (4 : ℝ) ≤ c ^ 3 * (c + 3 * b) ^ 3 := by
+      (3 : ℝ) ≤ c ^ 3 * (c + 3 * b) ^ 3 := by
     calc
-      4 = 2 * 2 := by norm_num
+      3 ≤ (13 / 10 : ℝ) ^ 3 * (23 / 20 : ℝ) ^ 3 := by norm_num
+      _ ≤ c ^ 3 * (23 / 20 : ℝ) ^ 3 :=
+        mul_le_mul_of_nonneg_right hcCube (by positivity)
       _ ≤ c ^ 3 * (c + 3 * b) ^ 3 :=
-        mul_le_mul hcCubeTwo hc3CubeTwo
-          (by norm_num) (by positivity)
+        mul_le_mul_of_nonneg_left hc3Cube (by positivity)
   have hdenPos : 0 < c ^ 3 * (c + 3 * b) ^ 3 :=
     mul_pos (by positivity) (by positivity)
   have hc3CubePos : 0 < (c + 3 * b) ^ 3 := by positivity
@@ -5129,7 +5128,7 @@ theorem schurSecondDerivativeFactors_coarse_box
     have hnum : |(24 : ℝ)| = 24 := by norm_num
     rw [hnum]
     apply (div_le_iff₀ hc3CubePos).2
-    nlinarith [hc3CubeTwo]
+    nlinarith [hc3CubeOne]
 
   have hPbc : |schurDerivativeP_bc b c| ≤ 100 := by
     unfold schurDerivativeP_bc
@@ -5137,7 +5136,7 @@ theorem schurSecondDerivativeFactors_coarse_box
     have hnum : |(8 : ℝ)| = 8 := by norm_num
     rw [hnum]
     apply (div_le_iff₀ hc3CubePos).2
-    nlinarith [hc3CubeTwo]
+    nlinarith [hc3CubeOne]
 
   have hPcc : |schurDerivativeP_cc b c| ≤ 100 := by
     unfold schurDerivativeP_cc
@@ -5803,5 +5802,128 @@ theorem schurDerivTrajectory_hasSecondDerivAt_bootstrap
   intro k hk
   exact ⟨(schurBootstrap_all_pivots_pos lam hlam k).1.ne',
     (schurBootstrap_all_pivots_pos lam hlam k).2.ne'⟩
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- A rigorous absolute-value estimate for the curvature part
+of the second-order Schur update. The proof uses the triangle
+inequality term by term; it does not identify the absolute value
+of a sum with the sum of absolute values. -/
+theorem schurSecondDerivativeCurvature_inner_abs_bound
+    (rbb rbc rcc rb rc B c1 D c2 : ℝ)
+    (hbb : |rbb| ≤ 100)
+    (hbc : |rbc| ≤ 100)
+    (hcc : |rcc| ≤ 100)
+    (hb : |rb| ≤ 3)
+    (hc : |rc| ≤ 3) :
+    |rbb * B ^ 2 +
+      2 * rbc * B * c1 +
+      rcc * c1 ^ 2 +
+      rb * D +
+      rc * c2| ≤
+      100 * (|B| ^ 2 +
+        2 * |B| * |c1| +
+        |c1| ^ 2 + |D| + |c2|) := by
+  have htri :
+      |rbb * B ^ 2 +
+        2 * rbc * B * c1 +
+        rcc * c1 ^ 2 +
+        rb * D +
+        rc * c2| ≤
+      |rbb * B ^ 2| +
+        |2 * rbc * B * c1| +
+        |rcc * c1 ^ 2| +
+        |rb * D| +
+        |rc * c2| := by
+    have h1 := abs_add_le
+      (rbb * B ^ 2 +
+        2 * rbc * B * c1 +
+        rcc * c1 ^ 2 + rb * D)
+      (rc * c2)
+    have h2 := abs_add_le
+      (rbb * B ^ 2 +
+        2 * rbc * B * c1 +
+        rcc * c1 ^ 2)
+      (rb * D)
+    have h3 := abs_add_le
+      (rbb * B ^ 2 + 2 * rbc * B * c1)
+      (rcc * c1 ^ 2)
+    have h4 := abs_add_le
+      (rbb * B ^ 2)
+      (2 * rbc * B * c1)
+    nlinarith [h1, h2, h3, h4]
+
+  have hterm1 :
+      |rbb * B ^ 2| ≤ 100 * |B| ^ 2 := by
+    calc
+      |rbb * B ^ 2| = |rbb| * |B| ^ 2 := by
+        simp [abs_mul, abs_pow]
+      _ ≤ 100 * |B| ^ 2 :=
+        mul_le_mul_of_nonneg_right hbb (sq_nonneg (|B|))
+
+  have hcoeff2 : 2 * |rbc| ≤ 200 := by
+    nlinarith [hbc]
+
+  have hprod2 : 0 ≤ |B| * |c1| :=
+    mul_nonneg (abs_nonneg B) (abs_nonneg c1)
+
+  have hterm2 :
+      |2 * rbc * B * c1| ≤ 200 * |B| * |c1| := by
+    calc
+      |2 * rbc * B * c1| =
+          (2 * |rbc|) * (|B| * |c1|) := by
+        simp [abs_mul]
+        ring
+      _ ≤ 200 * (|B| * |c1|) :=
+        mul_le_mul_of_nonneg_right hcoeff2 hprod2
+      _ = 200 * |B| * |c1| := by ring
+
+  have hterm3 :
+      |rcc * c1 ^ 2| ≤ 100 * |c1| ^ 2 := by
+    calc
+      |rcc * c1 ^ 2| = |rcc| * |c1| ^ 2 := by
+        simp [abs_mul, abs_pow]
+      _ ≤ 100 * |c1| ^ 2 :=
+        mul_le_mul_of_nonneg_right hcc (sq_nonneg (|c1|))
+
+  have hterm4 :
+      |rb * D| ≤ 3 * |D| := by
+    calc
+      |rb * D| = |rb| * |D| := by simp [abs_mul]
+      _ ≤ 3 * |D| :=
+        mul_le_mul_of_nonneg_right hb (abs_nonneg D)
+
+  have hterm5 :
+      |rc * c2| ≤ 3 * |c2| := by
+    calc
+      |rc * c2| = |rc| * |c2| := by simp [abs_mul]
+      _ ≤ 3 * |c2| :=
+        mul_le_mul_of_nonneg_right hc (abs_nonneg c2)
+
+  calc
+    |rbb * B ^ 2 +
+        2 * rbc * B * c1 +
+        rcc * c1 ^ 2 +
+        rb * D +
+        rc * c2| ≤
+      |rbb * B ^ 2| +
+        |2 * rbc * B * c1| +
+        |rcc * c1 ^ 2| +
+        |rb * D| +
+        |rc * c2| := htri
+    _ ≤
+      100 * |B| ^ 2 +
+        200 * |B| * |c1| +
+        100 * |c1| ^ 2 +
+        3 * |D| + 3 * |c2| := by
+          nlinarith [hterm1, hterm2, hterm3, hterm4, hterm5]
+    _ ≤
+      100 * (|B| ^ 2 +
+        2 * |B| * |c1| +
+        |c1| ^ 2 + |D| + |c2|) := by
+          nlinarith [abs_nonneg D, abs_nonneg c2]
 
 end PhiGenesis.SpectralGap
