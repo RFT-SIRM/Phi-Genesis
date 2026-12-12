@@ -6306,3 +6306,209 @@ theorem schurSecondDerivativeUpdates_abs_bounds
         nlinarith [hQfirst, hQcrossTerm, hQcurv]
 
 end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The six second partial derivatives are uniformly bounded on
+every state of the bootstrap Schur trajectory, including its finite
+prefix and its invariant geometric tail. -/
+noncomputable def schurSecondDerivativeFactorsAt
+    (lam : ℝ) (n : ℕ) : Prop :=
+  let state := schurBoundaryTrajectory lam (2 - lam, 1) n
+  let b := state.2
+  let c := schurMidpointPivot state.1 state.2 lam
+  |schurDerivativeP_bb b c| ≤ 100 ∧
+  |schurDerivativeP_bc b c| ≤ 100 ∧
+  |schurDerivativeP_cc b c| ≤ 100 ∧
+  |schurDerivativeQ_bb b c| ≤ 100 ∧
+  |schurDerivativeQ_bc b c| ≤ 100 ∧
+  |schurDerivativeQ_cc b c| ≤ 100
+
+/-- The wide second-derivative factor box covers every bootstrap level.
+Levels zero, one and two use their explicit state enclosures; from
+level three onward the invariant tail box applies. -/
+theorem schurSecondDerivativeFactors_bootstrap
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    schurSecondDerivativeFactorsAt lam n := by
+  have hwindow := schurBootstrapEndpoints_in_parameter_window
+  have hlamLower : (1309 / 1000 : ℝ) ≤ lam :=
+    le_trans hwindow.1 hlam.1
+  have hlamUpper : lam ≤ (131 / 100 : ℝ) :=
+    le_trans hlam.2 hwindow.2.2.2
+
+  let state := schurBoundaryTrajectory lam (2 - lam, 1) n
+  let b := state.2
+  let c := schurMidpointPivot state.1 state.2 lam
+
+  by_cases hn0 : n = 0
+  · subst n
+    have hbEq : b = 1 := by
+      simp [b, state, schurBoundaryTrajectory]
+    have hcEq :
+        c = 2 * (2 - lam) + lam - 1 := by
+      simp [c, state, schurBoundaryTrajectory, schurMidpointPivot]
+    have hcLower : (13 / 10 : ℝ) ≤ c := by
+      rw [hcEq]
+      nlinarith
+    have hcUpper : c ≤ 2 := by
+      rw [hcEq]
+      nlinarith
+    have hc3Lower : (23 / 20 : ℝ) ≤ c + 3 * b := by
+      rw [hcEq, hbEq]
+      nlinarith
+    have hbox := schurSecondDerivativeFactors_coarse_box
+      b c
+      (by norm_num [hbEq])
+      (by norm_num [hbEq])
+      hcLower hcUpper hc3Lower
+    simpa [schurSecondDerivativeFactorsAt, state, b, c] using hbox
+
+  by_cases hn1 : n = 1
+  · subst n
+    have hlevel := schurBootstrap_levelOne_state_box lam hlam
+
+    have haLower :
+        (12356 / 10 ^ 6 : ℝ) ≤ state.1 := by
+      have h := hlevel.1.1
+      calc
+        (12356 / 10 ^ 6 : ℝ) ≤
+            (1235695422588800493636603471580679174544749349869 /
+              10 ^ 50 : ℝ) := by norm_num
+        _ ≤ state.1 := by simpa [state] using h
+
+    have haUpper :
+        state.1 ≤ (12357 / 10 ^ 6 : ℝ) := by
+      have h := hlevel.1.2
+      exact le_trans (by simpa [state] using h)
+        (by norm_num)
+
+    have hbPreciseLower :
+        -(8711 / 100000 : ℝ) ≤ state.2 := by
+      have h := hlevel.2.1
+      calc
+        -(8711 / 100000 : ℝ) ≤
+            -(8710298126456400450881962728061450813934618792872 /
+              10 ^ 50 : ℝ) := by norm_num
+        _ ≤ state.2 := by simpa [state] using h
+
+    have hbUpper : state.2 ≤ 0 := by
+      have h := hlevel.2.2
+      exact le_trans (by simpa [state] using h)
+        (by norm_num)
+
+    have hcLower : (13 / 10 : ℝ) ≤ c := by
+      dsimp [c, schurMidpointPivot]
+      nlinarith [haLower, hbUpper, hlamLower]
+
+    have hcUpper : c ≤ 2 := by
+      dsimp [c, schurMidpointPivot]
+      nlinarith [haUpper, hbPreciseLower, hlamUpper]
+
+    have hc3Lower : (23 / 20 : ℝ) ≤ c + 3 * b := by
+      dsimp [b, c, state, schurMidpointPivot]
+      nlinarith [haLower, hbPreciseLower, hlamLower]
+
+    have hbLower : -(1 : ℝ) ≤ b := by
+      dsimp [b, state]
+      linarith [hbPreciseLower]
+
+    have hbUpperWide : b ≤ 1 := by
+      dsimp [b, state]
+      linarith [hbUpper]
+
+    have hbox := schurSecondDerivativeFactors_coarse_box
+      b c hbLower hbUpperWide hcLower hcUpper hc3Lower
+    simpa [schurSecondDerivativeFactorsAt, state, b, c] using hbox
+
+  by_cases hn2 : n = 2
+  · subst n
+    have hlevel := schurBootstrap_levelTwo_state_box lam hlam
+
+    have haBounds : |state.1| ≤ (1 / 1000 : ℝ) := by
+      simpa [state] using hlevel.1
+    have ha := abs_le.mp haBounds
+
+    have hbLower : -(7 / 1000 : ℝ) ≤ state.2 := by
+      simpa [state] using hlevel.2.1
+    have hbUpper : state.2 ≤ 0 := by
+      simpa [state] using hlevel.2.2
+
+    have hcLower : (13 / 10 : ℝ) ≤ c := by
+      dsimp [c, schurMidpointPivot]
+      nlinarith [ha.1, hbUpper, hlamLower]
+
+    have hcUpper : c ≤ 2 := by
+      dsimp [c, schurMidpointPivot]
+      nlinarith [ha.2, hbLower, hlamUpper]
+
+    have hc3Lower : (23 / 20 : ℝ) ≤ c + 3 * b := by
+      dsimp [b, c, state, schurMidpointPivot]
+      nlinarith [ha.1, hbLower, hlamLower]
+
+    have hbLowerWide : -(1 : ℝ) ≤ b := by
+      dsimp [b, state]
+      linarith [hbLower]
+
+    have hbUpperWide : b ≤ 1 := by
+      dsimp [b, state]
+      linarith [hbUpper]
+
+    have hbox := schurSecondDerivativeFactors_coarse_box
+      b c hbLowerWide hbUpperWide hcLower hcUpper hc3Lower
+    simpa [schurSecondDerivativeFactorsAt, state, b, c] using hbox
+
+  have hn3 : 3 ≤ n := by omega
+  obtain ⟨k, rfl⟩ : ∃ k, n = 3 + k :=
+    ⟨n - 3, by omega⟩
+
+  let s3 : ℝ × ℝ :=
+    schurBoundaryTrajectory lam (2 - lam, 1) 3
+  have hstart := schurBootstrap_levelThree_state_box lam hlam
+  have htail := schurBoundaryTrajectory_coarse_state_box
+    lam s3.1 s3.2 hstart.1 hstart.2.1 hstart.2.2
+    hlamLower hlamUpper k
+
+  have hstate :
+      |state.1| ≤ (1 / 400 : ℝ) ∧
+      -(1 / 20000 : ℝ) ≤ state.2 ∧
+      state.2 ≤ 0 := by
+    change
+      |(schurBoundaryTrajectory lam (2 - lam, 1) (3 + k)).1| ≤
+          (1 / 400 : ℝ) ∧
+        -(1 / 20000 : ℝ) ≤
+          (schurBoundaryTrajectory lam (2 - lam, 1) (3 + k)).2 ∧
+        (schurBoundaryTrajectory lam (2 - lam, 1) (3 + k)).2 ≤ 0
+    rw [schurBoundaryTrajectory_add lam (2 - lam, 1) 3 k]
+    simpa [s3] using htail
+
+  have ha := abs_le.mp hstate.1
+
+  have hcLower : (13 / 10 : ℝ) ≤ c := by
+    dsimp [c, schurMidpointPivot]
+    nlinarith [ha.1, hstate.2.2, hlamLower]
+
+  have hcUpper : c ≤ 2 := by
+    dsimp [c, schurMidpointPivot]
+    nlinarith [ha.2, hstate.2.1, hlamUpper]
+
+  have hc3Lower : (23 / 20 : ℝ) ≤ c + 3 * b := by
+    dsimp [b, c, state, schurMidpointPivot]
+    nlinarith [ha.1, hstate.2.1, hlamLower]
+
+  have hbLower : -(1 : ℝ) ≤ b := by
+    dsimp [b, state]
+    linarith [hstate.2.1]
+
+  have hbUpper : b ≤ 1 := by
+    dsimp [b, state]
+    linarith [hstate.2.2]
+
+  have hbox := schurSecondDerivativeFactors_coarse_box
+    b c hbLower hbUpper hcLower hcUpper hc3Lower
+  simpa [schurSecondDerivativeFactorsAt, state, b, c] using hbox
+
+end PhiGenesis.SpectralGap
