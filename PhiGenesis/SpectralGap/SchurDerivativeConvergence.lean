@@ -5960,6 +5960,12 @@ theorem schurSecondDerivativeUpdates_abs_bounds
           12 * |b| * |B| * (|B| + |c1|) +
           100 * |b| ^ 2 *
             (|B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 +
+              |D| + |c2|) ∧
+    |schurSecondDiagonalUpdate b c B C D c1 c2 - C| ≤
+        4 * (|B| ^ 2 + |b| * |D|) +
+          12 * |b| * |B| * (|B| + |c1|) +
+          100 * |b| ^ 2 *
+            (|B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 +
               |D| + |c2|) := by
   let u : ℝ := |B| ^ 2 + |b| * |D|
   let v : ℝ := |B| + |c1|
@@ -6263,7 +6269,83 @@ theorem schurSecondDerivativeUpdates_abs_bounds
 
   dsimp [u, v, w] at hPfirst hQfirst hPcrossTerm hQcrossTerm hPcurv hQcurv
 
-  constructor
+  have hdiagDeltaTri :
+      |schurSecondDiagonalUpdate b c B C D c1 c2 - C| ≤
+        |2 * (B ^ 2 + b * D) * schurDerivativeP b c| +
+          |4 * b * B *
+            (schurDerivativeP_b b c * B +
+              schurDerivativeP_c b c * c1)| +
+          |b ^ 2 *
+            (schurDerivativeP_bb b c * B ^ 2 +
+              2 * schurDerivativeP_bc b c * B * c1 +
+              schurDerivativeP_cc b c * c1 ^ 2 +
+              schurDerivativeP_b b c * D +
+              schurDerivativeP_c b c * c2)| := by
+    dsimp [schurSecondDiagonalUpdate]
+    calc
+      |C - 2 * (B ^ 2 + b * D) * schurDerivativeP b c -
+          4 * b * B *
+            (schurDerivativeP_b b c * B +
+              schurDerivativeP_c b c * c1) -
+          b ^ 2 *
+            (schurDerivativeP_bb b c * B ^ 2 +
+              2 * schurDerivativeP_bc b c * B * c1 +
+              schurDerivativeP_cc b c * c1 ^ 2 +
+              schurDerivativeP_b b c * D +
+              schurDerivativeP_c b c * c2) - C| =
+        |-(2 * (B ^ 2 + b * D) * schurDerivativeP b c) +
+          -(4 * b * B *
+            (schurDerivativeP_b b c * B +
+              schurDerivativeP_c b c * c1)) +
+          -(b ^ 2 *
+            (schurDerivativeP_bb b c * B ^ 2 +
+              2 * schurDerivativeP_bc b c * B * c1 +
+              schurDerivativeP_cc b c * c1 ^ 2 +
+              schurDerivativeP_b b c * D +
+              schurDerivativeP_c b c * c2)) + 0| := by
+                congr 1 <;> ring
+      _ ≤
+        |-(2 * (B ^ 2 + b * D) * schurDerivativeP b c)| +
+          |-(4 * b * B *
+            (schurDerivativeP_b b c * B +
+              schurDerivativeP_c b c * c1))| +
+          |-(b ^ 2 *
+            (schurDerivativeP_bb b c * B ^ 2 +
+              2 * schurDerivativeP_bc b c * B * c1 +
+              schurDerivativeP_cc b c * c1 ^ 2 +
+              schurDerivativeP_b b c * D +
+              schurDerivativeP_c b c * c2))| + |0| :=
+        hsum4 _ _ _ _
+      _ = _ := by simp
+
+  have hdiagDelta :
+      |schurSecondDiagonalUpdate b c B C D c1 c2 - C| ≤
+        4 * (|B| ^ 2 + |b| * |D|) +
+          12 * |b| * |B| * (|B| + |c1|) +
+          100 * |b| ^ 2 *
+            (|B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 +
+              |D| + |c2|) := by
+    calc
+      |schurSecondDiagonalUpdate b c B C D c1 c2 - C| ≤
+          |2 * (B ^ 2 + b * D) * schurDerivativeP b c| +
+            |4 * b * B *
+              (schurDerivativeP_b b c * B +
+                schurDerivativeP_c b c * c1)| +
+            |b ^ 2 *
+              (schurDerivativeP_bb b c * B ^ 2 +
+                2 * schurDerivativeP_bc b c * B * c1 +
+                schurDerivativeP_cc b c * c1 ^ 2 +
+                schurDerivativeP_b b c * D +
+                schurDerivativeP_c b c * c2)| := hdiagDeltaTri
+      _ ≤
+          4 * (|B| ^ 2 + |b| * |D|) +
+            12 * |b| * |B| * (|B| + |c1|) +
+            100 * |b| ^ 2 *
+              (|B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 +
+                |D| + |c2|) := by
+        linarith [hPfirst, hPcrossTerm, hPcurv]
+
+  refine ⟨?_, ?_, ?_⟩
   · calc
       |schurSecondDiagonalUpdate b c B C D c1 c2| ≤
         |C| +
@@ -6284,7 +6366,7 @@ theorem schurSecondDerivativeUpdates_abs_bounds
           100 * |b| ^ 2 *
             (|B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 +
               |D| + |c2|) := by
-        nlinarith [hPfirst, hPcrossTerm, hPcurv]
+        linarith [hPfirst, hPcrossTerm, hPcurv]
   · calc
       |schurSecondOffDiagonalUpdate b c B D c1 c2| ≤
         |2 * (B ^ 2 + b * D) * schurDerivativeQ b c| +
@@ -6303,7 +6385,8 @@ theorem schurSecondDerivativeUpdates_abs_bounds
           100 * |b| ^ 2 *
             (|B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 +
               |D| + |c2|) := by
-        nlinarith [hQfirst, hQcrossTerm, hQcurv]
+        linarith [hQfirst, hQcrossTerm, hQcurv]
+  · exact hdiagDelta
 
 end PhiGenesis.SpectralGap
 
@@ -6704,7 +6787,76 @@ private theorem schurSecondDerivTrajectory_step_abs_bounds
       state, b, c, A, B, C, D, c1, c2] using hupdate.1
   · simpa [schurSecondDerivTrajectory, schurSecondOffDiagonalUpdate,
       schurDerivativeDiagonal, schurDerivativeOffDiagonal,
-      state, b, c, A, B, C, D, c1, c2] using hupdate.2
+      state, b, c, A, B, C, D, c1, c2] using hupdate.2.1
+
+
+private theorem schurSecondDerivTrajectory_step_increment_abs_bound
+    (lam : ℝ) (n : ℕ)
+    (hFirst : schurDerivativeFactorsAt lam n)
+    (hSecond : schurSecondDerivativeFactorsAt lam n) :
+    |(schurSecondDerivTrajectory lam (n + 1)).1 -
+      (schurSecondDerivTrajectory lam n).1| ≤
+      4 * (
+        |schurDerivativeOffDiagonal lam n| ^ 2 +
+        |(schurBoundaryTrajectory lam (2 - lam, 1) n).2| *
+          |(schurSecondDerivTrajectory lam n).2|) +
+      12 *
+        |(schurBoundaryTrajectory lam (2 - lam, 1) n).2| *
+        |schurDerivativeOffDiagonal lam n| *
+        (|schurDerivativeOffDiagonal lam n| +
+          |2 * schurDerivativeDiagonal lam n + 1 -
+            schurDerivativeOffDiagonal lam n|) +
+      100 *
+        |(schurBoundaryTrajectory lam (2 - lam, 1) n).2| ^ 2 *
+        (|schurDerivativeOffDiagonal lam n| ^ 2 +
+          2 * |schurDerivativeOffDiagonal lam n| *
+            |2 * schurDerivativeDiagonal lam n + 1 -
+              schurDerivativeOffDiagonal lam n| +
+          |2 * schurDerivativeDiagonal lam n + 1 -
+            schurDerivativeOffDiagonal lam n| ^ 2 +
+          |(schurSecondDerivTrajectory lam n).2| +
+          |2 * (schurSecondDerivTrajectory lam n).1 -
+            (schurSecondDerivTrajectory lam n).2|) := by
+  let state := schurBoundaryTrajectory lam (2 - lam, 1) n
+  let b : ℝ := state.2
+  let c : ℝ := schurMidpointPivot state.1 state.2 lam
+  let A : ℝ := schurDerivativeDiagonal lam n
+  let B : ℝ := schurDerivativeOffDiagonal lam n
+  let C : ℝ := (schurSecondDerivTrajectory lam n).1
+  let D : ℝ := (schurSecondDerivTrajectory lam n).2
+  let c1 : ℝ := 2 * A + 1 - B
+  let c2 : ℝ := 2 * C - D
+
+  have hF :
+      |schurDerivativeP b c| ≤ 2 ∧
+      |schurDerivativeQ b c| ≤ 1 ∧
+      |schurDerivativeP_b b c| ≤ 3 ∧
+      |schurDerivativeP_c b c| ≤ 3 ∧
+      |schurDerivativeQ_b b c| ≤ 3 ∧
+      |schurDerivativeQ_c b c| ≤ 3 := by
+    simpa [schurDerivativeFactorsAt, state, b, c] using hFirst
+
+  have hS :
+      |schurDerivativeP_bb b c| ≤ 100 ∧
+      |schurDerivativeP_bc b c| ≤ 100 ∧
+      |schurDerivativeP_cc b c| ≤ 100 ∧
+      |schurDerivativeQ_bb b c| ≤ 100 ∧
+      |schurDerivativeQ_bc b c| ≤ 100 ∧
+      |schurDerivativeQ_cc b c| ≤ 100 := by
+    simpa [schurSecondDerivativeFactorsAt, state, b, c] using hSecond
+
+  rcases hF with ⟨hP, hQ, hPb, hPc, hQb, hQc⟩
+  rcases hS with ⟨hPbb, hPbc, hPcc, hQbb, hQbc, hQcc⟩
+
+  have hupdate :=
+    schurSecondDerivativeUpdates_abs_bounds
+      b c B C D c1 c2
+      hP hQ hPb hPc hQb hQc
+      hPbb hPbc hPcc hQbb hQbc hQcc
+
+  simpa [schurSecondDerivTrajectory, schurSecondDiagonalUpdate,
+    schurDerivativeDiagonal, schurDerivativeOffDiagonal,
+    state, b, c, A, B, C, D, c1, c2] using hupdate.2.2
 
 
 private theorem schurSecondDerivTrajectory_prefix_levelTwo
@@ -7539,6 +7691,9 @@ private theorem schurSecondDerivTrajectory_tail_step_bounds
         |(schurSecondDerivTrajectory lam (4 + k)).1| +
           (1 / 1000 : ℝ) * (1 / 2 : ℝ) ^ k ∧
     |(schurSecondDerivTrajectory lam (4 + (k + 1))).2| ≤
+          (1 / 1000 : ℝ) * (1 / 2 : ℝ) ^ k ∧
+    |(schurSecondDerivTrajectory lam (4 + (k + 1))).1 -
+      (schurSecondDerivTrajectory lam (4 + k)).1| ≤
           (1 / 1000 : ℝ) * (1 / 2 : ℝ) ^ k := by
   let n : ℕ := 4 + k
   let q : ℝ := (1 / 2 : ℝ) ^ k
@@ -7836,6 +7991,10 @@ private theorem schurSecondDerivTrajectory_tail_step_bounds
           100 * |b| ^ 2 * W := by
     simpa [A, B, C, D, b, c1, c2, W, n] using hstep.2
 
+  have hstepDelta :=
+    schurSecondDerivTrajectory_step_increment_abs_bound
+      lam n hFirst hSecond
+
   have hCbound :
       |(schurSecondDerivTrajectory lam (n + 1)).1| ≤
         |C| + (1 / 1000 : ℝ) * q := by
@@ -7852,14 +8011,28 @@ private theorem schurSecondDerivTrajectory_tail_step_bounds
         (1 / 1000 : ℝ) * q :=
     le_trans hstepD hErrD
 
+  have hCincrement :
+      |(schurSecondDerivTrajectory lam (n + 1)).1 -
+        (schurSecondDerivTrajectory lam n).1| ≤
+          (1 / 1000 : ℝ) * q := by
+    calc
+      |(schurSecondDerivTrajectory lam (n + 1)).1 -
+          (schurSecondDerivTrajectory lam n).1| ≤
+          4 * (|B| ^ 2 + |b| * |D|) +
+            12 * |b| * |B| * (|B| + |c1|) +
+            100 * |b| ^ 2 * W := by
+        simpa [A, B, C, D, b, c1, c2, W, n] using hstepDelta
+      _ ≤ (1 / 1000 : ℝ) * q := hErrC
+
   have hnext : n + 1 = 4 + (k + 1) := by
     dsimp [n]
     omega
-  rw [hnext] at hCbound hDbound
+  rw [hnext] at hCbound hDbound hCincrement
 
-  constructor
+  refine ⟨?_, ?_, ?_⟩
   · simpa [C, n, q] using hCbound
   · simpa [D, n, q] using hDbound
+  · simpa [C, n, q] using hCincrement
 
 
 /-- Uniform second-derivative bounds on the entire geometric tail.
@@ -7946,7 +8119,7 @@ theorem schurSecondDerivTrajectory_uniform_tail_bounds
           simpa [C, e, q] using hstep.1
         have hDstep :
             |D (j + 1)| ≤ e j := by
-          simpa [D, e, q] using hstep.2
+          simpa [D, e, q] using hstep.2.1
 
         constructor
         · calc
@@ -7970,6 +8143,487 @@ theorem schurSecondDerivTrajectory_uniform_tail_bounds
         linarith [hsum_bound k]
       _ ≤ 33 := by norm_num
   · exact hDk
+
+
+/-- The diagonal second derivative has a geometrically summable
+one-step increment on the entire bootstrap tail. -/
+private theorem schurSecondDerivTrajectory_diagonal_increment_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (k : ℕ) :
+    |(schurSecondDerivTrajectory lam (4 + (k + 1))).1 -
+      (schurSecondDerivTrajectory lam (4 + k)).1| ≤
+        (1 / 1000 : ℝ) * (1 / 2 : ℝ) ^ k := by
+  have hbase :=
+    schurSecondDerivTrajectory_uniform_tail_bounds lam hlam k
+  have hstep :=
+    schurSecondDerivTrajectory_tail_step_bounds
+      lam hlam k hbase.1 hbase.2
+  exact hstep.2.2
+
+
+/-- The diagonal second-derivative trajectory is Cauchy, hence has
+a pointwise limit on the bootstrap interval. -/
+theorem schurSecondDerivTrajectoryDiagonal_tail_limits
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    ∃ C_limit : ℝ,
+      Tendsto
+        (fun n : ℕ => (schurSecondDerivTrajectory lam (4 + n)).1)
+        atTop (𝓝 C_limit) := by
+  let u : ℕ → ℝ := fun n =>
+    (1 / 1000 : ℝ) * (1 / 2 : ℝ) ^ n
+  let a : ℕ → ℝ := fun n =>
+    (schurSecondDerivTrajectory lam (4 + n)).1
+
+  have hu_nonneg : ∀ n, 0 ≤ u n := by
+    intro n
+    positivity
+
+  have hu_contract :
+      ∀ n, u (n + 1) ≤ (1 / 2 : ℝ) * u n := by
+    intro n
+    dsimp [u]
+    rw [pow_succ]
+    ring_nf
+    exact le_rfl
+
+  have hu_tendsto :
+      Tendsto u atTop (𝓝 (0 : ℝ)) := by
+    have hpow :
+        Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n)
+          atTop (𝓝 (0 : ℝ)) :=
+      tendsto_pow_atTop_nhds_zero_of_lt_one
+        (by norm_num : (0 : ℝ) ≤ (1 / 2 : ℝ))
+        (by norm_num : (1 / 2 : ℝ) < 1)
+    simpa [u] using (tendsto_const_nhds.mul hpow)
+
+  have ha_step :
+      ∀ n, |a (n + 1) - a n| ≤
+        4 * u n + 21 * (u n) ^ 2 := by
+    intro n
+    have hdelta :=
+      schurSecondDerivTrajectory_diagonal_increment_bound
+        lam hlam n
+    calc
+      |a (n + 1) - a n| ≤ u n := by
+        simpa [a, u] using hdelta
+      _ ≤ 4 * u n + 21 * (u n) ^ 2 := by
+        nlinarith [hu_nonneg n]
+
+  have hAcauchy :=
+    schurDerivative_cauchy_of_half_contraction
+      u a hu_nonneg hu_contract ha_step hu_tendsto
+  obtain ⟨C_limit, hC_limit⟩ :=
+    cauchySeq_tendsto_of_complete hAcauchy
+  exact ⟨C_limit, by simpa [a] using hC_limit⟩
+
+
+/-- Uniform finite-tail control for the diagonal second derivative.
+The remaining variation after index n is bounded by a geometric
+envelope independent of the bootstrap parameter. -/
+private theorem schurSecondDerivTrajectory_finite_tail_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n m : ℕ)
+    (hnm : n ≤ m) :
+    |(schurSecondDerivTrajectory lam (4 + m)).1 -
+      (schurSecondDerivTrajectory lam (4 + n)).1| ≤
+        (1 / 100 : ℝ) * (1 / 2 : ℝ) ^ n := by
+  let u : ℕ → ℝ := fun k =>
+    (1 / 1000 : ℝ) * (1 / 2 : ℝ) ^ k
+  let a : ℕ → ℝ := fun k =>
+    (schurSecondDerivTrajectory lam (4 + k)).1
+
+  have hu_nonneg : ∀ k, 0 ≤ u k := by
+    intro k
+    positivity
+
+  have hu_contract :
+      ∀ k, u (k + 1) ≤ (1 / 2 : ℝ) * u k := by
+    intro k
+    dsimp [u]
+    rw [pow_succ]
+    ring_nf
+    exact le_rfl
+
+  have ha_step :
+      ∀ k, |a (k + 1) - a k| ≤
+        4 * u k + 21 * (u k) ^ 2 := by
+    intro k
+    have hdelta :=
+      schurSecondDerivTrajectory_diagonal_increment_bound
+        lam hlam k
+    calc
+      |a (k + 1) - a k| ≤ u k := by
+        simpa [a, u] using hdelta
+      _ ≤ 4 * u k + 21 * (u k) ^ 2 := by
+        nlinarith [hu_nonneg k]
+
+  have hsum :=
+    schurDerivative_finite_tail_bound
+      u a n m hu_nonneg hu_contract ha_step hnm
+
+  have hq0 : 0 ≤ (1 / 2 : ℝ) ^ n := by positivity
+  have hq1 : (1 / 2 : ℝ) ^ n ≤ 1 := by
+    exact pow_le_one₀
+      (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      (by norm_num : (1 / 2 : ℝ) ≤ 1)
+  have hqSq :
+      ((1 / 2 : ℝ) ^ n) ^ 2 ≤ (1 / 2 : ℝ) ^ n := by
+    have h := mul_nonneg hq0 (sub_nonneg.mpr hq1)
+    nlinarith
+
+  have hsmall :
+      8 * u n + 42 * (u n) ^ 2 ≤
+        (1 / 100 : ℝ) * (1 / 2 : ℝ) ^ n := by
+    dsimp [u]
+    nlinarith [hqSq, hq0]
+
+  calc
+    |(schurSecondDerivTrajectory lam (4 + m)).1 -
+        (schurSecondDerivTrajectory lam (4 + n)).1| =
+        |a m - a n| := by simp [a]
+    _ ≤ 8 * u n + 42 * (u n) ^ 2 := hsum
+    _ ≤ (1 / 100 : ℝ) * (1 / 2 : ℝ) ^ n := hsmall
+
+
+/-- Uniform Cauchy control of the diagonal second-derivative sequence
+on the complete bootstrap parameter interval. -/
+theorem schurSecondDerivTrajectoryDiagonal_uniformCauchyOn :
+    UniformCauchySeqOn
+      (fun n lam => (schurSecondDerivTrajectory lam (4 + n)).1)
+      atTop
+      (Set.Icc schurBootstrapLambdaLower schurBootstrapLambdaUpper) := by
+  let bound : ℕ → ℝ :=
+    fun n => (1 / 100 : ℝ) * (1 / 2 : ℝ) ^ n
+
+  have hpow :
+      Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n)
+        atTop (𝓝 (0 : ℝ)) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+
+  have hbound : Tendsto bound atTop (𝓝 (0 : ℝ)) := by
+    simpa [bound] using (tendsto_const_nhds.mul hpow)
+
+  have hdouble :
+      Tendsto (fun n => bound n + bound n)
+        atTop (𝓝 (0 : ℝ)) := by
+    simpa using hbound.add hbound
+
+  rw [Metric.uniformCauchySeqOn_iff]
+  intro ε hε
+  obtain ⟨N, hN⟩ :=
+    (hdouble.eventually (gt_mem_nhds hε)).exists
+  refine ⟨N, ?_⟩
+  intro m hm n hn lam hlam
+
+  have htailM :=
+    schurSecondDerivTrajectory_finite_tail_bound
+      lam hlam N m hm
+  have htailN :=
+    schurSecondDerivTrajectory_finite_tail_bound
+      lam hlam N n hn
+
+  have hmBound :
+      dist
+        ((schurSecondDerivTrajectory lam (4 + m)).1)
+        ((schurSecondDerivTrajectory lam (4 + N)).1) ≤
+          bound N := by
+    rw [Real.dist_eq]
+    simpa [bound] using htailM
+
+  have hnBound :
+      dist
+        ((schurSecondDerivTrajectory lam (4 + n)).1)
+        ((schurSecondDerivTrajectory lam (4 + N)).1) ≤
+          bound N := by
+    rw [Real.dist_eq]
+    simpa [bound] using htailN
+
+  have hnBound' :
+      dist
+        ((schurSecondDerivTrajectory lam (4 + N)).1)
+        ((schurSecondDerivTrajectory lam (4 + n)).1) ≤
+          bound N := by
+    simpa only [dist_comm] using hnBound
+
+  calc
+    dist
+        ((schurSecondDerivTrajectory lam (4 + m)).1)
+        ((schurSecondDerivTrajectory lam (4 + n)).1) ≤
+      dist
+          ((schurSecondDerivTrajectory lam (4 + m)).1)
+          ((schurSecondDerivTrajectory lam (4 + N)).1) +
+        dist
+          ((schurSecondDerivTrajectory lam (4 + N)).1)
+          ((schurSecondDerivTrajectory lam (4 + n)).1) :=
+      dist_triangle _ _ _
+    _ ≤ bound N + bound N :=
+      add_le_add hmBound hnBound'
+    _ < ε := hN
+
+
+/-- The selected pointwise limit of the diagonal second derivatives
+on the bootstrap parameter interval; it is zero outside that interval. -/
+noncomputable def schurSecondDerivTrajectoryDiagonal_limit
+    (lam : ℝ) : ℝ := by
+  classical
+  exact if hlam :
+      lam ∈ Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper then
+    Classical.choose
+      (schurSecondDerivTrajectoryDiagonal_tail_limits lam hlam)
+  else 0
+
+
+/-- Pointwise convergence of the diagonal second derivatives
+to their selected limit. -/
+theorem schurSecondDerivTrajectoryDiagonal_tendsto_limit
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    Tendsto
+      (fun n : ℕ => (schurSecondDerivTrajectory lam (4 + n)).1)
+      atTop
+      (𝓝 (schurSecondDerivTrajectoryDiagonal_limit lam)) := by
+  classical
+  have hlim :=
+    Classical.choose_spec
+      (schurSecondDerivTrajectoryDiagonal_tail_limits lam hlam)
+  simpa [schurSecondDerivTrajectoryDiagonal_limit, hlam] using hlim
+
+
+/-- Uniform convergence of the diagonal second derivatives on
+the full bootstrap parameter interval. -/
+theorem schurSecondDerivTrajectoryDiagonal_tendstoUniformlyOn_limit :
+    TendstoUniformlyOn
+      (fun n lam => (schurSecondDerivTrajectory lam (4 + n)).1)
+      schurSecondDerivTrajectoryDiagonal_limit
+      atTop
+      (Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper) :=
+  schurSecondDerivTrajectoryDiagonal_uniformCauchyOn.tendstoUniformlyOn_of_tendsto
+    (fun lam hlam =>
+      schurSecondDerivTrajectoryDiagonal_tendsto_limit lam hlam)
+
+
+/-- Uniform convergence of the diagonal second derivatives at the
+finite A1 characteristic levels. -/
+theorem schurSecondDerivTrajectoryDiagonal_levelSix_tendstoUniformlyOn :
+    TendstoUniformlyOn
+      (fun n lam => (schurSecondDerivTrajectory lam (6 + n)).1)
+      schurSecondDerivTrajectoryDiagonal_limit
+      atTop
+      (Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper) := by
+  apply Metric.tendstoUniformlyOn_iff.mpr
+  intro ε hε
+  have hshift : Tendsto (fun n : ℕ => n + 2) atTop atTop := by
+    refine tendsto_atTop.2 ?_
+    intro k
+    filter_upwards [eventually_ge_atTop k] with n hn
+    omega
+  filter_upwards
+    [hshift.eventually
+      (Metric.tendstoUniformlyOn_iff.mp
+        schurSecondDerivTrajectoryDiagonal_tendstoUniformlyOn_limit ε hε)]
+    with n hn lam hlam
+  have h := hn lam hlam
+  have hindex : 4 + (n + 2) = 6 + n := by omega
+  simpa [hindex] using h
+
+
+/-- The diagonal second-derivative limit has an explicit geometric
+error bound relative to every finite tail level. -/
+theorem schurSecondDerivTrajectoryDiagonal_limit_tail_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    |schurSecondDerivTrajectoryDiagonal_limit lam -
+      (schurSecondDerivTrajectory lam (4 + n)).1| ≤
+        (1 / 100 : ℝ) * (1 / 2 : ℝ) ^ n := by
+  have hseq :=
+    schurSecondDerivTrajectoryDiagonal_tendsto_limit lam hlam
+
+  have hshift : Tendsto (fun m : ℕ => n + m) atTop atTop := by
+    refine tendsto_atTop.2 ?_
+    intro k
+    filter_upwards [eventually_ge_atTop k] with m hm
+    omega
+
+  have hseqShift :
+      Tendsto
+        (fun m : ℕ =>
+          (schurSecondDerivTrajectory lam (4 + (n + m))).1)
+        atTop
+        (𝓝 (schurSecondDerivTrajectoryDiagonal_limit lam)) := by
+    simpa only [Function.comp_def] using hseq.comp hshift
+
+  have hdiff :
+      Tendsto
+        (fun m : ℕ =>
+          (schurSecondDerivTrajectory lam (4 + (n + m))).1 -
+            (schurSecondDerivTrajectory lam (4 + n)).1)
+        atTop
+        (𝓝 (schurSecondDerivTrajectoryDiagonal_limit lam -
+          (schurSecondDerivTrajectory lam (4 + n)).1)) := by
+    simpa using
+      hseqShift.sub_const
+        (schurSecondDerivTrajectory lam (4 + n)).1
+
+  have habs :
+      Tendsto
+        (fun m : ℕ =>
+          |(schurSecondDerivTrajectory lam (4 + (n + m))).1 -
+            (schurSecondDerivTrajectory lam (4 + n)).1|)
+        atTop
+        (𝓝
+          |schurSecondDerivTrajectoryDiagonal_limit lam -
+            (schurSecondDerivTrajectory lam (4 + n)).1|) :=
+    (continuous_abs.tendsto _).comp hdiff
+
+  apply le_of_tendsto habs
+  filter_upwards with m
+  exact schurSecondDerivTrajectory_finite_tail_bound
+    lam hlam n (n + m) (by omega)
+
+
+/-- The off-diagonal second-derivative component has a geometric
+bound at the finite A1 characteristic levels. -/
+theorem schurSecondDerivTrajectory_offDiagonal_levelSix_bound
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    |(schurSecondDerivTrajectory lam (6 + n)).2| ≤
+      (1 / 1000 : ℝ) * (1 / 2 : ℝ) ^ (n + 1) := by
+  have hbase :=
+    schurSecondDerivTrajectory_uniform_tail_bounds
+      lam hlam (n + 1)
+  have hstep :=
+    schurSecondDerivTrajectory_tail_step_bounds
+      lam hlam (n + 1) hbase.1 hbase.2
+  have hD := hstep.2.1
+  have hindex : 4 + ((n + 1) + 1) = 6 + n := by omega
+  rw [hindex] at hD
+  exact hD
+
+
+/-- The off-diagonal second-derivative component tends uniformly
+to zero on the full bootstrap parameter interval. -/
+theorem schurSecondDerivTrajectoryOffDiagonal_levelSix_tendstoUniformlyOn :
+    TendstoUniformlyOn
+      (fun n lam => (schurSecondDerivTrajectory lam (6 + n)).2)
+      (fun _ => (0 : ℝ))
+      atTop
+      (Set.Icc schurBootstrapLambdaLower
+        schurBootstrapLambdaUpper) := by
+  let bound : ℕ → ℝ :=
+    fun n => (1 / 1000 : ℝ) * (1 / 2 : ℝ) ^ (n + 1)
+
+  have hpow :
+      Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n)
+        atTop (𝓝 (0 : ℝ)) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+
+  have hshift :
+      Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ (n + 1))
+        atTop (𝓝 (0 : ℝ)) := by
+    have hadd : Tendsto (fun n : ℕ => n + 1) atTop atTop := by
+      refine tendsto_atTop.2 ?_
+      intro k
+      filter_upwards [eventually_ge_atTop k] with n hn
+      omega
+    simpa only [Function.comp_def] using hpow.comp hadd
+
+  have hbound : Tendsto bound atTop (𝓝 (0 : ℝ)) := by
+    simpa [bound] using
+      (tendsto_const_nhds.mul hshift)
+
+  apply Metric.tendstoUniformlyOn_iff.mpr
+  intro ε hε
+  filter_upwards
+    [hbound.eventually (gt_mem_nhds hε)] with n hn lam hlam
+  have hD :=
+    schurSecondDerivTrajectory_offDiagonal_levelSix_bound
+      lam hlam n
+  rw [dist_zero_left, Real.norm_eq_abs]
+  exact lt_of_le_of_lt hD hn
+
+
+/-- Both components of the second-derivative trajectory converge
+uniformly at the finite A1 characteristic levels. -/
+theorem schurSecondDerivTrajectory_levelSix_componentwise_tendstoUniformlyOn :
+    TendstoUniformlyOn
+      (fun n lam => (schurSecondDerivTrajectory lam (6 + n)).1)
+      schurSecondDerivTrajectoryDiagonal_limit
+      atTop
+      (Set.Icc schurBootstrapLambdaLower schurBootstrapLambdaUpper) ∧
+    TendstoUniformlyOn
+      (fun n lam => (schurSecondDerivTrajectory lam (6 + n)).2)
+      (fun _ => (0 : ℝ))
+      atTop
+      (Set.Icc schurBootstrapLambdaLower schurBootstrapLambdaUpper) := by
+  exact
+    ⟨schurSecondDerivTrajectoryDiagonal_levelSix_tendstoUniformlyOn,
+      schurSecondDerivTrajectoryOffDiagonal_levelSix_tendstoUniformlyOn⟩
+
+
+/-- On the open bootstrap interval, the diagonal first-derivative
+limit is differentiable, with derivative given by the limit of the
+diagonal second derivatives. -/
+theorem schurDerivativeDiagonal_limit_hasDerivAt
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Ioo schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    HasDerivAt
+      schurDerivativeDiagonal_limit
+      (schurSecondDerivTrajectoryDiagonal_limit lam)
+      lam := by
+  apply hasDerivAt_of_tendstoUniformlyOn isOpen_Ioo
+    (schurSecondDerivTrajectoryDiagonal_levelSix_tendstoUniformlyOn.mono
+      Set.Ioo_subset_Icc_self)
+    (Filter.Eventually.of_forall fun n x hx => by
+      simpa [schurDerivativeDiagonal] using
+        (schurDerivTrajectory_hasSecondDerivAt_bootstrap
+          x
+          (Set.mem_of_mem_of_subset hx Set.Ioo_subset_Icc_self)
+          (6 + n)).1)
+    (fun x hx => by
+      have hfirst :=
+        schurDerivativeDiagonal_tendsto_limit x
+          (Set.mem_of_mem_of_subset hx Set.Ioo_subset_Icc_self)
+      have hshift := hfirst.comp (tendsto_add_atTop_nat 3)
+      have hindex : ∀ n : ℕ, 3 + (n + 3) = 6 + n := by
+        intro n
+        omega
+      simpa [Function.comp_def, schurDerivativeDiagonal, hindex] using hshift)
+    hlam
+
+
+/-- The limiting A1 characteristic is twice differentiable in the
+successive-derivative sense on the open bootstrap interval. -/
+theorem schurBootstrapA1AtLevel_limit_second_order_regularity
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Ioo schurBootstrapLambdaLower
+      schurBootstrapLambdaUpper) :
+    HasDerivAt
+      schurBootstrapA1AtLevel_limit
+      (schurDerivativeDiagonal_limit lam)
+      lam ∧
+    HasDerivAt
+      schurDerivativeDiagonal_limit
+      (schurSecondDerivTrajectoryDiagonal_limit lam)
+      lam := by
+  exact
+    ⟨schurBootstrapA1AtLevel_limit_hasDerivAt lam hlam,
+      schurDerivativeDiagonal_limit_hasDerivAt lam hlam⟩
+
 
 
 end PhiGenesis.SpectralGap
