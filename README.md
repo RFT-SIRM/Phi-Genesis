@@ -72,6 +72,7 @@ The interval endpoints and theorem dependencies are recorded in the [spectral-li
 ### Fundamental quadratic root-shift law
 
 For the selected $A_1$ root sequence, let $\lambda_n$ denote the root at level $N=6+n$. Define
+
 $$
 \lambda_n=(\text{schurBootstrapA1AtLevel\_rootSequence}(n)).1,
 \qquad
@@ -81,6 +82,7 @@ A_\infty=\text{schurDerivativeDiagonal\_limit}(\lambda_\infty).
 $$
 
 Here $\lambda_\infty$ is the limiting least eigenvalue enclosed by $[L,U]$. Lean 4 proves the all-level asymptotic law
+
 $$
 \lim_{n\to\infty}\frac{\delta_{n+1}}{\delta_n^2}
 =-\frac{A_\infty}{2\lambda_\infty}.
@@ -91,6 +93,7 @@ The formal statement is `schurBootstrapA1AtLevel_rootSequence_quadratic_shift_te
 ### Second-order regularity of the limiting $A_1$ characteristic
 
 Write
+
 $$
 F(\lambda)=\text{schurBootstrapA1AtLevel\_limit}(\lambda),
 \qquad
@@ -100,6 +103,7 @@ C(\lambda)=\text{schurSecondDerivTrajectoryDiagonal\_limit}(\lambda).
 $$
 
 On the open bootstrap interval, Lean proves
+
 $$
 F'(\lambda)=G(\lambda),
 \qquad
@@ -667,7 +671,7 @@ The repository is organized as a connected research record: formal proofs, exact
 | Research overview | [Research map](docs/research-map.md) · [Documentation home](docs/index.md) |
 | Mathematical foundations and terminology | [Foundations](docs/foundations.md) · [Glossary](docs/glossary.md) |
 | H10 recurrence and exact GF(2) work | [H10 research note](docs/higher-moments-z2.md) · [Computational record](computational/higher_moments_z2/README.md) |
-| Lean formalization | `PhiGenesis.lean` · `PhiGenesis/H10/` · `PhiGenesis/SpectralGap/` |
+| Lean formalization | [`PhiGenesis.lean`](PhiGenesis.lean) · [`PhiGenesis/H10/`](PhiGenesis/H10/) · [`PhiGenesis/SpectralGap/`](PhiGenesis/SpectralGap/) |
 | Reproduction and provenance | [Reproducibility guide](docs/reproducibility.md) · [Data and provenance](docs/data-and-provenance.md) |
 | Research history | [History](docs/history.md) · [Origin chronology](docs/origin-chronology.md) · [Changelog](CHANGELOG.md) |
 | Open questions | [Open problems](docs/open-problems.md) · [Verified results](docs/verified-results.md) |
