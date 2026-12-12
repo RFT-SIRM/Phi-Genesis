@@ -120,7 +120,7 @@ The finite-level second-derivative trajectory converges componentwise and unifor
 - **Signed-Z₂ moments:** exact sparse-integer calculations are available through level 10 for the explicitly chosen representative; the observed recurrence is not yet an all-level theorem.
 - **Additional physical applications:** exploratory fits and protocol records are preserved separately. They are not assumptions, inputs, or evidence for the Schur-limit theorem.
 
-## Exact finite H10 calculations for the signed `Z_2`-flux Laplacian
+### Exact finite H10 calculations for the signed `Z_2`-flux Laplacian
 
 The repository now includes a reproducible exact-integer computation module for the scalar signed operator:
 
