@@ -5927,3 +5927,382 @@ theorem schurSecondDerivativeCurvature_inner_abs_bound
           nlinarith [abs_nonneg D, abs_nonneg c2]
 
 end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- One-step absolute-value bounds for both components of the
+second-order Schur derivative recurrence. The curvature contribution
+is controlled by the previously proved triangle-inequality lemma. -/
+theorem schurSecondDerivativeUpdates_abs_bounds
+    (b c B C D c1 c2 : ℝ)
+    (hP : |schurDerivativeP b c| ≤ 2)
+    (hQ : |schurDerivativeQ b c| ≤ 1)
+    (hPb : |schurDerivativeP_b b c| ≤ 3)
+    (hPc : |schurDerivativeP_c b c| ≤ 3)
+    (hQb : |schurDerivativeQ_b b c| ≤ 3)
+    (hQc : |schurDerivativeQ_c b c| ≤ 3)
+    (hPbb : |schurDerivativeP_bb b c| ≤ 100)
+    (hPbc : |schurDerivativeP_bc b c| ≤ 100)
+    (hPcc : |schurDerivativeP_cc b c| ≤ 100)
+    (hQbb : |schurDerivativeQ_bb b c| ≤ 100)
+    (hQbc : |schurDerivativeQ_bc b c| ≤ 100)
+    (hQcc : |schurDerivativeQ_cc b c| ≤ 100) :
+    |schurSecondDiagonalUpdate b c B C D c1 c2| ≤
+        |C| +
+          4 * (|B| ^ 2 + |b| * |D|) +
+          12 * |b| * |B| * (|B| + |c1|) +
+          100 * |b| ^ 2 *
+            (|B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 +
+              |D| + |c2|) ∧
+    |schurSecondOffDiagonalUpdate b c B D c1 c2| ≤
+        2 * (|B| ^ 2 + |b| * |D|) +
+          12 * |b| * |B| * (|B| + |c1|) +
+          100 * |b| ^ 2 *
+            (|B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 +
+              |D| + |c2|) := by
+  let u : ℝ := |B| ^ 2 + |b| * |D|
+  let v : ℝ := |B| + |c1|
+  let w : ℝ :=
+    |B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 + |D| + |c2|
+
+  have hu : 0 ≤ u := by
+    dsimp [u]
+    positivity
+
+  have hbase :
+      |B ^ 2 + b * D| ≤ u := by
+    calc
+      |B ^ 2 + b * D| ≤ |B ^ 2| + |b * D| :=
+        abs_add_le _ _
+      _ = u := by
+        simp [u, abs_mul, abs_pow]
+
+  have hsum4 (x y z t : ℝ) :
+      |x + y + z + t| ≤ |x| + |y| + |z| + |t| := by
+    calc
+      |x + y + z + t| = |(x + y) + (z + t)| := by
+        congr 1 <;> ring
+      _ ≤ |x + y| + |z + t| := abs_add_le _ _
+      _ ≤ (|x| + |y|) + (|z| + |t|) :=
+        add_le_add (abs_add_le _ _) (abs_add_le _ _)
+      _ = |x| + |y| + |z| + |t| := by ring
+
+  have hmulP :
+      |B ^ 2 + b * D| * |schurDerivativeP b c| ≤ u * 2 :=
+    mul_le_mul hbase hP
+      (abs_nonneg (schurDerivativeP b c)) hu
+
+  have hmulQ :
+      |B ^ 2 + b * D| * |schurDerivativeQ b c| ≤ u * 1 :=
+    mul_le_mul hbase hQ
+      (abs_nonneg (schurDerivativeQ b c)) hu
+
+  have hPfirst :
+      |2 * (B ^ 2 + b * D) * schurDerivativeP b c| ≤ 4 * u := by
+    calc
+      |2 * (B ^ 2 + b * D) * schurDerivativeP b c| =
+          2 * |B ^ 2 + b * D| * |schurDerivativeP b c| := by
+        norm_num [abs_mul]
+      _ ≤ 2 * u * 2 := by nlinarith [hmulP]
+      _ = 4 * u := by ring
+
+  have hQfirst :
+      |2 * (B ^ 2 + b * D) * schurDerivativeQ b c| ≤ 2 * u := by
+    calc
+      |2 * (B ^ 2 + b * D) * schurDerivativeQ b c| =
+          2 * |B ^ 2 + b * D| * |schurDerivativeQ b c| := by
+        norm_num [abs_mul]
+      _ ≤ 2 * u * 1 := by nlinarith [hmulQ]
+      _ = 2 * u := by ring
+
+  have hPcross :
+      |schurDerivativeP_b b c * B +
+        schurDerivativeP_c b c * c1| ≤ 3 * v := by
+    calc
+      |schurDerivativeP_b b c * B +
+          schurDerivativeP_c b c * c1| ≤
+          |schurDerivativeP_b b c * B| +
+            |schurDerivativeP_c b c * c1| :=
+        abs_add_le _ _
+      _ = |schurDerivativeP_b b c| * |B| +
+          |schurDerivativeP_c b c| * |c1| := by
+        simp [abs_mul]
+      _ ≤ 3 * |B| + 3 * |c1| :=
+        add_le_add
+          (mul_le_mul_of_nonneg_right hPb (abs_nonneg B))
+          (mul_le_mul_of_nonneg_right hPc (abs_nonneg c1))
+      _ = 3 * v := by
+        dsimp [v]
+        ring
+
+  have hQcross :
+      |schurDerivativeQ_b b c * B +
+        schurDerivativeQ_c b c * c1| ≤ 3 * v := by
+    calc
+      |schurDerivativeQ_b b c * B +
+          schurDerivativeQ_c b c * c1| ≤
+          |schurDerivativeQ_b b c * B| +
+            |schurDerivativeQ_c b c * c1| :=
+        abs_add_le _ _
+      _ = |schurDerivativeQ_b b c| * |B| +
+          |schurDerivativeQ_c b c| * |c1| := by
+        simp [abs_mul]
+      _ ≤ 3 * |B| + 3 * |c1| :=
+        add_le_add
+          (mul_le_mul_of_nonneg_right hQb (abs_nonneg B))
+          (mul_le_mul_of_nonneg_right hQc (abs_nonneg c1))
+      _ = 3 * v := by
+        dsimp [v]
+        ring
+
+  have hPcrossTerm :
+      |4 * b * B *
+        (schurDerivativeP_b b c * B +
+          schurDerivativeP_c b c * c1)| ≤
+        12 * |b| * |B| * v := by
+    calc
+      |4 * b * B *
+          (schurDerivativeP_b b c * B +
+            schurDerivativeP_c b c * c1)| =
+          4 * |b| * |B| *
+            |schurDerivativeP_b b c * B +
+              schurDerivativeP_c b c * c1| := by
+        norm_num [abs_mul]
+      _ ≤ 4 * |b| * |B| * (3 * v) :=
+        mul_le_mul_of_nonneg_left hPcross (by positivity)
+      _ = 12 * |b| * |B| * v := by ring
+
+  have hQcrossTerm :
+      |4 * b * B *
+        (schurDerivativeQ_b b c * B +
+          schurDerivativeQ_c b c * c1)| ≤
+        12 * |b| * |B| * v := by
+    calc
+      |4 * b * B *
+          (schurDerivativeQ_b b c * B +
+            schurDerivativeQ_c b c * c1)| =
+          4 * |b| * |B| *
+            |schurDerivativeQ_b b c * B +
+              schurDerivativeQ_c b c * c1| := by
+        norm_num [abs_mul]
+      _ ≤ 4 * |b| * |B| * (3 * v) :=
+        mul_le_mul_of_nonneg_left hQcross (by positivity)
+      _ = 12 * |b| * |B| * v := by ring
+
+  have hPinner :=
+    schurSecondDerivativeCurvature_inner_abs_bound
+      (schurDerivativeP_bb b c)
+      (schurDerivativeP_bc b c)
+      (schurDerivativeP_cc b c)
+      (schurDerivativeP_b b c)
+      (schurDerivativeP_c b c)
+      B c1 D c2 hPbb hPbc hPcc hPb hPc
+
+  have hQinner :=
+    schurSecondDerivativeCurvature_inner_abs_bound
+      (schurDerivativeQ_bb b c)
+      (schurDerivativeQ_bc b c)
+      (schurDerivativeQ_cc b c)
+      (schurDerivativeQ_b b c)
+      (schurDerivativeQ_c b c)
+      B c1 D c2 hQbb hQbc hQcc hQb hQc
+
+  have hPcurv :
+      |b ^ 2 *
+        (schurDerivativeP_bb b c * B ^ 2 +
+          2 * schurDerivativeP_bc b c * B * c1 +
+          schurDerivativeP_cc b c * c1 ^ 2 +
+          schurDerivativeP_b b c * D +
+          schurDerivativeP_c b c * c2)| ≤
+        100 * |b| ^ 2 * w := by
+    calc
+      |b ^ 2 *
+          (schurDerivativeP_bb b c * B ^ 2 +
+            2 * schurDerivativeP_bc b c * B * c1 +
+            schurDerivativeP_cc b c * c1 ^ 2 +
+            schurDerivativeP_b b c * D +
+            schurDerivativeP_c b c * c2)| =
+          |b| ^ 2 *
+            |schurDerivativeP_bb b c * B ^ 2 +
+              2 * schurDerivativeP_bc b c * B * c1 +
+              schurDerivativeP_cc b c * c1 ^ 2 +
+              schurDerivativeP_b b c * D +
+              schurDerivativeP_c b c * c2| := by
+        simp [abs_mul, abs_pow]
+      _ ≤ |b| ^ 2 * (100 * w) :=
+        mul_le_mul_of_nonneg_left hPinner (sq_nonneg (|b|))
+      _ = 100 * |b| ^ 2 * w := by ring
+
+  have hQcurv :
+      |b ^ 2 *
+        (schurDerivativeQ_bb b c * B ^ 2 +
+          2 * schurDerivativeQ_bc b c * B * c1 +
+          schurDerivativeQ_cc b c * c1 ^ 2 +
+          schurDerivativeQ_b b c * D +
+          schurDerivativeQ_c b c * c2)| ≤
+        100 * |b| ^ 2 * w := by
+    calc
+      |b ^ 2 *
+          (schurDerivativeQ_bb b c * B ^ 2 +
+            2 * schurDerivativeQ_bc b c * B * c1 +
+            schurDerivativeQ_cc b c * c1 ^ 2 +
+            schurDerivativeQ_b b c * D +
+            schurDerivativeQ_c b c * c2)| =
+          |b| ^ 2 *
+            |schurDerivativeQ_bb b c * B ^ 2 +
+              2 * schurDerivativeQ_bc b c * B * c1 +
+              schurDerivativeQ_cc b c * c1 ^ 2 +
+              schurDerivativeQ_b b c * D +
+              schurDerivativeQ_c b c * c2| := by
+        simp [abs_mul, abs_pow]
+      _ ≤ |b| ^ 2 * (100 * w) :=
+        mul_le_mul_of_nonneg_left hQinner (sq_nonneg (|b|))
+      _ = 100 * |b| ^ 2 * w := by ring
+
+  have hdiagTri :
+      |schurSecondDiagonalUpdate b c B C D c1 c2| ≤
+        |C| +
+          |2 * (B ^ 2 + b * D) * schurDerivativeP b c| +
+          |4 * b * B *
+            (schurDerivativeP_b b c * B +
+              schurDerivativeP_c b c * c1)| +
+          |b ^ 2 *
+            (schurDerivativeP_bb b c * B ^ 2 +
+              2 * schurDerivativeP_bc b c * B * c1 +
+              schurDerivativeP_cc b c * c1 ^ 2 +
+              schurDerivativeP_b b c * D +
+              schurDerivativeP_c b c * c2)| := by
+    dsimp [schurSecondDiagonalUpdate]
+    calc
+      |C - 2 * (B ^ 2 + b * D) * schurDerivativeP b c -
+          4 * b * B *
+            (schurDerivativeP_b b c * B +
+              schurDerivativeP_c b c * c1) -
+          b ^ 2 *
+            (schurDerivativeP_bb b c * B ^ 2 +
+              2 * schurDerivativeP_bc b c * B * c1 +
+              schurDerivativeP_cc b c * c1 ^ 2 +
+              schurDerivativeP_b b c * D +
+              schurDerivativeP_c b c * c2)| =
+        |C + (-(2 * (B ^ 2 + b * D) * schurDerivativeP b c)) +
+          (-(4 * b * B *
+            (schurDerivativeP_b b c * B +
+              schurDerivativeP_c b c * c1))) +
+          (-(b ^ 2 *
+            (schurDerivativeP_bb b c * B ^ 2 +
+              2 * schurDerivativeP_bc b c * B * c1 +
+              schurDerivativeP_cc b c * c1 ^ 2 +
+              schurDerivativeP_b b c * D +
+              schurDerivativeP_c b c * c2)))| := by
+                congr 1 <;> ring
+      _ ≤
+        |C| +
+          |-(2 * (B ^ 2 + b * D) * schurDerivativeP b c)| +
+          |-(4 * b * B *
+            (schurDerivativeP_b b c * B +
+              schurDerivativeP_c b c * c1))| +
+          |-(b ^ 2 *
+            (schurDerivativeP_bb b c * B ^ 2 +
+              2 * schurDerivativeP_bc b c * B * c1 +
+              schurDerivativeP_cc b c * c1 ^ 2 +
+              schurDerivativeP_b b c * D +
+              schurDerivativeP_c b c * c2))| :=
+        hsum4 _ _ _ _
+      _ = _ := by simp
+
+  have hOffTri :
+      |schurSecondOffDiagonalUpdate b c B D c1 c2| ≤
+        |2 * (B ^ 2 + b * D) * schurDerivativeQ b c| +
+          |4 * b * B *
+            (schurDerivativeQ_b b c * B +
+              schurDerivativeQ_c b c * c1)| +
+          |b ^ 2 *
+            (schurDerivativeQ_bb b c * B ^ 2 +
+              2 * schurDerivativeQ_bc b c * B * c1 +
+              schurDerivativeQ_cc b c * c1 ^ 2 +
+              schurDerivativeQ_b b c * D +
+              schurDerivativeQ_c b c * c2)| := by
+    dsimp [schurSecondOffDiagonalUpdate]
+    calc
+      |-2 * (B ^ 2 + b * D) * schurDerivativeQ b c -
+          4 * b * B *
+            (schurDerivativeQ_b b c * B +
+              schurDerivativeQ_c b c * c1) -
+          b ^ 2 *
+            (schurDerivativeQ_bb b c * B ^ 2 +
+              2 * schurDerivativeQ_bc b c * B * c1 +
+              schurDerivativeQ_cc b c * c1 ^ 2 +
+              schurDerivativeQ_b b c * D +
+              schurDerivativeQ_c b c * c2)| =
+        |0 + (-(2 * (B ^ 2 + b * D) * schurDerivativeQ b c)) +
+          (-(4 * b * B *
+            (schurDerivativeQ_b b c * B +
+              schurDerivativeQ_c b c * c1))) +
+          (-(b ^ 2 *
+            (schurDerivativeQ_bb b c * B ^ 2 +
+              2 * schurDerivativeQ_bc b c * B * c1 +
+              schurDerivativeQ_cc b c * c1 ^ 2 +
+              schurDerivativeQ_b b c * D +
+              schurDerivativeQ_c b c * c2)))| := by
+                congr 1 <;> ring
+      _ ≤
+        |0| +
+          |-(2 * (B ^ 2 + b * D) * schurDerivativeQ b c)| +
+          |-(4 * b * B *
+            (schurDerivativeQ_b b c * B +
+              schurDerivativeQ_c b c * c1))| +
+          |-(b ^ 2 *
+            (schurDerivativeQ_bb b c * B ^ 2 +
+              2 * schurDerivativeQ_bc b c * B * c1 +
+              schurDerivativeQ_cc b c * c1 ^ 2 +
+              schurDerivativeQ_b b c * D +
+              schurDerivativeQ_c b c * c2))| :=
+        hsum4 _ _ _ _
+      _ = _ := by simp
+
+  dsimp [u, v, w] at hPfirst hQfirst hPcrossTerm hQcrossTerm hPcurv hQcurv
+
+  constructor
+  · calc
+      |schurSecondDiagonalUpdate b c B C D c1 c2| ≤
+        |C| +
+          |2 * (B ^ 2 + b * D) * schurDerivativeP b c| +
+          |4 * b * B *
+            (schurDerivativeP_b b c * B +
+              schurDerivativeP_c b c * c1)| +
+          |b ^ 2 *
+            (schurDerivativeP_bb b c * B ^ 2 +
+              2 * schurDerivativeP_bc b c * B * c1 +
+              schurDerivativeP_cc b c * c1 ^ 2 +
+              schurDerivativeP_b b c * D +
+              schurDerivativeP_c b c * c2)| := hdiagTri
+      _ ≤
+        |C| +
+          4 * (|B| ^ 2 + |b| * |D|) +
+          12 * |b| * |B| * (|B| + |c1|) +
+          100 * |b| ^ 2 *
+            (|B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 +
+              |D| + |c2|) := by
+        nlinarith [hPfirst, hPcrossTerm, hPcurv]
+  · calc
+      |schurSecondOffDiagonalUpdate b c B D c1 c2| ≤
+        |2 * (B ^ 2 + b * D) * schurDerivativeQ b c| +
+          |4 * b * B *
+            (schurDerivativeQ_b b c * B +
+              schurDerivativeQ_c b c * c1)| +
+          |b ^ 2 *
+            (schurDerivativeQ_bb b c * B ^ 2 +
+              2 * schurDerivativeQ_bc b c * B * c1 +
+              schurDerivativeQ_cc b c * c1 ^ 2 +
+              schurDerivativeQ_b b c * D +
+              schurDerivativeQ_c b c * c2)| := hOffTri
+      _ ≤
+        2 * (|B| ^ 2 + |b| * |D|) +
+          12 * |b| * |B| * (|B| + |c1|) +
+          100 * |b| ^ 2 *
+            (|B| ^ 2 + 2 * |B| * |c1| + |c1| ^ 2 +
+              |D| + |c2|) := by
+        nlinarith [hQfirst, hQcrossTerm, hQcurv]
+
+end PhiGenesis.SpectralGap
