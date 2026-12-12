@@ -5268,4 +5268,540 @@ theorem schurDerivativeQ_hasDerivAt_along_path
   exact hquot'.congr_of_eventuallyEq
     (Filter.Eventually.of_forall fun y => congrFun hfun y)
 
+
+
+/-- The b-partial of P differentiated along a parameter path. -/
+theorem schurDerivativeP_b_hasDerivAt_along_path
+    (b c : ℝ → ℝ) (x b' c' : ℝ)
+    (hb : HasDerivAt b b' x)
+    (hc : HasDerivAt c c' x)
+    (hc3 : c x + 3 * b x ≠ 0) :
+    HasDerivAt
+      (fun y => schurDerivativeP_b (b y) (c y))
+      (schurDerivativeP_bb (b x) (c x) * b' +
+        schurDerivativeP_bc (b x) (c x) * c') x := by
+  have hsum : HasDerivAt
+      (fun y => c y + 3 * b y) (c' + 3 * b') x :=
+    hc.add (hb.const_mul 3)
+  have hden : HasDerivAt
+      (fun y => (c y + 3 * b y) * (c y + 3 * b y))
+      ((c' + 3 * b') * (c x + 3 * b x) +
+        (c x + 3 * b x) * (c' + 3 * b')) x :=
+    hsum.mul hsum
+  have hnum : HasDerivAt (fun _ : ℝ => (-4 : ℝ)) 0 x :=
+    hasDerivAt_const x (-4 : ℝ)
+  have hquot := hnum.div hden (mul_ne_zero hc3 hc3)
+  have hderiv :
+      (0 * ((c x + 3 * b x) * (c x + 3 * b x)) -
+        (-4) * ((c' + 3 * b') * (c x + 3 * b x) +
+          (c x + 3 * b x) * (c' + 3 * b'))) /
+        ((c x + 3 * b x) * (c x + 3 * b x)) ^ 2 =
+      schurDerivativeP_bb (b x) (c x) * b' +
+        schurDerivativeP_bc (b x) (c x) * c' := by
+    dsimp [schurDerivativeP_bb, schurDerivativeP_bc]
+    field_simp [hc3]
+    <;> ring
+  have hquot' := hquot.congr_deriv hderiv
+  have hfun :
+      (fun y => schurDerivativeP_b (b y) (c y)) =
+        (fun _ : ℝ => (-4 : ℝ)) /
+          (fun y => (c y + 3 * b y) * (c y + 3 * b y)) := by
+    funext y
+    simp [schurDerivativeP_b, pow_two]
+  exact hquot'.congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun y => congrFun hfun y)
+
+/-- The b-partial of Q has the same path derivative as the b-partial of P. -/
+theorem schurDerivativeQ_b_hasDerivAt_along_path
+    (b c : ℝ → ℝ) (x b' c' : ℝ)
+    (hb : HasDerivAt b b' x)
+    (hc : HasDerivAt c c' x)
+    (hc3 : c x + 3 * b x ≠ 0) :
+    HasDerivAt
+      (fun y => schurDerivativeQ_b (b y) (c y))
+      (schurDerivativeQ_bb (b x) (c x) * b' +
+        schurDerivativeQ_bc (b x) (c x) * c') x := by
+  simpa [schurDerivativeQ_b, schurDerivativeQ_bb,
+    schurDerivativeQ_bc, schurDerivativeP_b,
+    schurDerivativeP_bb, schurDerivativeP_bc] using
+    (schurDerivativeP_b_hasDerivAt_along_path
+      b c x b' c' hb hc hc3)
+
+/-- The c-partial of P differentiated along a parameter path. -/
+theorem schurDerivativeP_c_hasDerivAt_along_path
+    (b c : ℝ → ℝ) (x b' c' : ℝ)
+    (hb : HasDerivAt b b' x)
+    (hc : HasDerivAt c c' x)
+    (hc0 : c x ≠ 0)
+    (hc3 : c x + 3 * b x ≠ 0) :
+    HasDerivAt
+      (fun y => schurDerivativeP_c (b y) (c y))
+      (schurDerivativeP_bc (b x) (c x) * b' +
+        schurDerivativeP_cc (b x) (c x) * c') x := by
+  have hsum : HasDerivAt
+      (fun y => c y + 3 * b y) (c' + 3 * b') x :=
+    hc.add (hb.const_mul 3)
+  have hcc : HasDerivAt
+      (fun y => c y * c y) (c' * c x + c x * c') x :=
+    hc.mul hc
+  have hbb : HasDerivAt
+      (fun y => b y * b y) (b' * b x + b x * b') x :=
+    hb.mul hb
+  have hbc : HasDerivAt
+      (fun y => b y * c y) (b' * c x + b x * c') x :=
+    hb.mul hc
+  have hsumSq : HasDerivAt
+      (fun y => (c y + 3 * b y) * (c y + 3 * b y))
+      ((c' + 3 * b') * (c x + 3 * b x) +
+        (c x + 3 * b x) * (c' + 3 * b')) x :=
+    hsum.mul hsum
+  have hpoly : HasDerivAt
+      (fun y => c y * c y + 2 * (b y * c y) +
+        3 * (b y * b y))
+      ((c' * c x + c x * c') +
+        2 * (b' * c x + b x * c') +
+        3 * (b' * b x + b x * b')) x :=
+    (hcc.add (hbc.const_mul 2)).add (hbb.const_mul 3)
+  have hnum : HasDerivAt
+      (fun y => (-2 : ℝ) *
+        (c y * c y + 2 * (b y * c y) + 3 * (b y * b y)))
+      ((-2 : ℝ) *
+        ((c' * c x + c x * c') +
+          2 * (b' * c x + b x * c') +
+          3 * (b' * b x + b x * b'))) x :=
+    hpoly.const_mul (-2)
+  have hden : HasDerivAt
+      (fun y => (c y * c y) *
+        ((c y + 3 * b y) * (c y + 3 * b y)))
+      ((c' * c x + c x * c') *
+          ((c x + 3 * b x) * (c x + 3 * b x)) +
+        (c x * c x) *
+          ((c' + 3 * b') * (c x + 3 * b x) +
+            (c x + 3 * b x) * (c' + 3 * b'))) x :=
+    hcc.mul hsumSq
+  have hquot := hnum.div hden
+    (mul_ne_zero (mul_ne_zero hc0 hc0) (mul_ne_zero hc3 hc3))
+  let z : ℝ := c x + 3 * b x
+  let n : ℝ := c x * c x + 2 * (b x * c x) + 3 * (b x * b x)
+  let nd : ℝ :=
+    (c' * c x + c x * c') +
+      2 * (b' * c x + b x * c') +
+      3 * (b' * b x + b x * b')
+  let d : ℝ := (c x * c x) * (z * z)
+  let dd : ℝ :=
+    (c' * c x + c x * c') * (z * z) +
+      (c x * c x) * ((c' + 3 * b') * z + z * (c' + 3 * b'))
+  have hderiv : ((-2 : ℝ) * nd * d - ((-2 : ℝ) * n) * dd) / d ^ 2 =
+      schurDerivativeP_bc (b x) (c x) * b' +
+        schurDerivativeP_cc (b x) (c x) * c' := by
+    dsimp [z, n, nd, d, dd, schurDerivativeP_bc,
+      schurDerivativeP_cc]
+    field_simp [hc0, hc3]
+    <;> ring
+  have hquot' := hquot.congr_deriv hderiv
+  have hfun :
+      (fun y => schurDerivativeP_c (b y) (c y)) =
+        (fun y => (-2 : ℝ) *
+          (c y * c y + 2 * (b y * c y) + 3 * (b y * b y))) /
+          (fun y => (c y * c y) *
+            ((c y + 3 * b y) * (c y + 3 * b y))) := by
+    funext y
+    simp [schurDerivativeP_c, pow_two]
+    <;> ring
+  exact hquot'.congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun y => congrFun hfun y)
+
+/-- The c-partial of Q differentiated along a parameter path. -/
+theorem schurDerivativeQ_c_hasDerivAt_along_path
+    (b c : ℝ → ℝ) (x b' c' : ℝ)
+    (hb : HasDerivAt b b' x)
+    (hc : HasDerivAt c c' x)
+    (hc0 : c x ≠ 0)
+    (hc3 : c x + 3 * b x ≠ 0) :
+    HasDerivAt
+      (fun y => schurDerivativeQ_c (b y) (c y))
+      (schurDerivativeQ_bc (b x) (c x) * b' +
+        schurDerivativeQ_cc (b x) (c x) * c') x := by
+  have hsum : HasDerivAt
+      (fun y => c y + 3 * b y) (c' + 3 * b') x :=
+    hc.add (hb.const_mul 3)
+  have hcc : HasDerivAt
+      (fun y => c y * c y) (c' * c x + c x * c') x :=
+    hc.mul hc
+  have hbb : HasDerivAt
+      (fun y => b y * b y) (b' * b x + b x * b') x :=
+    hb.mul hb
+  have hbc : HasDerivAt
+      (fun y => b y * c y) (b' * c x + b x * c') x :=
+    hb.mul hc
+  have hsumSq : HasDerivAt
+      (fun y => (c y + 3 * b y) * (c y + 3 * b y))
+      ((c' + 3 * b') * (c x + 3 * b x) +
+        (c x + 3 * b x) * (c' + 3 * b')) x :=
+    hsum.mul hsum
+  have hpoly : HasDerivAt
+      (fun y => (-1 : ℝ) * (c y * c y) +
+        2 * (b y * c y) + 3 * (b y * b y))
+      ((-1 : ℝ) * (c' * c x + c x * c') +
+        2 * (b' * c x + b x * c') +
+        3 * (b' * b x + b x * b')) x :=
+    ((hcc.const_mul (-1)).add (hbc.const_mul 2)).add
+      (hbb.const_mul 3)
+  have hden : HasDerivAt
+      (fun y => (c y * c y) *
+        ((c y + 3 * b y) * (c y + 3 * b y)))
+      ((c' * c x + c x * c') *
+          ((c x + 3 * b x) * (c x + 3 * b x)) +
+        (c x * c x) *
+          ((c' + 3 * b') * (c x + 3 * b x) +
+            (c x + 3 * b x) * (c' + 3 * b'))) x :=
+    hcc.mul hsumSq
+  have hquot := hpoly.div hden
+    (mul_ne_zero (mul_ne_zero hc0 hc0) (mul_ne_zero hc3 hc3))
+  let z : ℝ := c x + 3 * b x
+  let n : ℝ := (-1 : ℝ) * (c x * c x) +
+    2 * (b x * c x) + 3 * (b x * b x)
+  let nd : ℝ :=
+    (-1 : ℝ) * (c' * c x + c x * c') +
+      2 * (b' * c x + b x * c') +
+      3 * (b' * b x + b x * b')
+  let d : ℝ := (c x * c x) * (z * z)
+  let dd : ℝ :=
+    (c' * c x + c x * c') * (z * z) +
+      (c x * c x) * ((c' + 3 * b') * z + z * (c' + 3 * b'))
+  have hderiv : (nd * d - n * dd) / d ^ 2 =
+      schurDerivativeQ_bc (b x) (c x) * b' +
+        schurDerivativeQ_cc (b x) (c x) * c' := by
+    dsimp [z, n, nd, d, dd, schurDerivativeQ_bc,
+      schurDerivativeQ_cc]
+    field_simp [hc0, hc3]
+    <;> ring
+  have hquot' := hquot.congr_deriv hderiv
+  have hfun :
+      (fun y => schurDerivativeQ_c (b y) (c y)) =
+        (fun y =>
+          ((-1 : ℝ) * (c y * c y) +
+            2 * (b y * c y) + 3 * (b y * b y)) /
+          ((c y * c y) *
+            ((c y + 3 * b y) * (c y + 3 * b y)))) := by
+    funext y
+    simp [schurDerivativeQ_c, pow_two]
+    <;> ring
+  exact hquot'.congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun y => congrFun hfun y)
+
+end PhiGenesis.SpectralGap
+
+
+namespace PhiGenesis.SpectralGap
+
+/-- The diagonal first-derivative Schur update is differentiable along
+any path whose first-derivative coordinates are differentiable. -/
+theorem schurNextDiagonalParameterDerivative_hasDerivAt_along_path
+    (b c A B : ℝ → ℝ) (x C D : ℝ)
+    (hb : HasDerivAt b (B x) x)
+    (hc : HasDerivAt c (2 * A x + 1 - B x) x)
+    (hA : HasDerivAt A C x)
+    (hB : HasDerivAt B D x)
+    (hc0 : c x ≠ 0)
+    (hc3 : c x + 3 * b x ≠ 0) :
+    HasDerivAt
+      (fun y => schurNextDiagonalParameterDerivative
+        (b y) (c y) (A y) (B y) (2 * A y + 1 - B y))
+      (schurSecondDiagonalUpdate
+        (b x) (c x) (B x) C D (2 * A x + 1 - B x) (2 * C - D)) x := by
+  let c1 : ℝ → ℝ := fun y => 2 * A y + 1 - B y
+  let SP : ℝ → ℝ := fun y =>
+    schurDerivativeP_b (b y) (c y) * B y +
+      schurDerivativeP_c (b y) (c y) * c1 y
+  let TP : ℝ :=
+    schurDerivativeP_bb (b x) (c x) * (B x) ^ 2 +
+      2 * schurDerivativeP_bc (b x) (c x) * B x * c1 x +
+      schurDerivativeP_cc (b x) (c x) * (c1 x) ^ 2 +
+      schurDerivativeP_b (b x) (c x) * D +
+      schurDerivativeP_c (b x) (c x) * (2 * C - D)
+  let UP : ℝ → ℝ := fun y =>
+    2 * ((b y * B y) * schurDerivativeP (b y) (c y))
+  let bSq : ℝ → ℝ := b * b
+  let rhsP : ℝ → ℝ := (A - UP) - bSq * SP
+
+  have hc1 : HasDerivAt c1 (2 * C - D) x := by
+    have hraw :=
+      ((hA.const_mul 2).add (hasDerivAt_const x (1 : ℝ))).sub hB
+    have hfun :
+        (((fun y => 2 * A y) + (fun _ : ℝ => (1 : ℝ))) - B) = c1 := by
+      funext y
+      simp [c1]
+    have hraw' := hraw.congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun y => congrFun hfun y)
+    exact hraw'.congr_deriv (by ring)
+
+  have hP := schurDerivativeP_hasDerivAt_along_path
+    b c x (B x) (c1 x) hb hc hc0 hc3
+  have hPb := schurDerivativeP_b_hasDerivAt_along_path
+    b c x (B x) (c1 x) hb hc hc3
+  have hPc := schurDerivativeP_c_hasDerivAt_along_path
+    b c x (B x) (c1 x) hb hc hc0 hc3
+
+  have hSPraw :
+      HasDerivAt
+        ((fun y => schurDerivativeP_b (b y) (c y) * B y) +
+          (fun y => schurDerivativeP_c (b y) (c y) * c1 y))
+        (((schurDerivativeP_bb (b x) (c x) * B x +
+              schurDerivativeP_bc (b x) (c x) * c1 x) * B x +
+            schurDerivativeP_b (b x) (c x) * D) +
+          ((schurDerivativeP_bc (b x) (c x) * B x +
+              schurDerivativeP_cc (b x) (c x) * c1 x) * c1 x +
+            schurDerivativeP_c (b x) (c x) * (2 * C - D))) x :=
+    (hPb.mul hB).add (hPc.mul hc1)
+  have hSP : HasDerivAt SP TP x := by
+    exact hSPraw.congr_deriv (by
+      dsimp [TP]
+      ring)
+
+  have hUP : HasDerivAt UP
+      (2 * ((B x * B x + b x * D) * schurDerivativeP (b x) (c x) +
+        (b x * B x) *
+          (schurDerivativeP_b (b x) (c x) * B x +
+            schurDerivativeP_c (b x) (c x) * c1 x))) x := by
+    simpa [UP] using ((hb.mul hB).mul hP).const_mul 2
+  have hbSq : HasDerivAt bSq (B x * b x + b x * B x) x := by
+    change HasDerivAt (b * b) (B x * b x + b x * B x) x
+    exact hb.mul hb
+  have hVP := hbSq.mul hSP
+  have hRhsP0 := (hA.sub hUP).sub hVP
+  have hRhsP : HasDerivAt rhsP
+      (schurSecondDiagonalUpdate
+        (b x) (c x) (B x) C D (c1 x) (2 * C - D)) x := by
+    exact hRhsP0.congr_deriv (by
+      dsimp [schurSecondDiagonalUpdate, rhsP, UP, bSq, SP, TP]
+      ring)
+
+  have hsum : HasDerivAt (fun y => c y + 3 * b y)
+      (c1 x + 3 * B x) x := hc.add (hb.const_mul 3)
+  have hdenEventually :
+      ∀ᶠ y in 𝓝 x, c y ≠ 0 ∧ c y + 3 * b y ≠ 0 := by
+    filter_upwards [hc.continuousAt.eventually_ne hc0,
+      hsum.continuousAt.eventually_ne hc3] with y hy0 hy3
+    exact ⟨hy0, hy3⟩
+  have hrepr :
+      (fun y => schurNextDiagonalParameterDerivative
+        (b y) (c y) (A y) (B y) (c1 y)) =ᶠ[𝓝 x] rhsP := by
+    filter_upwards [hdenEventually] with y hy
+    change schurNextDiagonalParameterDerivative
+      (b y) (c y) (A y) (B y) (c1 y) = ((A - UP) - bSq * SP) y
+    calc
+      schurNextDiagonalParameterDerivative
+          (b y) (c y) (A y) (B y) (c1 y) =
+        A y - 2 * b y * B y * schurDerivativeP (b y) (c y) -
+          b y ^ 2 *
+            (schurDerivativeP_b (b y) (c y) * B y +
+              schurDerivativeP_c (b y) (c y) * c1 y) :=
+        schurNextDiagonalParameterDerivative_eq
+          (b y) (c y) (A y) (B y) (c1 y) hy.1 hy.2
+      _ = ((A - UP) - bSq * SP) y := by
+        dsimp [UP, bSq, SP]
+        <;> ring
+  exact hRhsP.congr_of_eventuallyEq hrepr
+
+/-- The off-diagonal first-derivative Schur update is differentiable
+along any path whose first-derivative coordinates are differentiable. -/
+theorem schurNextOffDiagonalParameterDerivative_hasDerivAt_along_path
+    (b c A B : ℝ → ℝ) (x C D : ℝ)
+    (hb : HasDerivAt b (B x) x)
+    (hc : HasDerivAt c (2 * A x + 1 - B x) x)
+    (hA : HasDerivAt A C x)
+    (hB : HasDerivAt B D x)
+    (hc0 : c x ≠ 0)
+    (hc3 : c x + 3 * b x ≠ 0) :
+    HasDerivAt
+      (fun y => schurNextOffDiagonalParameterDerivative
+        (b y) (c y) (B y) (2 * A y + 1 - B y))
+      (schurSecondOffDiagonalUpdate
+        (b x) (c x) (B x) D (2 * A x + 1 - B x) (2 * C - D)) x := by
+  let c1 : ℝ → ℝ := fun y => 2 * A y + 1 - B y
+  let SQ : ℝ → ℝ := fun y =>
+    schurDerivativeQ_b (b y) (c y) * B y +
+      schurDerivativeQ_c (b y) (c y) * c1 y
+  let TQ : ℝ :=
+    schurDerivativeQ_bb (b x) (c x) * (B x) ^ 2 +
+      2 * schurDerivativeQ_bc (b x) (c x) * B x * c1 x +
+      schurDerivativeQ_cc (b x) (c x) * (c1 x) ^ 2 +
+      schurDerivativeQ_b (b x) (c x) * D +
+      schurDerivativeQ_c (b x) (c x) * (2 * C - D)
+  let UQ : ℝ → ℝ := fun y =>
+    2 * ((b y * B y) * schurDerivativeQ (b y) (c y))
+  let bSq : ℝ → ℝ := b * b
+  let rhsQ : ℝ → ℝ := (fun y => -1 * UQ y) - bSq * SQ
+
+  have hc1 : HasDerivAt c1 (2 * C - D) x := by
+    have hraw :=
+      ((hA.const_mul 2).add (hasDerivAt_const x (1 : ℝ))).sub hB
+    have hfun :
+        (((fun y => 2 * A y) + (fun _ : ℝ => (1 : ℝ))) - B) = c1 := by
+      funext y
+      simp [c1]
+    have hraw' := hraw.congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun y => congrFun hfun y)
+    exact hraw'.congr_deriv (by ring)
+
+  have hQ := schurDerivativeQ_hasDerivAt_along_path
+    b c x (B x) (c1 x) hb hc hc0 hc3
+  have hQb := schurDerivativeQ_b_hasDerivAt_along_path
+    b c x (B x) (c1 x) hb hc hc3
+  have hQc := schurDerivativeQ_c_hasDerivAt_along_path
+    b c x (B x) (c1 x) hb hc hc0 hc3
+
+  have hSQraw :
+      HasDerivAt
+        ((fun y => schurDerivativeQ_b (b y) (c y) * B y) +
+          (fun y => schurDerivativeQ_c (b y) (c y) * c1 y))
+        (((schurDerivativeQ_bb (b x) (c x) * B x +
+              schurDerivativeQ_bc (b x) (c x) * c1 x) * B x +
+            schurDerivativeQ_b (b x) (c x) * D) +
+          ((schurDerivativeQ_bc (b x) (c x) * B x +
+              schurDerivativeQ_cc (b x) (c x) * c1 x) * c1 x +
+            schurDerivativeQ_c (b x) (c x) * (2 * C - D))) x :=
+    (hQb.mul hB).add (hQc.mul hc1)
+  have hSQ : HasDerivAt SQ TQ x := by
+    exact hSQraw.congr_deriv (by
+      dsimp [TQ]
+      ring)
+
+  have hUQ : HasDerivAt UQ
+      (2 * ((B x * B x + b x * D) * schurDerivativeQ (b x) (c x) +
+        (b x * B x) *
+          (schurDerivativeQ_b (b x) (c x) * B x +
+            schurDerivativeQ_c (b x) (c x) * c1 x))) x := by
+    simpa [UQ] using ((hb.mul hB).mul hQ).const_mul 2
+  have hbSq : HasDerivAt bSq (B x * b x + b x * B x) x := by
+    change HasDerivAt (b * b) (B x * b x + b x * B x) x
+    exact hb.mul hb
+  have hVQ := hbSq.mul hSQ
+  have hRhsQ0 := (hUQ.const_mul (-1)).sub hVQ
+  have hRhsQ : HasDerivAt rhsQ
+      (schurSecondOffDiagonalUpdate
+        (b x) (c x) (B x) D (c1 x) (2 * C - D)) x := by
+    exact hRhsQ0.congr_deriv (by
+      dsimp [schurSecondOffDiagonalUpdate, rhsQ, UQ, bSq, SQ, TQ]
+      ring)
+
+  have hsum : HasDerivAt (fun y => c y + 3 * b y)
+      (c1 x + 3 * B x) x := hc.add (hb.const_mul 3)
+  have hdenEventually :
+      ∀ᶠ y in 𝓝 x, c y ≠ 0 ∧ c y + 3 * b y ≠ 0 := by
+    filter_upwards [hc.continuousAt.eventually_ne hc0,
+      hsum.continuousAt.eventually_ne hc3] with y hy0 hy3
+    exact ⟨hy0, hy3⟩
+  have hrepr :
+      (fun y => schurNextOffDiagonalParameterDerivative
+        (b y) (c y) (B y) (c1 y)) =ᶠ[𝓝 x] rhsQ := by
+    filter_upwards [hdenEventually] with y hy
+    change schurNextOffDiagonalParameterDerivative
+      (b y) (c y) (B y) (c1 y) = ((fun y => -1 * UQ y) - bSq * SQ) y
+    calc
+      schurNextOffDiagonalParameterDerivative
+          (b y) (c y) (B y) (c1 y) =
+        -2 * b y * B y * schurDerivativeQ (b y) (c y) -
+          b y ^ 2 *
+            (schurDerivativeQ_b (b y) (c y) * B y +
+              schurDerivativeQ_c (b y) (c y) * c1 y) :=
+        schurNextOffDiagonalParameterDerivative_eq
+          (b y) (c y) (B y) (c1 y) hy.1 hy.2
+      _ = ((fun y => -1 * UQ y) - bSq * SQ) y := by
+        dsimp [UQ, bSq, SQ]
+        <;> ring
+  exact hRhsQ.congr_of_eventuallyEq hrepr
+
+/-- The algebraic second-order Schur recursion is exactly the derivative
+of the first-derivative trajectory wherever the preceding pivots are
+nonzero. -/
+theorem schurDerivTrajectory_hasSecondDerivAt (lam0 : ℝ) :
+    ∀ n : ℕ,
+      (∀ k, k < n →
+        schurMidpointPivot
+            (schurBoundaryTrajectory lam0 (2 - lam0, 1) k).1
+            (schurBoundaryTrajectory lam0 (2 - lam0, 1) k).2 lam0 ≠ 0 ∧
+        schurMidpointPivot
+            (schurBoundaryTrajectory lam0 (2 - lam0, 1) k).1
+            (schurBoundaryTrajectory lam0 (2 - lam0, 1) k).2 lam0 +
+          3 * (schurBoundaryTrajectory lam0 (2 - lam0, 1) k).2 ≠ 0) →
+      HasDerivAt (fun y => (schurDerivTrajectory y n).1)
+        (schurSecondDerivTrajectory lam0 n).1 lam0 ∧
+      HasDerivAt (fun y => (schurDerivTrajectory y n).2)
+        (schurSecondDerivTrajectory lam0 n).2 lam0 := by
+  intro n
+  induction n with
+  | zero =>
+      intro _
+      constructor
+      · simpa [schurDerivTrajectory, schurSecondDerivTrajectory] using
+          (hasDerivAt_const lam0 (-1 : ℝ))
+      · simpa [schurDerivTrajectory, schurSecondDerivTrajectory] using
+          (hasDerivAt_const lam0 (0 : ℝ))
+  | succ n ih =>
+      intro hden
+      have hdenPrev : ∀ k, k < n →
+          schurMidpointPivot
+              (schurBoundaryTrajectory lam0 (2 - lam0, 1) k).1
+              (schurBoundaryTrajectory lam0 (2 - lam0, 1) k).2 lam0 ≠ 0 ∧
+          schurMidpointPivot
+              (schurBoundaryTrajectory lam0 (2 - lam0, 1) k).1
+              (schurBoundaryTrajectory lam0 (2 - lam0, 1) k).2 lam0 +
+            3 * (schurBoundaryTrajectory lam0 (2 - lam0, 1) k).2 ≠ 0 := by
+        intro k hk
+        exact hden k (Nat.lt_succ_of_lt hk)
+      obtain ⟨haState, hbState⟩ :=
+        schurBoundaryTrajectory_hasDerivAt lam0 n hdenPrev
+      obtain ⟨hA0, hB0⟩ := ih hdenPrev
+      obtain ⟨hc0, hc3⟩ := hden n (Nat.lt_succ_self n)
+
+      let bPath : ℝ → ℝ := fun y =>
+        (schurBoundaryTrajectory y (2 - y, 1) n).2
+      let cPath : ℝ → ℝ :=
+        ((fun y => 2 * (schurBoundaryTrajectory y (2 - y, 1) n).1) +
+          (fun y => y)) -
+        (fun y => (schurBoundaryTrajectory y (2 - y, 1) n).2)
+      let APath : ℝ → ℝ := fun y => (schurDerivTrajectory y n).1
+      let BPath : ℝ → ℝ := fun y => (schurDerivTrajectory y n).2
+      let C : ℝ := (schurSecondDerivTrajectory lam0 n).1
+      let D : ℝ := (schurSecondDerivTrajectory lam0 n).2
+
+      have hbPath : HasDerivAt bPath (BPath lam0) lam0 := by
+        simpa [bPath, BPath] using hbState
+      have hcPath : HasDerivAt cPath
+          (2 * APath lam0 + 1 - BPath lam0) lam0 := by
+        simpa [cPath, APath, BPath] using
+          ((haState.const_mul 2).add (hasDerivAt_id' lam0)).sub hbState
+      have hAPath : HasDerivAt APath C lam0 := by
+        simpa [APath, C] using hA0
+      have hBPath : HasDerivAt BPath D lam0 := by
+        simpa [BPath, D] using hB0
+
+      have hAstep := schurNextDiagonalParameterDerivative_hasDerivAt_along_path
+        bPath cPath APath BPath lam0 C D hbPath hcPath hAPath hBPath hc0 hc3
+      have hBstep := schurNextOffDiagonalParameterDerivative_hasDerivAt_along_path
+        bPath cPath APath BPath lam0 C D hbPath hcPath hAPath hBPath hc0 hc3
+
+      constructor
+      · simpa [schurDerivTrajectory, schurSecondDerivTrajectory,
+          bPath, cPath, schurMidpointPivot, APath, BPath, C, D] using hAstep
+      · simpa [schurDerivTrajectory, schurSecondDerivTrajectory,
+          bPath, cPath, schurMidpointPivot, APath, BPath, C, D] using hBstep
+
+/-- The second derivative identification holds at every level in the
+Schur bootstrap parameter interval. -/
+theorem schurDerivTrajectory_hasSecondDerivAt_bootstrap
+    (lam : ℝ)
+    (hlam : lam ∈ Set.Icc schurBootstrapLambdaLower schurBootstrapLambdaUpper)
+    (n : ℕ) :
+    HasDerivAt (fun y => (schurDerivTrajectory y n).1)
+      (schurSecondDerivTrajectory lam n).1 lam ∧
+    HasDerivAt (fun y => (schurDerivTrajectory y n).2)
+      (schurSecondDerivTrajectory lam n).2 lam := by
+  apply schurDerivTrajectory_hasSecondDerivAt lam n
+  intro k hk
+  exact ⟨(schurBootstrap_all_pivots_pos lam hlam k).1.ne',
+    (schurBootstrap_all_pivots_pos lam hlam k).2.ne'⟩
+
 end PhiGenesis.SpectralGap
