@@ -11,7 +11,9 @@
 > [!IMPORTANT]
 > **Principal mathematical result:** for the specified recursively refined Sierpiński-gasket graph matrices, Lean 4 proves that the least eigenvalue at every level $N\geq6$ is the unique selected $A_1$ Schur root and that the least-eigenvalue sequence converges to $\lambda_\infty$ in the exact rational interval $[L,U]$.
 >
-> The limit is approximately $1.30912892028081342188862308817081018\ldots$; its exact enclosure has width $2\cdot10^{-36}$. The leading $1$ is the integer part of this limiting eigenvalue. It is not a level index and should not be confused with the separate theorem that every eigenvalue is at least $1$ at every refinement level.
+> Numerically, $\lambda_\infty\approx1.30912892028081342188862308817081018\ldots$: the leading digit 1 is the integer part of the limiting least eigenvalue, and the fractional part is approximately $0.30912892028081342188862308817081018\ldots$. It is not a level index or a normalization convention. The exact theorem places $\lambda_\infty$ in $[L,U]$, an interval of width $2\cdot10^{-36}$.
+>
+> A separate Lean theorem proves that every real eigenvalue of the stated signed graph Laplacian is at least $1$ at every refinement level. This uniform lower bound is a distinct statement; it is not what the leading digit in $1.309\ldots$ means.
 >
 > The approximately 145-digit level-9 value is $\lambda_9$, a finite-level numerical computation. It is not a 145-digit certified decimal expansion of $\lambda_\infty$. The exact enclosure, proof chain, numerical record, and remaining questions are collected in the [spectral-limit dossier](docs/spectral-limit.md).
 
@@ -69,37 +71,42 @@ The interval endpoints and theorem dependencies are recorded in the [spectral-li
 
 ### Fundamental quadratic root-shift law
 
-For the selected $A_1$ root sequence, let
-$\lambda_n$ be the root at level $N=6+n$, let
-$\delta_n=\lambda_{n+1}-\lambda_n$, and define
-$A_\infty=\text{schurDerivativeDiagonal\_limit}(\lambda_\infty)$.
-Lean 4 proves the all-level asymptotic law
+For the selected $A_1$ root sequence, let $\lambda_n$ denote the root at level $N=6+n$. Define
+$$
+\lambda_n=(\text{schurBootstrapA1AtLevel\_rootSequence}(n)).1,
+\qquad
+\delta_n=\lambda_{n+1}-\lambda_n,
+\qquad
+A_\infty=\text{schurDerivativeDiagonal\_limit}(\lambda_\infty).
+$$
 
-$
+Here $\lambda_\infty$ is the limiting least eigenvalue enclosed by $[L,U]$. Lean 4 proves the all-level asymptotic law
+$$
 \lim_{n\to\infty}\frac{\delta_{n+1}}{\delta_n^2}
 =-\frac{A_\infty}{2\lambda_\infty}.
-$
+$$
 
-This is the fundamental quadratic root-shift law for this particular Schur-selected $A_1$ sequence. It is an exact theorem about the limit, not an extrapolation from finite numerical data. The higher-level numerical ratios, approximately $0.4939504899$, are consistency checks; they are not a certified decimal enclosure of the exact coefficient.
+The formal statement is \`schurBootstrapA1AtLevel_rootSequence_quadratic_shift_tendsto\` in [\`SchurDerivativeConvergence.lean\`](PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean). This is the fundamental quadratic root-shift law for this particular Schur-selected $A_1$ sequence. It is an exact theorem about the limit, not an extrapolation from finite numerical data. The higher-level numerical ratios, approximately $0.4939504899$, are consistency checks; they are not a certified decimal enclosure of the exact coefficient.
 
 ### Second-order regularity of the limiting $A_1$ characteristic
 
 Write
-$F(\lambda)=\text{schurBootstrapA1AtLevel\_limit}(\lambda)$,
-$G(\lambda)=\text{schurDerivativeDiagonal\_limit}(\lambda)$, and
-$C(\lambda)=\text{schurSecondDerivTrajectoryDiagonal\_limit}(\lambda)$.
-On the open bootstrap interval, Lean proves
+$$
+F(\lambda)=\text{schurBootstrapA1AtLevel\_limit}(\lambda),
+\qquad
+G(\lambda)=\text{schurDerivativeDiagonal\_limit}(\lambda),
+\qquad
+C(\lambda)=\text{schurSecondDerivTrajectoryDiagonal\_limit}(\lambda).
+$$
 
-$
+On the open bootstrap interval, Lean proves
+$$
 F'(\lambda)=G(\lambda),
 \qquad
 G'(\lambda)=C(\lambda).
-$
+$$
 
-The finite-level second-derivative trajectory converges componentwise and uniformly on the closed bootstrap interval: its diagonal component converges to $C(\lambda)$ and its off-diagonal component converges to zero. The diagonal remainder has the explicit geometric bound
-$(1/100)(1/2)^n$ from level $4+n$; the off-diagonal component at level $6+n$ is bounded by
-$(1/1000)(1/2)^{n+1}$.
-This establishes twice differentiability on the stated open interval; it does not assert continuity of the second derivative or higher-order smoothness.
+The finite-level second-derivative trajectory converges componentwise and uniformly on the closed bootstrap interval: its diagonal component converges to $C(\lambda)$ and its off-diagonal component converges to zero. The diagonal error relative to level $4+n$ is bounded by $(1/100)(1/2)^n$; the off-diagonal component at level $6+n$ is bounded by $(1/1000)(1/2)^{n+1}$. This establishes twice differentiability on the stated open interval; it does not assert continuity of the second derivative or higher-order smoothness.
 
 ### Supporting research strands
 
