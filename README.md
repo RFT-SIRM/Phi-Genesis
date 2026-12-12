@@ -1,22 +1,21 @@
 # Phi-Genesis — Schur Recursion and the Limiting Spectral Constant
 
-[![Research programme](https://img.shields.io/badge/RFT--SIRM-Phi--Genesis-5b4bc4?style=for-the-badge)](https://github.com/RFT-SIRM/Phi-Genesis)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Tests-Pytest-168f83?style=for-the-badge&logo=pytest&logoColor=white)](https://github.com/RFT-SIRM/Phi-Genesis/actions)
-[![Research history](https://img.shields.io/badge/Read-Research%20History-0f766e?style=for-the-badge)](https://rft-sirm.github.io/Phi-Genesis/history.html)
+[![Lean build](https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml)
+[![Tests](https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 
-**Phi-Genesis is a mathematical and computational research project** on spectral operators on recursively refined Sierpiński-gasket graphs. Its principal results are an exact three-corner Schur recursion formally connected to the graph matrices in Lean 4, convergence of the least-eigenvalue sequence to a limit in a rational interval of width $2\cdot10^{-36}$, and the quadratic root-shift law for the selected $A_1$ roots with exact coefficient $-A_\infty/(2\lambda_\infty)$. The repository also preserves finite-level high-precision calculations and separate workstreams on spectral decimation, boundary conditions, spectral counting, and signed-graph moments.
+[**Research map**](https://rft-sirm.github.io/Phi-Genesis/research-map.html) · [**Spectral-limit dossier**](docs/spectral-limit.md) · [**Lean proof map**](computational/spectral_gap_theta_2pi/PROOF_MAP.md) · [**Research history**](https://rft-sirm.github.io/Phi-Genesis/history.html)
+
+**Phi-Genesis is a mathematical and computational research project** on spectral operators on recursively refined Sierpiński-gasket graphs. Its Lean 4 formalization connects the exact three-corner Schur recursion to the recursively assembled graph matrices, identifies the selected $A_1$ root as the least eigenvalue, proves convergence to a rigorously enclosed limit, establishes the fundamental quadratic root-shift law for the selected root sequence, and proves second-order regularity of the limiting $A_1$ characteristic. The repository also preserves finite-level high-precision calculations and separate workstreams on spectral decimation, boundary conditions, spectral counting, and signed-graph moments.
 
 > [!IMPORTANT]
-> **Principal mathematical result:** for the specified Sierpiński-gasket graph matrices, Lean 4 proves that the least eigenvalue at every level $N\geq6$ is the unique selected $A_1$ Schur root in an exact rational interval $[L,U]$, and that these least eigenvalues converge to $\lambda_\infty\in[L,U]$.
+> **Principal mathematical result:** for the specified recursively refined Sierpiński-gasket graph matrices, Lean 4 proves that the least eigenvalue at every level $N\geq6$ is the unique selected $A_1$ Schur root and that the least-eigenvalue sequence converges to $\lambda_\infty$ in the exact rational interval $[L,U]$.
 >
-> The interval has width $2\cdot10^{-36}$. The approximately 145-digit level-9 value is a finite-level numerical computation, not a 145-digit proof for the limit. The proof, numerical record, and remaining questions are collected in the [spectral-limit dossier](docs/spectral-limit.md).
+> The limit is approximately $1.30912892028081342188862308817081018\ldots$; its exact enclosure has width $2\cdot10^{-36}$. The leading $1$ is the integer part of this limiting eigenvalue. It is not a level index and should not be confused with the separate theorem that every eigenvalue is at least $1$ at every refinement level.
+>
+> The approximately 145-digit level-9 value is $\lambda_9$, a finite-level numerical computation. It is not a 145-digit certified decimal expansion of $\lambda_\infty$. The exact enclosure, proof chain, numerical record, and remaining questions are collected in the [spectral-limit dossier](docs/spectral-limit.md).
 
-<div align="center">
 
-[**Browse the research map →**](https://rft-sirm.github.io/Phi-Genesis/research-map.html) · [**Read the dissertation →**](https://github.com/RFT-SIRM/Evgeny-s-Theory-of-Everything/blob/main/DISSERTATION.md)
-
-</div>
 
 ---
 
@@ -43,8 +42,9 @@
 | Is the signed local-face matrix covered? | Yes. It is diagonally gauge-conjugate to the signless graph Laplacian and has the same spectrum. | **LEAN 4 FORMALIZED** |
 | Is there a uniform positive lower bound? | Every real eigenvalue of the signed matrix is at least $1$ at every refinement level. | **LEAN 4 FORMALIZED** |
 | What is the high-precision decimal? | The level-9 finite graph has a numerical value stable to about 145 displayed digits; these are not certified digits of $\lambda_\infty$. | **NUMERICAL** |
-| Do consecutive selected $A_1$ roots obey a quadratic shift law? | Yes. Lean proves the limit of consecutive increments divided by the square of the preceding increment, with exact coefficient $-A_\infty/(2\lambda_\infty)$. | **LEAN 4 FORMALIZED** |
-| What remains open? | A sharper certified evaluation of the limit and the quadratic coefficient, an effective remainder bound, and unconditional identification with an external $\theta=2\pi$ operator. | **OPEN** |
+| Do consecutive selected $A_1$ roots obey a quadratic shift law? | Yes. For the selected roots at levels $N=6+n$, Lean proves the exact limit $\delta_{n+1}/\delta_n^2\to -A_\infty/(2\lambda_\infty)$. | **LEAN 4 FORMALIZED** |
+| Is the limiting $A_1$ characteristic twice differentiable? | Yes, on the open bootstrap interval; the finite-level second-derivative trajectory converges componentwise and identifies the derivative of the limiting first derivative. | **LEAN 4 FORMALIZED** |
+| What remains open? | A closed form for the limit, a sharper certified enclosure of the quadratic coefficient, an effective finite-index remainder bound for the quadratic ratio, and unconditional identification with an external $\theta=2\pi$ operator. | **OPEN** |
 
 ### Evidence labels used here
 
@@ -66,6 +66,40 @@
 For $Q_N=D_N+A_N$, the exact Schur boundary recursion selects a unique $A_1$ root in the rational interval $[L,U]$ for each $N\geq6$. Lean proves that this root is the least eigenvalue and that the resulting sequence converges. The signed local-face realization $H_N=D_N+A_{s,N}$ is gauge-conjugate to $Q_N$, so the same least-eigenvalue result applies to it.
 
 The interval endpoints and theorem dependencies are recorded in the [spectral-limit dossier](docs/spectral-limit.md) and [Lean proof map](computational/spectral_gap_theta_2pi/PROOF_MAP.md).
+
+### Fundamental quadratic root-shift law
+
+For the selected $A_1$ root sequence, let
+$\lambda_n$ be the root at level $N=6+n$, let
+$\delta_n=\lambda_{n+1}-\lambda_n$, and define
+$A_\infty=\text{schurDerivativeDiagonal\_limit}(\lambda_\infty)$.
+Lean 4 proves the all-level asymptotic law
+
+$
+\lim_{n\to\infty}\frac{\delta_{n+1}}{\delta_n^2}
+=-\frac{A_\infty}{2\lambda_\infty}.
+$
+
+This is the fundamental quadratic root-shift law for this particular Schur-selected $A_1$ sequence. It is an exact theorem about the limit, not an extrapolation from finite numerical data. The higher-level numerical ratios, approximately $0.4939504899$, are consistency checks; they are not a certified decimal enclosure of the exact coefficient.
+
+### Second-order regularity of the limiting $A_1$ characteristic
+
+Write
+$F(\lambda)=\text{schurBootstrapA1AtLevel\_limit}(\lambda)$,
+$G(\lambda)=\text{schurDerivativeDiagonal\_limit}(\lambda)$, and
+$C(\lambda)=\text{schurSecondDerivTrajectoryDiagonal\_limit}(\lambda)$.
+On the open bootstrap interval, Lean proves
+
+$
+F'(\lambda)=G(\lambda),
+\qquad
+G'(\lambda)=C(\lambda).
+$
+
+The finite-level second-derivative trajectory converges componentwise and uniformly on the closed bootstrap interval: its diagonal component converges to $C(\lambda)$ and its off-diagonal component converges to zero. The diagonal remainder has the explicit geometric bound
+$(1/100)(1/2)^n$ from level $4+n$; the off-diagonal component at level $6+n$ is bounded by
+$(1/1000)(1/2)^{n+1}$.
+This establishes twice differentiability on the stated open interval; it does not assert continuity of the second derivative or higher-order smoothness.
 
 ### Supporting research strands
 
@@ -125,8 +159,9 @@ The Lean 4 project is on `main` (package `PhiGenesis`, entry point `PhiGenesis.l
 | Incidence forests over GF(2) | Indexed incidence columns are linearly independent over `ZMod 2` if and only if every nonempty finite edge subset has a vertex of odd degree parity. | `PhiGenesis/H10/IncidenceForest.lean` |
 | Vertex order of the gasket | The recursive vertex list, an explicit formula for level `n + 1` (`gasketVertexOrder_succ_explicit`), state A of the root cell at all levels (`gasketVertexOrder_stateA`), child cells A / A / B (`gasketVertexOrder_child0_cellA`, `gasketVertexOrder_child1_cellA`, `gasketVertexOrder_child2_cellB`), and concrete state orders at addresses 20 and 22 (`gasketVertexOrder_address22_cellB`). | `PhiGenesis/H10/GasketVertex*.lean` |
 | Signed Laplacian | The signed Laplacian is identified with the Gram matrix of a signed incidence matrix, and every real eigenvalue with a nonzero real eigenvector is at least 1 at every level (`sgSignedLaplacianMatrix_eigenvalue_ge_one`). | `PhiGenesis/SpectralGap/SignedLaplacianMatrix.lean` |
+| Schur derivatives and second-order regularity | The first- and second-order Schur trajectory recurrences are identified with parameter derivatives; the diagonal second-derivative sequence converges uniformly with a geometric remainder, the off-diagonal component converges uniformly to zero, and the limiting $A_1$ characteristic is twice differentiable on the open bootstrap interval (`schurBootstrapA1AtLevel_limit_second_order_regularity`). | [`SchurDerivativeConvergence.lean`](PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean) |
 
-**Scope limitation.** In `IncidenceForest.lean`, `IsIncidenceForest` is defined by the odd-degree condition; its equivalence with the conventional graph-theoretic definition of a forest is not yet formalized. The vertex-order lemmas are purely combinatorial and say nothing about the spectrum. Still open: states B and C for cells of arbitrary depth, monotonicity of hypotenuses, the address tree and its cuts, and the finite certificates. The all-level H10 recurrence is **not** a Lean-verified theorem.
+**Scope limitation.** In `IncidenceForest.lean`, `IsIncidenceForest` is defined by the odd-degree condition; its equivalence with the conventional graph-theoretic definition of a forest is not yet formalized. The vertex-order lemmas are purely combinatorial and say nothing about the spectrum. Still open: states B and C for cells of arbitrary depth, monotonicity of hypotenuses, the address tree and its cuts, and the finite certificates. The all-level H10 recurrence is **not** a Lean-verified theorem. These H10-specific limitations are separate from the Schur derivative and spectral-limit results summarized above.
 
 To reproduce the build:
 
@@ -144,7 +179,7 @@ For the explicit local-face operator `H = D + A_s` at the central twist angle, t
 | Computed numerically | The exact finite-level Schur recursion gives bottom-eigenvalue values $1.3091289186270032\ldots$ at level 4, $1.3091289202808134205\ldots$ at level 5, and $1.3091289202808134218886230881708101885523\ldots$ at level 9. The level-9 value is a finite-level numerical computation (about 145 displayed stable digits), not a 145-digit proof for the infinite-level limit. The observed finite-level ratios are numerical corroboration; the all-level asymptotic law is proved separately in Lean 4. See [the high-precision note](computational/spectral_gap_theta_2pi/HIGH_PRECISION_2026-11-06.md). |
 | Proved in Lean 4 | For every integer N ≥ 6, the least eigenvalue of the level-N signless Laplacian and its gauge-conjugate signed matrix is the unique A₁ root in the exact rational interval [L,U], and the sequence of these least eigenvalues converges to λ∞ in [L,U]. The interval has width 2·10⁻³⁶. See the [Lean proof map](computational/spectral_gap_theta_2pi/PROOF_MAP.md). |
 | Computer-assisted finite-level result | Outward-rounded interval/inertia checks certify the $A_1$ ground state and $E$-sector first excited doublet for levels 1–12. This is a finite-level computer-assisted certificate, not a Lean theorem about all levels. |
-| Open | An explicit closed form or a sharper rigorously certified decimal expansion of $\lambda_\infty$; an effective error bound and sharper certified enclosure for the quadratic coefficient; and an unconditional identification of this local-face matrix model with the external $\theta=2\pi$ operator. |
+| Open | An analytic closed form for $\lambda_\infty$; a sharper certified enclosure of the exact quadratic coefficient and an explicit finite-index remainder bound for the quadratic ratio; and an unconditional identification of this local-face matrix model with the external $\theta=2\pi$ operator. |
 
 Here $L$ and $U$ are exact rationals:
 
@@ -385,7 +420,7 @@ Phi-Genesis is part of a family of related research repositories. Their topics a
 
 The fourth-moment theorem and Phi-Genesis investigate different operators and observables. The former concerns a specified non-Abelian SU(2) connection and a trace defect; Phi-Genesis studies the Schur recursion, limiting least eigenvalue, and separate signed-graph computational workstreams. A rigorous bridge between these constructions has **not** been established in this repository.
 
-The dissertation is useful context and a source of related mathematical questions, not a shortcut around Phi-Genesis's own unresolved tests.
+The dissertation is retained as a broader programme reference only. It is not the technical proof source for the Phi-Genesis results above; use the Lean declarations and the spectral-limit dossier for the formal mathematical statements.
 
 - [Complete dissertation](https://github.com/RFT-SIRM/Evgeny-s-Theory-of-Everything/blob/main/DISSERTATION.md)
 - [Fourth-moment theorem statement](https://github.com/RFT-SIRM/Evgeny-Theorem/blob/main/THEOREM.md)
@@ -425,9 +460,9 @@ If you use this code or cite the reported numerical results, cite the repository
 
 ## Repository map
 
-The repository is organized as a connected research record: formal proofs, exact computational audits, numerical experiments, preregistered statistical tests, and the documentation history are kept in distinct, traceable locations. The tree below reflects the files and directories present on the official `main` branch.
+The repository is organized as a connected research record: formal proofs, exact computational audits, numerical experiments, preregistered statistical tests, and the documentation history are kept in distinct, traceable locations. The outline below highlights the main project paths and the current Lean spectral-gap formalization. For the complete live file list, use the [repository tree on `main`](https://github.com/RFT-SIRM/Phi-Genesis/tree/main).
 
-### Complete repository tree
+### Selected repository structure
 
 ```text
 .
@@ -467,6 +502,24 @@ The repository is organized as a connected research record: formal proofs, exact
 │       ├── FiniteFaceCover.lean
 │       ├── GlobalFaceEnergy.lean
 │       ├── RecursiveSierpinskiFaces.lean
+│       ├── SchurBoundary.lean
+│       ├── SchurBridge.lean
+│       ├── SchurBridgeLevelZero.lean
+│       ├── SchurCornerResponse.lean
+│       ├── SchurCornerTrajectory.lean
+│       ├── SchurDerivTrajectory.lean
+│       ├── SchurDerivativeBounds.lean
+│       ├── SchurDerivativeConvergence.lean
+│       ├── SchurEigenvalue.lean
+│       ├── SchurGlueAlgebra.lean
+│       ├── SchurGlueRows.lean
+│       ├── SchurInertiaBasics.lean
+│       ├── SchurInertiaStep.lean
+│       ├── SchurLambdaMin.lean
+│       ├── SchurQuadStage1.lean
+│       ├── SchurSignedTransfer.lean
+│       ├── SchurSlots.lean
+│       ├── SchurSpectralBounds.lean
 │       ├── SignedGaugeEnergy.lean
 │       ├── SignedLaplacianMatrix.lean
 │       └── TriangleEnergy.lean
