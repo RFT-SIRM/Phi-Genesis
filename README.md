@@ -34,6 +34,8 @@ Four repositories by Evgeny Zaprudnov form one research programme.
 
 The operators and models differ: a result in one repository does not carry over to another without a proof. The name “Theory of Everything” denotes the programme, not a completed physical theory.
 
+**Dissertation:** [DISSERTATION.md](DISSERTATION.md) — the lowest eigenvalue, its limit and the quadratic root-shift law.
+
 ## Contents
 
 - [Schur recursion and limiting spectral constant](docs/spectral-limit.md)
