@@ -1,5 +1,8 @@
 # Research Dissertation
 
+!!! info "Phi-Genesis dissertation"
+    The dissertation on the results of this repository is [DISSERTATION.md](https://github.com/RFT-SIRM/Phi-Genesis/blob/main/DISSERTATION.md). This page describes the separate synthesis dissertation of the programme.
+
 ![RFT-SIRM](https://img.shields.io/badge/RFT--SIRM-Research-174ea6?style=flat-square) ![Phi-Genesis](https://img.shields.io/badge/Phi--Genesis-Spectral%20Research-147fba?style=flat-square) ![Evidence standard](https://img.shields.io/badge/standard-evidence--first-168f83?style=flat-square)
 
 
