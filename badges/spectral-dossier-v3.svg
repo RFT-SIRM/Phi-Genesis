@@ -11,7 +11,7 @@
 <circle cx="16" cy="17" r="5.5" fill="#B89CFF" fill-opacity=".13" stroke="#B89CFF" stroke-opacity=".72" stroke-width=".7"/>
 <path d="M12 11.5h8v11h-8z m2 3h4m-4 2.5h4m-4 2.5h3" fill="none" stroke="#B89CFF" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.5" font-weight="700" letter-spacing=".75" fill="#B89CFF">SPECTRAL DOSSIER</text>
-<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.6" font-weight="700" letter-spacing=".08" fill="#F4F7FF">LIMIT & THEOREM</text>
+<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.6" font-weight="700" letter-spacing=".08" fill="#F4F7FF">LIMIT &amp; THEOREM</text>
 <path d="M151 8.2h7.5v7.5M158.5 8.2l-7 7" fill="none" stroke="#B89CFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="155.5" cy="25.6" r="1.15" fill="#B89CFF" fill-opacity=".85"/>
 <path d="M145 28.5h6" stroke="#B89CFF" stroke-opacity=".46" stroke-width=".8" stroke-linecap="round"/>

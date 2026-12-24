@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://rft-sirm.github.io/Phi-Genesis/research-map.html"><img src="badges/research-map-v2.svg" width="168" height="34" alt="Open the Phi-Genesis research map"></a>&nbsp;&nbsp;
-  <a href="docs/spectral-limit.md"><img src="badges/spectral-dossier-v2.svg" width="168" height="34" alt="Open the spectral limit dossier"></a>&nbsp;&nbsp;
+  <a href="docs/spectral-limit.md"><img src="badges/spectral-dossier-v3.svg" width="168" height="34" alt="Open the spectral limit dossier"></a>&nbsp;&nbsp;
   <a href="computational/spectral_gap_theta_2pi/PROOF_MAP.md"><img src="badges/lean-proof-map-v2.svg" width="168" height="34" alt="Open the Lean proof map"></a>
 </p>
 
