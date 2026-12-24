@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-label="Lean-proved limiting least eigenvalue lies in an exact rational interval of width 2 times 10 to the minus 36.">
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-label="Exact rational enclosure for the limiting least eigenvalue, width 2 times 10 to the minus 36.">
 <defs>
   <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ED7C6"/><stop offset="0.52" stop-color="#EDF6FF" stop-opacity="0.78"/><stop offset="1" stop-color="#4ED7C6"/></linearGradient>
   <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3157"/><stop offset="1" stop-color="#0D1932"/></linearGradient>
@@ -9,9 +9,9 @@
 <path d="M2.8 10.5V23.4L11.4 31" fill="none" stroke="#4ED7C6" stroke-opacity=".48" stroke-width=".8"/>
 <path d="M5 11v12" stroke="#4ED7C6" stroke-width="2.5" stroke-linecap="round"/>
 <circle cx="16" cy="17" r="5.5" fill="#4ED7C6" fill-opacity=".13" stroke="#4ED7C6" stroke-opacity=".72" stroke-width=".7"/>
-<path d="M12 17l3 3 6-8" fill="none" stroke="#4ED7C6" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="5.85" font-weight="700" letter-spacing=".75" fill="#4ED7C6">EXACT LIMIT WINDOW</text>
-<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.1" font-weight="700" letter-spacing=".08" fill="#F4F7FF">WIDTH 2×10⁻³⁶</text>
+<path d="M12 12.5h-1.6v9H12m8-9h1.6v9H20m-6-4.5h4" fill="none" stroke="#4ED7C6" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.0" font-weight="700" letter-spacing=".75" fill="#4ED7C6">EXACT LIMIT WINDOW</text>
+<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.5" font-weight="700" letter-spacing=".08" fill="#F4F7FF">WIDTH 2×10⁻³⁶</text>
 <path d="M151 8.2h7.5v7.5M158.5 8.2l-7 7" fill="none" stroke="#4ED7C6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="155.5" cy="25.6" r="1.15" fill="#4ED7C6" fill-opacity=".85"/>
 <path d="M145 28.5h6" stroke="#4ED7C6" stroke-opacity=".46" stroke-width=".8" stroke-linecap="round"/>

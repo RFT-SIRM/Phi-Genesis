@@ -32,14 +32,11 @@ jobs:
             const statusBranch = "readme-status";
             const run = context.payload.workflow_run;
             const definitions = [
-              { workflow: "Lean formalization", path: "badges/lean-status.svg", label: "LEAN FORMALIZATION", accent: "#68B7FF" },
-              { workflow: "tests", path: "badges/python-tests.svg", label: "PYTHON TESTS", accent: "#4ED7C6" }
+              { workflow: "Lean formalization", path: "badges/lean-live.svg", label: "LEAN FORMALIZATION", accent: "#68B7FF" },
+              { workflow: "tests", path: "badges/python-live.svg", label: "PYTHON TESTS", accent: "#4ED7C6" }
             ];
             const item = definitions.find(x => x.workflow === run.name);
-            if (!item) {
-              core.info("No README status badge is defined for this workflow.");
-              return;
-            }
+            if (!item) return;
 
             const mainRef = await github.rest.repos.getBranch({ owner, repo, branch: "main" });
             if (mainRef.data.commit.sha !== run.head_sha) {
@@ -49,29 +46,36 @@ jobs:
 
             let state;
             if (run.status === "in_progress") {
-              state = { text: "RUNNING", color: "#FFB45E", icon: "M11 18l3-6 3 9 3-5" };
+              state = { text: "RUNNING", color: "#FFB45E",
+                icon: '<circle cx="13" cy="17" r="1" fill="#FFB45E"/><circle cx="16" cy="17" r="1" fill="#FFB45E"/><circle cx="19" cy="17" r="1" fill="#FFB45E"/>' };
             } else if (["queued", "waiting", "requested"].includes(run.status)) {
-              state = { text: "QUEUED", color: "#AFC3DD", icon: "M13 13h6v8h-6z M16 13v3" };
+              state = { text: "QUEUED", color: "#AFC3DD",
+                icon: '<path d="M12.5 17h7" fill="none" stroke="#AFC3DD" stroke-width="1.6" stroke-linecap="round"/>' };
             } else {
               switch (run.conclusion) {
                 case "success":
-                  state = { text: "PASS", color: item.accent, icon: "M12 17l3 3 6-8" };
+                  state = { text: "PASS", color: item.accent,
+                    icon: '<path d="M12 17l3 3 6-8" fill="none" stroke="' + item.accent + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' };
                   break;
                 case "failure":
                 case "timed_out":
                 case "action_required":
                 case "startup_failure":
-                  state = { text: "FAIL", color: "#FF7777", icon: "M13 14l6 6m0-6-6 6" };
+                  state = { text: "FAIL", color: "#FF7777",
+                    icon: '<path d="M13 14l6 6m0-6-6 6" fill="none" stroke="#FF7777" stroke-width="1.6" stroke-linecap="round"/>' };
                   break;
                 case "cancelled":
-                  state = { text: "CANCELLED", color: "#E59BFF", icon: "M13 17h6" };
+                  state = { text: "CANCELLED", color: "#E59BFF",
+                    icon: '<path d="M12.5 17h7" fill="none" stroke="#E59BFF" stroke-width="1.6" stroke-linecap="round"/>' };
                   break;
                 case "skipped":
                 case "neutral":
-                  state = { text: "SKIPPED", color: "#AFC3DD", icon: "M13 17h6" };
+                  state = { text: "SKIPPED", color: "#AFC3DD",
+                    icon: '<circle cx="16" cy="17" r="1.4" fill="#AFC3DD"/>' };
                   break;
                 default:
-                  state = { text: "UNKNOWN", color: "#E8B86D", icon: "M16 13v8" };
+                  state = { text: "UNKNOWN", color: "#E8B86D",
+                    icon: '<circle cx="16" cy="17" r="1.4" fill="#E8B86D"/>' };
               }
             }
 
@@ -88,7 +92,7 @@ jobs:
               '<path d="M2.8 10.5V23.4L11.4 31" fill="none" stroke="' + item.accent + '" stroke-opacity=".48" stroke-width=".8"/>',
               '<path d="M5 11v12" stroke="' + item.accent + '" stroke-width="2.5" stroke-linecap="round"/>',
               '<circle cx="16" cy="17" r="5.5" fill="' + item.accent + '" fill-opacity=".13" stroke="' + item.accent + '" stroke-opacity=".72" stroke-width=".7"/>',
-              '<path d="' + state.icon + '" fill="none" stroke="' + state.color + '" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>',
+              state.icon,
               '<text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.5" font-weight="700" letter-spacing=".85" fill="' + item.accent + '">' + item.label + '</text>',
               '<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="' + statusFont + '" font-weight="700" letter-spacing=".15" fill="#F4F7FF">' + state.text + '</text>',
               '<path d="M151 8.2h7.5v7.5M158.5 8.2l-7 7" fill="none" stroke="' + item.accent + '" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -108,18 +112,14 @@ jobs:
               owner, repo, content, encoding: "utf-8"
             });
             const tree = await github.rest.git.createTree({
-              owner, repo,
-              base_tree: parentCommit.data.tree.sha,
+              owner, repo, base_tree: parentCommit.data.tree.sha,
               tree: [{ path: item.path, mode: "100644", type: "blob", sha: blob.data.sha }]
             });
             const commit = await github.rest.git.createCommit({
-              owner, repo,
-              message: "Refresh live README workflow badge [skip ci]",
-              tree: tree.data.sha,
-              parents: [parentSha]
+              owner, repo, message: "Refresh live README workflow badge [skip ci]",
+              tree: tree.data.sha, parents: [parentSha]
             });
             await github.rest.git.updateRef({
-              owner, repo, ref: 'heads/' + statusBranch,
-              sha: commit.data.sha, force: false
+              owner, repo, ref: 'heads/' + statusBranch, sha: commit.data.sha, force: false
             });
             core.info("Updated " + item.path + " to " + state.text + ".");

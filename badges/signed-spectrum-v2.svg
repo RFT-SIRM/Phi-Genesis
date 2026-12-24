@@ -9,9 +9,9 @@
 <path d="M2.8 10.5V23.4L11.4 31" fill="none" stroke="#68B7FF" stroke-opacity=".48" stroke-width=".8"/>
 <path d="M5 11v12" stroke="#68B7FF" stroke-width="2.5" stroke-linecap="round"/>
 <circle cx="16" cy="17" r="5.5" fill="#68B7FF" fill-opacity=".13" stroke="#68B7FF" stroke-opacity=".72" stroke-width=".7"/>
-<path d="M12 17l3 3 6-8" fill="none" stroke="#68B7FF" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11.5 14.5h4m-2-2v4m4.2 4h4" fill="none" stroke="#68B7FF" stroke-width="1.35" stroke-linecap="round"/>
 <text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.4" font-weight="700" letter-spacing=".75" fill="#68B7FF">SIGNED SPECTRUM</text>
-<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="7.8" font-weight="700" letter-spacing=".08" fill="#F4F7FF">GAUGE EQUIVALENT</text>
+<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.2" font-weight="700" letter-spacing=".08" fill="#F4F7FF">GAUGE EQUIVALENCE</text>
 <path d="M151 8.2h7.5v7.5M158.5 8.2l-7 7" fill="none" stroke="#68B7FF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="155.5" cy="25.6" r="1.15" fill="#68B7FF" fill-opacity=".85"/>
 <path d="M145 28.5h6" stroke="#68B7FF" stroke-opacity=".46" stroke-width=".8" stroke-linecap="round"/>

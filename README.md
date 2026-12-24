@@ -5,21 +5,21 @@
 </p>
 
 <p align="center">
-  <a href="computational/spectral_gap_theta_2pi/PROOF_MAP.md"><img src="badges/ground-state.svg" width="168" height="34" alt="A1 selected root is the least eigenvalue for every level N at least 6"></a>&nbsp;&nbsp;
-  <a href="docs/spectral-limit.md"><img src="badges/spectral-limit.svg" width="168" height="34" alt="Exact rational interval enclosure for the limiting least eigenvalue, with width 2 times 10 to the minus 36"></a>&nbsp;&nbsp;
-  <a href="PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean"><img src="badges/quadratic-shift.svg" width="168" height="34" alt="Quadratic root-shift limit law formalized in Lean"></a>
+  <a href="computational/spectral_gap_theta_2pi/PROOF_MAP.md"><img src="badges/ground-state-v2.svg" width="168" height="34" alt="A1 selected root is the least eigenvalue for every level N at least 6"></a>&nbsp;&nbsp;
+  <a href="docs/spectral-limit.md"><img src="badges/spectral-limit-v2.svg" width="168" height="34" alt="Exact rational interval enclosure for the limiting least eigenvalue, with width 2 times 10 to the minus 36"></a>&nbsp;&nbsp;
+  <a href="PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean"><img src="badges/quadratic-shift-v2.svg" width="168" height="34" alt="Quadratic root-shift limit law formalized in Lean"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/lean-status.svg" width="168" height="34" alt="Lean formalization workflow status"></a>&nbsp;&nbsp;
-  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/python-tests.svg" width="168" height="34" alt="Python tests workflow status"></a>&nbsp;&nbsp;
-  <a href="PhiGenesis/SpectralGap/SchurSignedTransfer.lean"><img src="badges/signed-spectrum.svg" width="168" height="34" alt="Signed and signless graph Laplacians are gauge equivalent"></a>
+  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/lean-live.svg" width="168" height="34" alt="Lean formalization workflow status"></a>&nbsp;&nbsp;
+  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/python-live.svg" width="168" height="34" alt="Python tests workflow status"></a>&nbsp;&nbsp;
+  <a href="PhiGenesis/SpectralGap/SchurSignedTransfer.lean"><img src="badges/signed-spectrum-v2.svg" width="168" height="34" alt="Signed and signless graph Laplacians are gauge equivalent"></a>
 </p>
 
 <p align="center">
-  <a href="https://rft-sirm.github.io/Phi-Genesis/research-map.html"><img src="badges/research-map.svg" width="168" height="34" alt="Open the Phi-Genesis research map"></a>&nbsp;&nbsp;
-  <a href="docs/spectral-limit.md"><img src="badges/spectral-dossier.svg" width="168" height="34" alt="Open the spectral limit dossier"></a>&nbsp;&nbsp;
-  <a href="computational/spectral_gap_theta_2pi/PROOF_MAP.md"><img src="badges/lean-proof-map.svg" width="168" height="34" alt="Open the Lean proof map"></a>
+  <a href="https://rft-sirm.github.io/Phi-Genesis/research-map.html"><img src="badges/research-map-v2.svg" width="168" height="34" alt="Open the Phi-Genesis research map"></a>&nbsp;&nbsp;
+  <a href="docs/spectral-limit.md"><img src="badges/spectral-dossier-v2.svg" width="168" height="34" alt="Open the spectral limit dossier"></a>&nbsp;&nbsp;
+  <a href="computational/spectral_gap_theta_2pi/PROOF_MAP.md"><img src="badges/lean-proof-map-v2.svg" width="168" height="34" alt="Open the Lean proof map"></a>
 </p>
 
 **Phi-Genesis is a mathematical and computational research project** on spectral operators on recursively refined Sierpiński-gasket graphs. Its Lean 4 formalization connects the exact three-corner Schur recursion to the recursively assembled graph matrices, identifies the selected $A_1$ root as the least eigenvalue, proves convergence to a rigorously enclosed limit, establishes the fundamental quadratic root-shift law for the selected root sequence, and proves second-order regularity of the limiting $A_1$ characteristic. The repository also preserves finite-level high-precision calculations and separate workstreams on spectral decimation, boundary conditions, spectral counting, and signed-graph moments.

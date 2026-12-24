@@ -9,9 +9,9 @@
 <path d="M2.8 10.5V23.4L11.4 31" fill="none" stroke="#4ED7C6" stroke-opacity=".48" stroke-width=".8"/>
 <path d="M5 11v12" stroke="#4ED7C6" stroke-width="2.5" stroke-linecap="round"/>
 <circle cx="16" cy="17" r="5.5" fill="#4ED7C6" fill-opacity=".13" stroke="#4ED7C6" stroke-opacity=".72" stroke-width=".7"/>
-<path d="M12 17l3 3 6-8" fill="none" stroke="#4ED7C6" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.5" font-weight="700" letter-spacing=".75" fill="#4ED7C6">PROJECT OVERVIEW</text>
-<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.6" font-weight="700" letter-spacing=".08" fill="#F4F7FF">RESEARCH MAP</text>
+<path d="M12.2 14.1l7.1 2m-7.1-2 5.1 6m2-4-2 4" fill="none" stroke="#4ED7C6" stroke-width="1.15" stroke-linecap="round"/><circle cx="12.2" cy="14.1" r="1.5" fill="#0D1932" stroke="#4ED7C6" stroke-width="1.1"/><circle cx="19.3" cy="16.1" r="1.5" fill="#0D1932" stroke="#4ED7C6" stroke-width="1.1"/><circle cx="17.3" cy="22.1" r="1.5" fill="#0D1932" stroke="#4ED7C6" stroke-width="1.1"/>
+<text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.4" font-weight="700" letter-spacing=".75" fill="#4ED7C6">PROJECT OVERVIEW</text>
+<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="8.7" font-weight="700" letter-spacing=".08" fill="#F4F7FF">RESEARCH MAP</text>
 <path d="M151 8.2h7.5v7.5M158.5 8.2l-7 7" fill="none" stroke="#4ED7C6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="155.5" cy="25.6" r="1.15" fill="#4ED7C6" fill-opacity=".85"/>
 <path d="M145 28.5h6" stroke="#4ED7C6" stroke-opacity=".46" stroke-width=".8" stroke-linecap="round"/>
