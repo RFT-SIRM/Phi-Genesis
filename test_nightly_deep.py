@@ -11,7 +11,7 @@ Selected and run only via the `nightly` pytest marker, by
 .github/workflows/nightly-deep-tests.yml (cron, 00:00 UTC daily,
 355-minute timeout). Excluded from the fast CI job via `-m "not nightly"`.
 
-Two tests, matching two open items from the external audits (GPT + Kimi):
+Two tests, matching two open items from the external audits:
 
   1. test_level9_dense_eigensolve_attempt  -- Roadmap item "Level 9+ via
      sparse optimization or GPU" / Open Problem #2. Pushes the EXACT dense
