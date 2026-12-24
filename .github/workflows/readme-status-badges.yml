@@ -32,8 +32,8 @@ jobs:
             const statusBranch = "readme-status";
             const run = context.payload.workflow_run;
             const definitions = [
-              { workflow: "Lean formalization", path: "badges/lean-formalization-status.svg", label: "LEAN FORMALIZATION", accent: "#68B7FF" },
-              { workflow: "tests", path: "badges/python-tests-status.svg", label: "PYTHON TESTS", accent: "#4ED7C6" }
+              { workflow: "Lean formalization", path: "badges/lean-live.svg", label: "LEAN FORMALIZATION", accent: "#68B7FF" },
+              { workflow: "tests", path: "badges/python-live.svg", label: "PYTHON TESTS", accent: "#4ED7C6" }
             ];
             const item = definitions.find(x => x.workflow === run.name);
             if (!item) return;
