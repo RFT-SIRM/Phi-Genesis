@@ -1,35 +1,26 @@
-# Phi-Genesis — Schur Recursion and the Limiting Spectral Constant
+<h1 align="center">Phi-Genesis</h1>
 
 <p align="center">
-  <strong>CORE SPECTRAL RESULTS</strong><br>
-  <img src="badges/schur-recursion.svg" alt="Exact three-corner Schur recursion" />
-  <img src="badges/ground-state.svg" alt="Selected A1 root is the least eigenvalue for every N at least 6" />
-  <img src="badges/spectral-limit.svg" alt="Exact rational limit enclosure of width 2 times 10 to the minus 36" />
-  <img src="badges/quadratic-shift.svg" alt="Exact asymptotic quadratic root-shift law" />
+  <sub>SCHUR RECURSION / SIERPIŃSKI-GASKET SPECTRAL LIMIT</sub>
 </p>
 
 <p align="center">
-  <strong>LEAN 4 FORMALIZATION</strong><br>
-  <img src="badges/lean-formalization.svg" alt="Lean 4 toolchain version 4.33.1" />
-  <img src="badges/schur-graph-bridge.svg" alt="Formal bridge from graph matrices to the Schur recursion" />
-  <img src="badges/signed-spectrum.svg" alt="Signed and signless Laplacians are gauge equivalent" />
-  <img src="badges/second-order-regularity.svg" alt="Second-order regularity of the limiting A1 characteristic" />
+  <a href="computational/spectral_gap_theta_2pi/PROOF_MAP.md"><img src="badges/ground-state.svg" width="168" height="34" alt="A1 selected root is the least eigenvalue for every level N at least 6"></a>&nbsp;&nbsp;
+  <a href="docs/spectral-limit.md"><img src="badges/spectral-limit.svg" width="168" height="34" alt="Exact rational interval enclosure for the limiting least eigenvalue, with width 2 times 10 to the minus 36"></a>&nbsp;&nbsp;
+  <a href="PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean"><img src="badges/quadratic-shift.svg" width="168" height="34" alt="Quadratic root-shift limit law formalized in Lean"></a>
 </p>
 
 <p align="center">
-  <strong>NUMERICS, REPRODUCIBILITY &amp; OPEN FRONTIER</strong><br>
-  <img src="badges/high-precision-finite.svg" alt="Level 9 is a finite-level high-precision numerical computation, not a certified expansion of the limit" />
-  <img src="badges/z2-h10-finite.svg" alt="Exact finite Z2 H10 calculations for levels 1 through 10" />
-  <img src="badges/python-support.svg" alt="Python 3.10 or later supported" />
-  <img src="badges/open-frontier.svg" alt="Unconditional identification with the external theta equals 2 pi operator remains open" />
+  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/lean-status.svg" width="168" height="34" alt="Lean formalization workflow status"></a>&nbsp;&nbsp;
+  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/python-tests.svg" width="168" height="34" alt="Python tests workflow status"></a>&nbsp;&nbsp;
+  <a href="PhiGenesis/SpectralGap/SchurSignedTransfer.lean"><img src="badges/signed-spectrum.svg" width="168" height="34" alt="Signed and signless graph Laplacians are gauge equivalent"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml"><img src="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml/badge.svg?branch=main" alt="Lean build workflow status" /></a>
-  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml"><img src="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml/badge.svg?branch=main" alt="Python test workflow status" /></a>
+  <a href="https://rft-sirm.github.io/Phi-Genesis/research-map.html"><img src="badges/research-map.svg" width="168" height="34" alt="Open the Phi-Genesis research map"></a>&nbsp;&nbsp;
+  <a href="docs/spectral-limit.md"><img src="badges/spectral-dossier.svg" width="168" height="34" alt="Open the spectral limit dossier"></a>&nbsp;&nbsp;
+  <a href="computational/spectral_gap_theta_2pi/PROOF_MAP.md"><img src="badges/lean-proof-map.svg" width="168" height="34" alt="Open the Lean proof map"></a>
 </p>
-
-[**Research map**](https://rft-sirm.github.io/Phi-Genesis/research-map.html) · [**Spectral-limit dossier**](docs/spectral-limit.md) · [**Lean proof map**](computational/spectral_gap_theta_2pi/PROOF_MAP.md) · [**Research history**](https://rft-sirm.github.io/Phi-Genesis/history.html)
 
 **Phi-Genesis is a mathematical and computational research project** on spectral operators on recursively refined Sierpiński-gasket graphs. Its Lean 4 formalization connects the exact three-corner Schur recursion to the recursively assembled graph matrices, identifies the selected $A_1$ root as the least eigenvalue, proves convergence to a rigorously enclosed limit, establishes the fundamental quadratic root-shift law for the selected root sequence, and proves second-order regularity of the limiting $A_1$ characteristic. The repository also preserves finite-level high-precision calculations and separate workstreams on spectral decimation, boundary conditions, spectral counting, and signed-graph moments.
 
@@ -519,7 +510,7 @@ The repository is organized as a connected research record: formal proofs, exact
 │       └── tests.yml
 ├── .gitignore
 ├── badges/
-│   └── *.svg (12 README badges)
+│   └── *.svg (compact header, navigation and result badges)
 ├── CHANGELOG.md
 ├── CITATION.cff
 ├── METHODOLOGY.md

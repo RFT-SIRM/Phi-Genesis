@@ -1,16 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-labelledby="t d">
-  <title id="t">Phi-Genesis ROOT SHIFT — EXACT LIMIT LAW</title><desc id="d">ROOT SHIFT: EXACT LIMIT LAW</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17263b"/><stop offset="1" stop-color="#08111f"/></linearGradient>
-    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4b5fd"/><stop offset=".52" stop-color="#8b5cf6"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient>
-    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".52" stop-color="#fff" stop-opacity=".025"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
-    <filter id="soft" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.1"/></filter>
-  </defs>
-  <rect x="1" y="1" width="166" height="32" rx="7" fill="#8b5cf6" opacity=".22" filter="url(#soft)"/>
-  <rect x=".65" y=".65" width="166.7" height="32.7" rx="7" fill="url(#bg)" stroke="url(#edge)" stroke-width="1.25"/>
-  <rect x="1.8" y="1.8" width="164.4" height="30.4" rx="5.7" fill="url(#sheen)"/>
-  <path d="M7 3.2H160" stroke="#fff" stroke-opacity=".09" stroke-width=".7"/>
-  <rect x="2.2" y="7" width="2.2" height="20" rx="1.1" fill="#c4b5fd"/>
-  <text x="10" y="21.2" fill="#c4b5fd" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="6.8" font-weight="750" letter-spacing=".45">ROOT SHIFT</text>
-  <text x="158" y="21.3" fill="#f3f7ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="6.7" font-weight="700" text-anchor="end">EXACT LIMIT LAW</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-label="Exact asymptotic quadratic root-shift law for the selected A1 sequence, formalized in Lean.">
+<defs>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B89CFF"/><stop offset="0.52" stop-color="#EDF6FF" stop-opacity="0.78"/><stop offset="1" stop-color="#B89CFF"/></linearGradient>
+  <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3157"/><stop offset="1" stop-color="#0D1932"/></linearGradient>
+</defs>
+<path d="M11 1.3H157L166.7 10V24L157 32.7H11L1.3 24V10Z" fill="none" stroke="#B89CFF" stroke-width="4.2" stroke-opacity=".13"/>
+<path d="M11 1.3H157L166.7 10V24L157 32.7H11L1.3 24V10Z" fill="url(#panel)" stroke="url(#rim)" stroke-width="1.4"/>
+<path d="M12 3.2H156L164.2 10.4" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width=".8"/>
+<path d="M2.8 10.5V23.4L11.4 31" fill="none" stroke="#B89CFF" stroke-opacity=".48" stroke-width=".8"/>
+<path d="M5 11v12" stroke="#B89CFF" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="16" cy="17" r="5.5" fill="#B89CFF" fill-opacity=".13" stroke="#B89CFF" stroke-opacity=".72" stroke-width=".7"/>
+<path d="M12 17l3 3 6-8" fill="none" stroke="#B89CFF" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="5.6" font-weight="700" letter-spacing=".75" fill="#B89CFF">QUADRATIC ROOT SHIFT</text>
+<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="7.5" font-weight="700" letter-spacing=".08" fill="#F4F7FF">ALL-LEVEL LIMIT LAW</text>
+<path d="M151 8.2h7.5v7.5M158.5 8.2l-7 7" fill="none" stroke="#B89CFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="155.5" cy="25.6" r="1.15" fill="#B89CFF" fill-opacity=".85"/>
+<path d="M145 28.5h6" stroke="#B89CFF" stroke-opacity=".46" stroke-width=".8" stroke-linecap="round"/>
 </svg>
