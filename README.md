@@ -1,24 +1,19 @@
 <h1 align="center">Phi-Genesis</h1>
-
 <p align="center">
-  <sub>SCHUR RECURSION / SIERPIŃSKI-GASKET SPECTRAL LIMIT</sub>
+  <sub>SCHUR RECURSION / GASKET SPECTRAL LIMIT</sub>
 </p>
 
 <p align="center">
   <a href="computational/spectral_gap_theta_2pi/PROOF_MAP.md"><img src="badges/ground-state-v2.svg" width="168" height="34" alt="A1 selected root is the least eigenvalue for every level N at least 6"></a>&nbsp;&nbsp;
   <a href="docs/spectral-limit.md"><img src="badges/spectral-limit-v2.svg" width="168" height="34" alt="Exact rational interval enclosure for the limiting least eigenvalue, with width 2 times 10 to the minus 36"></a>&nbsp;&nbsp;
-  <a href="PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean"><img src="badges/quadratic-shift-v2.svg" width="168" height="34" alt="Quadratic root-shift limit law formalized in Lean"></a>
+  <a href="PhiGenesis/SpectralGap/SchurDerivativeConvergence.lean"><img src="badges/quadratic-shift-v2.svg" width="168" height="34" alt="Quadratic root-shift limit law formalized in Lean"></a>&nbsp;&nbsp;
+  <a href="PhiGenesis/SpectralGap/SchurSignedTransfer.lean"><img src="badges/signed-spectrum-v2.svg" width="168" height="34" alt="Signed and signless graph Laplacians are gauge equivalent"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/lean-live.svg" width="168" height="34" alt="Lean formalization workflow status"></a>&nbsp;&nbsp;
   <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/python-live.svg" width="168" height="34" alt="Python tests workflow status"></a>&nbsp;&nbsp;
-  <a href="PhiGenesis/SpectralGap/SchurSignedTransfer.lean"><img src="badges/signed-spectrum-v2.svg" width="168" height="34" alt="Signed and signless graph Laplacians are gauge equivalent"></a>
-</p>
-
-<p align="center">
   <a href="https://rft-sirm.github.io/Phi-Genesis/research-map.html"><img src="badges/research-map-v2.svg" width="168" height="34" alt="Open the Phi-Genesis research map"></a>&nbsp;&nbsp;
-  <a href="docs/spectral-limit.md"><img src="badges/spectral-dossier-v3.svg" width="168" height="34" alt="Open the spectral limit dossier"></a>&nbsp;&nbsp;
   <a href="computational/spectral_gap_theta_2pi/PROOF_MAP.md"><img src="badges/lean-proof-map-v2.svg" width="168" height="34" alt="Open the Lean proof map"></a>
 </p>
 
