@@ -19,7 +19,11 @@
   <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/python-live.svg?v=3" width="151" height="31" alt="Python regression test workflow status"></a>
 </p>
 
-**Phi-Genesis is a mathematical and computational research project** on spectral operators on recursively refined Sierpiński-gasket graphs. Its Lean 4 formalization connects the exact three-corner Schur recursion to the recursively assembled graph matrices, identifies the selected $A_1$ root as the least eigenvalue, proves convergence to a rigorously enclosed limit, establishes the fundamental quadratic root-shift law for the selected root sequence, and proves second-order regularity of the limiting $A_1$ characteristic. The repository also preserves finite-level high-precision calculations and separate workstreams on spectral decimation, boundary conditions, spectral counting, and signed-graph moments.
+**Exact spectral theory for recursively refined Sierpiński-gasket graph operators.**
+
+Phi-Genesis connects the exact three-corner Schur recursion to recursively assembled graph matrices. Its Lean 4 formalization identifies the selected $A_1$ root as the least eigenvalue, proves convergence to a rigorously enclosed limit, establishes the fundamental quadratic root-shift law for the selected root sequence, and proves second-order regularity of the limiting $A_1$ characteristic.
+
+Separate workstreams preserve finite-level high-precision calculations, spectral decimation, boundary conditions, spectral counting, and signed-graph moments.
 
 > [!IMPORTANT]
 > **Principal mathematical result:** for the specified recursively refined Sierpiński-gasket graph matrices, Lean 4 proves that the least eigenvalue at every level $N\geq6$ is the unique selected $A_1$ Schur root and that the least-eigenvalue sequence converges to $\lambda_\infty$ in the exact rational interval $[L,U]$.
