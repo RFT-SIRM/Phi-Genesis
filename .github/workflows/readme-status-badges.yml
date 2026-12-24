@@ -79,27 +79,25 @@ jobs:
               }
             }
 
-            const statusFont = state.text.length > 7 ? "8.8" : "9.6";
+            const statusFont = state.text.length > 7 ? "8.8" : "9.1";
             const content = [
               '<svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-label="' + item.label + ': ' + state.text + '">',
               '<defs>',
-              '<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + item.accent + '"/><stop offset="0.52" stop-color="#EDF6FF" stop-opacity="0.78"/><stop offset="1" stop-color="' + item.accent + '"/></linearGradient>',
-              '<linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3157"/><stop offset="1" stop-color="#0D1932"/></linearGradient>',
+              '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A3157"/><stop offset="1" stop-color="#0D1932"/></linearGradient>',
+              '<linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + item.accent + '" stop-opacity=".95"/><stop offset=".48" stop-color="' + item.accent + '" stop-opacity=".28"/><stop offset="1" stop-color="' + item.accent + '" stop-opacity=".72"/></linearGradient>',
+              '<linearGradient id="stripe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + item.accent + '"/><stop offset="1" stop-color="' + item.accent + '" stop-opacity=".42"/></linearGradient>',
               '</defs>',
-              '<path d="M11 1.3H157L166.7 10V24L157 32.7H11L1.3 24V10Z" fill="none" stroke="' + item.accent + '" stroke-width="4.2" stroke-opacity=".13"/>',
-              '<path d="M11 1.3H157L166.7 10V24L157 32.7H11L1.3 24V10Z" fill="url(#panel)" stroke="url(#rim)" stroke-width="1.4"/>',
-              '<path d="M12 3.2H156L164.2 10.4" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width=".8"/>',
-              '<path d="M2.8 10.5V23.4L11.4 31" fill="none" stroke="' + item.accent + '" stroke-opacity=".48" stroke-width=".8"/>',
-              '<path d="M5 11v12" stroke="' + item.accent + '" stroke-width="2.5" stroke-linecap="round"/>',
-              '<circle cx="16" cy="17" r="5.5" fill="' + item.accent + '" fill-opacity=".13" stroke="' + item.accent + '" stroke-opacity=".72" stroke-width=".7"/>',
+              '<rect x=".5" y=".5" width="167" height="33" rx="6" fill="url(#bg)" stroke="url(#rim)" stroke-width="1"/>',
+              '<rect x="1.5" y="1.5" width="165" height="31" rx="5" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/>',
+              '<path d="M6.5 1.5h-1.5a3.5 3.5 0 0 0-3.5 3.5v24a3.5 3.5 0 0 0 3.5 3.5h1.5z" fill="' + item.accent + '" fill-opacity=".62"/>',
+              '<circle cx="16" cy="17" r="6.2" fill="' + item.accent + '" fill-opacity=".08" stroke="' + item.accent + '" stroke-width="1.05"/>',
               state.icon,
-              '<text x="27" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.5" font-weight="700" letter-spacing=".85" fill="' + item.accent + '">' + item.label + '</text>',
-              '<text x="27" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="' + statusFont + '" font-weight="700" letter-spacing=".15" fill="#F4F7FF">' + state.text + '</text>',
-              '<path d="M151 8.2h7.5v7.5M158.5 8.2l-7 7" fill="none" stroke="' + item.accent + '" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>',
-              '<circle cx="155.5" cy="25.6" r="2" fill="' + state.color + '"/>',
-              '<path d="M145 28.5h6" stroke="' + item.accent + '" stroke-opacity=".46" stroke-width=".8" stroke-linecap="round"/>',
+              '<path d="M31 6v22" stroke="' + item.accent + '" stroke-opacity=".23"/>',
+              '<text x="37" y="12.1" font-family="Arial,Helvetica,sans-serif" font-size="6.25" font-weight="700" letter-spacing=".52" fill="' + item.accent + '">' + item.label + '</text>',
+              '<text x="37" y="24.5" font-family="Arial,Helvetica,sans-serif" font-size="' + statusFont + '" font-weight="700" letter-spacing=".04" fill="#F4F7FC">' + state.text + '</text>',
+              '<path d="m157 14 3 3-3 3m3-3h-5" fill="none" stroke="' + item.accent + '" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/>',
               '</svg>'
-            ].join('\n');
+            ].join('');
 
             const existingRef = await github.rest.git.getRef({
               owner, repo, ref: 'heads/' + statusBranch

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-label="GF(2) INCIDENCE: FOREST CRITERION · LEAN">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A3157"/><stop offset="1" stop-color="#0D1932"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A9D99E" stop-opacity=".95"/><stop offset=".48" stop-color="#A9D99E" stop-opacity=".28"/><stop offset="1" stop-color="#A9D99E" stop-opacity=".72"/></linearGradient>
+    <linearGradient id="stripe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D99E"/><stop offset="1" stop-color="#A9D99E" stop-opacity=".42"/></linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="167" height="33" rx="6" fill="url(#bg)" stroke="url(#rim)" stroke-width="1"/>
+  <rect x="1.5" y="1.5" width="165" height="31" rx="5" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/>
+  <path d="M6.5 1.5h-1.5a3.5 3.5 0 0 0-3.5 3.5v24a3.5 3.5 0 0 0 3.5 3.5h1.5z" fill="url(#stripe)"/>
+  <g transform="translate(9 9)" fill="none" stroke="#A9D99E" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2v4M8 6.2 3 11M8 6.2l5 4.8"/><circle cx="8" cy="2" r="1.5"/><circle cx="3" cy="12" r="1.5"/><circle cx="13" cy="12" r="1.5"/><circle cx="8" cy="6.4" r="1.1"/></g>
+  <path d="M31 6v22" stroke="#A9D99E" stroke-opacity=".23"/>
+  <text x="37" y="12.1" fill="#A9D99E" font-family="Arial,Helvetica,sans-serif" font-size="6.25" font-weight="700" letter-spacing=".52">GF(2) INCIDENCE</text>
+  <text x="37" y="24.5" fill="#F4F7FC" font-family="Arial,Helvetica,sans-serif" font-size="8.8" font-weight="700" letter-spacing=".04">FOREST CRITERION · LEAN</text>
+  <path d="m157 14 3 3-3 3m3-3h-5" fill="none" stroke="#A9D99E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/>
+</svg>
