@@ -18,6 +18,7 @@
   <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/lean-live.svg?v=3" width="151" height="31" alt="Lean formalization workflow status"></a>&nbsp;&nbsp;
   <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/python-live.svg?v=3" width="151" height="31" alt="Python regression test workflow status"></a>
 </p>
+<br>
 
 **Exact spectral theory for recursively refined Sierpiński-gasket graph operators.**
 
