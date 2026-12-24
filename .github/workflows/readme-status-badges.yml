@@ -32,8 +32,8 @@ jobs:
             const statusBranch = "readme-status";
             const run = context.payload.workflow_run;
             const definitions = [
-              { workflow: "Lean formalization", path: "badges/lean-live.svg", label: "LEAN FORMALIZATION", accent: "#68B7FF" },
-              { workflow: "tests", path: "badges/python-live.svg", label: "PYTHON TESTS", accent: "#4ED7C6" }
+              { workflow: "Lean formalization", path: "badges/lean-formalization-status.svg", label: "LEAN FORMALIZATION", accent: "#68B7FF" },
+              { workflow: "tests", path: "badges/python-tests-status.svg", label: "PYTHON TESTS", accent: "#4ED7C6" }
             ];
             const item = definitions.find(x => x.workflow === run.name);
             if (!item) return;
@@ -47,35 +47,35 @@ jobs:
             let state;
             if (run.status === "in_progress") {
               state = { text: "RUNNING", color: "#FFB45E",
-                icon: '<circle cx="13" cy="17" r="1" fill="#FFB45E"/><circle cx="16" cy="17" r="1" fill="#FFB45E"/><circle cx="19" cy="17" r="1" fill="#FFB45E"/>' };
+                icon: '<circle cx="4" cy="8" r="1" fill="#FFB45E"/><circle cx="7" cy="8" r="1" fill="#FFB45E"/><circle cx="10" cy="8" r="1" fill="#FFB45E"/>' };
             } else if (["queued", "waiting", "requested"].includes(run.status)) {
               state = { text: "QUEUED", color: "#AFC3DD",
-                icon: '<path d="M12.5 17h7" fill="none" stroke="#AFC3DD" stroke-width="1.6" stroke-linecap="round"/>' };
+                icon: '<path d="M3.5 8h7" fill="none" stroke="#AFC3DD" stroke-width="1.6" stroke-linecap="round"/>' };
             } else {
               switch (run.conclusion) {
                 case "success":
                   state = { text: "PASS", color: item.accent,
-                    icon: '<path d="M12 17l3 3 6-8" fill="none" stroke="' + item.accent + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' };
+                    icon: '<path d="m2.5 8 3 3 6-7" fill="none" stroke="' + item.accent + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' };
                   break;
                 case "failure":
                 case "timed_out":
                 case "action_required":
                 case "startup_failure":
                   state = { text: "FAIL", color: "#FF7777",
-                    icon: '<path d="M13 14l6 6m0-6-6 6" fill="none" stroke="#FF7777" stroke-width="1.6" stroke-linecap="round"/>' };
+                    icon: '<path d="m3.5 4.5 7 7m0-7-7 7" fill="none" stroke="#FF7777" stroke-width="1.6" stroke-linecap="round"/>' };
                   break;
                 case "cancelled":
                   state = { text: "CANCELLED", color: "#E59BFF",
-                    icon: '<path d="M12.5 17h7" fill="none" stroke="#E59BFF" stroke-width="1.6" stroke-linecap="round"/>' };
+                    icon: '<path d="M3.5 8h7" fill="none" stroke="#E59BFF" stroke-width="1.6" stroke-linecap="round"/>' };
                   break;
                 case "skipped":
                 case "neutral":
                   state = { text: "SKIPPED", color: "#AFC3DD",
-                    icon: '<circle cx="16" cy="17" r="1.4" fill="#AFC3DD"/>' };
+                    icon: '<circle cx="7" cy="8" r="1.4" fill="#AFC3DD"/>' };
                   break;
                 default:
                   state = { text: "UNKNOWN", color: "#E8B86D",
-                    icon: '<circle cx="16" cy="17" r="1.4" fill="#E8B86D"/>' };
+                    icon: '<circle cx="7" cy="8" r="1.4" fill="#E8B86D"/>' };
               }
             }
 
@@ -89,9 +89,8 @@ jobs:
               '</defs>',
               '<rect x=".5" y=".5" width="167" height="33" rx="6" fill="url(#bg)" stroke="url(#rim)" stroke-width="1"/>',
               '<rect x="1.5" y="1.5" width="165" height="31" rx="5" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/>',
-              '<path d="M6.5 1.5h-1.5a3.5 3.5 0 0 0-3.5 3.5v24a3.5 3.5 0 0 0 3.5 3.5h1.5z" fill="' + item.accent + '" fill-opacity=".62"/>',
-              '<circle cx="16" cy="17" r="6.2" fill="' + item.accent + '" fill-opacity=".08" stroke="' + item.accent + '" stroke-width="1.05"/>',
-              state.icon,
+              '<path d="M6.5 1.5h-1.5a3.5 3.5 0 0 0-3.5 3.5v24a3.5 3.5 0 0 0 3.5 3.5h1.5z" fill="url(#stripe)"/>',
+              '<g transform="translate(9 9)" fill="none" stroke="' + state.color + '" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' + state.icon + '</g>',
               '<path d="M31 6v22" stroke="' + item.accent + '" stroke-opacity=".23"/>',
               '<text x="37" y="12.1" font-family="Arial,Helvetica,sans-serif" font-size="6.25" font-weight="700" letter-spacing=".52" fill="' + item.accent + '">' + item.label + '</text>',
               '<text x="37" y="24.5" font-family="Arial,Helvetica,sans-serif" font-size="' + statusFont + '" font-weight="700" letter-spacing=".04" fill="#F4F7FC">' + state.text + '</text>',
