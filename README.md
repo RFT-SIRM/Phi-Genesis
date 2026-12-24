@@ -1,8 +1,33 @@
 # Phi-Genesis — Schur Recursion and the Limiting Spectral Constant
 
-[![Lean build](https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml)
-[![Tests](https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml)
-[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+<p align="center">
+  <strong>CORE SPECTRAL RESULTS</strong><br>
+  <img src="badges/schur-recursion.svg" alt="Exact three-corner Schur recursion" />
+  <img src="badges/ground-state.svg" alt="Selected A1 root is the least eigenvalue for every N at least 6" />
+  <img src="badges/spectral-limit.svg" alt="Exact rational limit enclosure of width 2 times 10 to the minus 36" />
+  <img src="badges/quadratic-shift.svg" alt="Exact asymptotic quadratic root-shift law" />
+</p>
+
+<p align="center">
+  <strong>LEAN 4 FORMALIZATION</strong><br>
+  <img src="badges/lean-formalization.svg" alt="Lean 4 toolchain version 4.33.1" />
+  <img src="badges/schur-graph-bridge.svg" alt="Formal bridge from graph matrices to the Schur recursion" />
+  <img src="badges/signed-spectrum.svg" alt="Signed and signless Laplacians are gauge equivalent" />
+  <img src="badges/second-order-regularity.svg" alt="Second-order regularity of the limiting A1 characteristic" />
+</p>
+
+<p align="center">
+  <strong>NUMERICS, REPRODUCIBILITY &amp; OPEN FRONTIER</strong><br>
+  <img src="badges/high-precision-finite.svg" alt="Level 9 is a finite-level high-precision numerical computation, not a certified expansion of the limit" />
+  <img src="badges/z2-h10-finite.svg" alt="Exact finite Z2 H10 calculations for levels 1 through 10" />
+  <img src="badges/python-support.svg" alt="Python 3.10 or later supported" />
+  <img src="badges/open-frontier.svg" alt="Unconditional identification with the external theta equals 2 pi operator remains open" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml"><img src="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml/badge.svg?branch=main" alt="Lean build workflow status" /></a>
+  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml"><img src="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml/badge.svg?branch=main" alt="Python test workflow status" /></a>
+</p>
 
 [**Research map**](https://rft-sirm.github.io/Phi-Genesis/research-map.html) · [**Spectral-limit dossier**](docs/spectral-limit.md) · [**Lean proof map**](computational/spectral_gap_theta_2pi/PROOF_MAP.md) · [**Research history**](https://rft-sirm.github.io/Phi-Genesis/history.html)
 
@@ -493,6 +518,8 @@ The repository is organized as a connected research record: formal proofs, exact
 │       ├── spectral-gap-theta2pi.yml
 │       └── tests.yml
 ├── .gitignore
+├── badges/
+│   └── *.svg (12 README badges)
 ├── CHANGELOG.md
 ├── CITATION.cff
 ├── METHODOLOGY.md

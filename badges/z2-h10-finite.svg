@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-labelledby="t d">
+  <title id="t">Phi-Genesis Z₂ H10 — EXACT · 1–10</title><desc id="d">Z₂ H10: EXACT · 1–10</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17263b"/><stop offset="1" stop-color="#08111f"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fda4af"/><stop offset=".52" stop-color="#e11d48"/><stop offset="1" stop-color="#fda4af"/></linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".52" stop-color="#fff" stop-opacity=".025"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+    <filter id="soft" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.1"/></filter>
+  </defs>
+  <rect x="1" y="1" width="166" height="32" rx="7" fill="#e11d48" opacity=".22" filter="url(#soft)"/>
+  <rect x=".65" y=".65" width="166.7" height="32.7" rx="7" fill="url(#bg)" stroke="url(#edge)" stroke-width="1.25"/>
+  <rect x="1.8" y="1.8" width="164.4" height="30.4" rx="5.7" fill="url(#sheen)"/>
+  <path d="M7 3.2H160" stroke="#fff" stroke-opacity=".09" stroke-width=".7"/>
+  <rect x="2.2" y="7" width="2.2" height="20" rx="1.1" fill="#fda4af"/>
+  <text x="10" y="21.2" fill="#fda4af" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="6.8" font-weight="750" letter-spacing=".45">Z₂ H10</text>
+  <text x="158" y="21.3" fill="#f3f7ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="7" font-weight="700" text-anchor="end">EXACT · 1–10</text>
+</svg>
