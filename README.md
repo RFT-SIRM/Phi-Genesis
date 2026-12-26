@@ -15,8 +15,8 @@
   <a href="docs/spectral-limit.md"><img src="badges/signed-operator.svg" width="151" height="31" alt="SIGNED OPERATOR: GAUGE EQUIVALENCE · λ ≥ 1"></a>&nbsp;&nbsp;
   <a href="PhiGenesis/H10/IncidenceForest.lean#L84"><img src="badges/gf2-incidence-forest.svg" width="151" height="31" alt="GF(2) INCIDENCE: FOREST CRITERION · LEAN"></a>&nbsp;&nbsp;
   <a href="docs/higher-moments-z2.md"><img src="badges/signed-z2-h10.svg" width="151" height="31" alt="SIGNED Z2 H10: EXACT TRACES · LEVELS 1–10"></a>&nbsp;&nbsp;
-  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/lean-live.svg?v=3" width="151" height="31" alt="Lean formalization workflow status"></a>&nbsp;&nbsp;
-  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/python-live.svg?v=3" width="151" height="31" alt="Python regression test workflow status"></a>
+  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/lean.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/lean-live.svg?v=4" width="151" height="31" alt="Lean formalization workflow status"></a>&nbsp;&nbsp;
+  <a href="https://github.com/RFT-SIRM/Phi-Genesis/actions/workflows/tests.yml"><img src="https://raw.githubusercontent.com/RFT-SIRM/Phi-Genesis/readme-status/badges/python-live.svg?v=4" width="151" height="31" alt="Python regression test workflow status"></a>
 </p>
 <br>
 
