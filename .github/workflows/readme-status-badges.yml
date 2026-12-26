@@ -31,9 +31,13 @@ jobs:
             const { owner, repo } = context.repo;
             const statusBranch = "readme-status";
             const run = context.payload.workflow_run;
+            const palettes = {
+              lean: { top: "#CBEAFF", bottom: "#9DD6FF", accent: "#2D7FC1", ink: "#173B57" },
+              python: { top: "#C6F5E8", bottom: "#92E8D4", accent: "#238B82", ink: "#174B45" }
+            };
             const definitions = [
-              { workflow: "Lean formalization", path: "badges/lean-live.svg", label: "LEAN FORMALIZATION", accent: "#68B7FF" },
-              { workflow: "tests", path: "badges/python-live.svg", label: "PYTHON TESTS", accent: "#4ED7C6" }
+              { workflow: "Lean formalization", path: "badges/lean-live.svg", label: "LEAN FORMALIZATION", palette: palettes.lean },
+              { workflow: "tests", path: "badges/python-live.svg", label: "PYTHON TESTS", palette: palettes.python }
             ];
             const item = definitions.find(x => x.workflow === run.name);
             if (!item) return;
@@ -46,55 +50,57 @@ jobs:
 
             let state;
             if (run.status === "in_progress") {
-              state = { text: "RUNNING", color: "#FFB45E",
-                icon: '<circle cx="4" cy="8" r="1" fill="#FFB45E"/><circle cx="7" cy="8" r="1" fill="#FFB45E"/><circle cx="10" cy="8" r="1" fill="#FFB45E"/>' };
+              state = { text: "RUNNING", color: "#A86817",
+                icon: '<circle cx="4" cy="8" r="1" fill="#A86817"/><circle cx="7" cy="8" r="1" fill="#A86817"/><circle cx="10" cy="8" r="1" fill="#A86817"/>' };
             } else if (["queued", "waiting", "requested"].includes(run.status)) {
-              state = { text: "QUEUED", color: "#AFC3DD",
-                icon: '<path d="M3.5 8h7" fill="none" stroke="#AFC3DD" stroke-width="1.6" stroke-linecap="round"/>' };
+              state = { text: "QUEUED", color: "#2D7FC1",
+                icon: '<path d="M3.5 8h7" fill="none" stroke="#2D7FC1" stroke-width="1.6" stroke-linecap="round"/>' };
             } else {
               switch (run.conclusion) {
                 case "success":
-                  state = { text: "PASS", color: item.accent,
-                    icon: '<path d="m2.5 8 3 3 6-7" fill="none" stroke="' + item.accent + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' };
+                  state = { text: "PASS", color: "#258653",
+                    icon: '<path d="m2.5 8 3 3 6-7" fill="none" stroke="#258653" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' };
                   break;
                 case "failure":
                 case "timed_out":
                 case "action_required":
                 case "startup_failure":
-                  state = { text: "FAIL", color: "#FF7777",
-                    icon: '<path d="m3.5 4.5 7 7m0-7-7 7" fill="none" stroke="#FF7777" stroke-width="1.6" stroke-linecap="round"/>' };
+                  state = { text: "FAIL", color: "#B13D4E",
+                    icon: '<path d="m3.5 4.5 7 7m0-7-7 7" fill="none" stroke="#B13D4E" stroke-width="1.6" stroke-linecap="round"/>' };
                   break;
                 case "cancelled":
-                  state = { text: "CANCELLED", color: "#E59BFF",
-                    icon: '<path d="M3.5 8h7" fill="none" stroke="#E59BFF" stroke-width="1.6" stroke-linecap="round"/>' };
+                  state = { text: "CANCELLED", color: "#7256B5",
+                    icon: '<path d="M3.5 8h7" fill="none" stroke="#7256B5" stroke-width="1.6" stroke-linecap="round"/>' };
                   break;
                 case "skipped":
                 case "neutral":
-                  state = { text: "SKIPPED", color: "#AFC3DD",
-                    icon: '<circle cx="7" cy="8" r="1.4" fill="#AFC3DD"/>' };
+                  state = { text: "SKIPPED", color: "#5A6B79",
+                    icon: '<circle cx="7" cy="8" r="1.4" fill="#5A6B79"/>' };
                   break;
                 default:
-                  state = { text: "UNKNOWN", color: "#E8B86D",
-                    icon: '<circle cx="7" cy="8" r="1.4" fill="#E8B86D"/>' };
+                  state = { text: "UNKNOWN", color: "#A86817",
+                    icon: '<circle cx="7" cy="8" r="1.4" fill="#A86817"/>' };
               }
             }
 
-            const statusFont = state.text.length > 7 ? "8.8" : "9.1";
+            const p = item.palette;
+            const statusFont = state.text.length > 7 ? "7.4" : "8.25";
             const content = [
               '<svg xmlns="http://www.w3.org/2000/svg" width="168" height="34" viewBox="0 0 168 34" role="img" aria-label="' + item.label + ': ' + state.text + '">',
               '<defs>',
-              '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1A3157"/><stop offset="1" stop-color="#0D1932"/></linearGradient>',
-              '<linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + item.accent + '" stop-opacity=".95"/><stop offset=".48" stop-color="' + item.accent + '" stop-opacity=".28"/><stop offset="1" stop-color="' + item.accent + '" stop-opacity=".72"/></linearGradient>',
-              '<linearGradient id="stripe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + item.accent + '"/><stop offset="1" stop-color="' + item.accent + '" stop-opacity=".42"/></linearGradient>',
+              '<linearGradient id="badge-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + p.top + '"/><stop offset="1" stop-color="' + p.bottom + '"/></linearGradient>',
+              '<linearGradient id="badge-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + p.accent + '"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="' + p.accent + '"/></linearGradient>',
               '</defs>',
-              '<rect x=".5" y=".5" width="167" height="33" rx="6" fill="url(#bg)" stroke="url(#rim)" stroke-width="1"/>',
-              '<rect x="1.5" y="1.5" width="165" height="31" rx="5" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/>',
-              '<path d="M6.5 1.5h-1.5a3.5 3.5 0 0 0-3.5 3.5v24a3.5 3.5 0 0 0 3.5 3.5h1.5z" fill="url(#stripe)"/>',
-              '<g transform="translate(9 9)" fill="none" stroke="' + state.color + '" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' + state.icon + '</g>',
-              '<path d="M31 6v22" stroke="' + item.accent + '" stroke-opacity=".23"/>',
-              '<text x="37" y="12.1" font-family="Arial,Helvetica,sans-serif" font-size="6.25" font-weight="700" letter-spacing=".52" fill="' + item.accent + '">' + item.label + '</text>',
-              '<text x="37" y="24.5" font-family="Arial,Helvetica,sans-serif" font-size="' + statusFont + '" font-weight="700" letter-spacing=".04" fill="#F4F7FC">' + state.text + '</text>',
-              '<path d="m157 14 3 3-3 3m3-3h-5" fill="none" stroke="' + item.accent + '" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".78"/>',
+              '<rect x="1.2" y="1.2" width="165.6" height="31.6" rx="8" fill="none" stroke="' + p.accent + '" stroke-opacity=".18" stroke-width="3"/>',
+              '<rect x="1.2" y="1.2" width="165.6" height="31.6" rx="8" fill="url(#badge-bg)" stroke="url(#badge-rim)" stroke-width="1.35"/>',
+              '<path d="M9 3.1H159" stroke="#FFFFFF" stroke-opacity=".88" stroke-width=".9" stroke-linecap="round"/>',
+              '<circle cx="17" cy="17" r="10.1" fill="#FFFFFF" fill-opacity=".78" stroke="' + p.accent + '" stroke-width="1"/>',
+              '<circle cx="17" cy="17" r="7.6" fill="none" stroke="' + p.accent + '" stroke-opacity=".32" stroke-width=".75"/>',
+              '<g fill="none" stroke="' + state.color + '" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' + state.icon + '</g>',
+              '<text x="31" y="13" font-family="Arial,Helvetica,sans-serif" font-size="6.25" font-weight="700" letter-spacing=".72" fill="' + p.accent + '">' + item.label + '</text>',
+              '<text x="31" y="25.8" font-family="Arial,Helvetica,sans-serif" font-size="' + statusFont + '" font-weight="700" letter-spacing=".02" fill="' + p.ink + '">' + state.text + '</text>',
+              '<circle cx="155.5" cy="17" r="4.5" fill="' + p.bottom + '" stroke="' + p.accent + '" stroke-width=".9"/>',
+              '<circle cx="155.5" cy="17" r="1.35" fill="' + p.accent + '"/>',
               '</svg>'
             ].join('');
 
